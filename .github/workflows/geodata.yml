@@ -1,0 +1,34 @@
+name: Geodata
+
+# Rebuilds the offline railway, station, airport and town data (tools/build_geodata.py) and
+# commits it to the branch. Start by hand, or push a commit to a claude/** branch whose
+# message contains "[geodata]". Takes 10–30 minutes, mostly Overpass queries.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+
+jobs:
+  geodata:
+    name: Build geodata
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[geodata]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        run: python3 tools/build_geodata.py
+      - name: Commit
+        run: |
+          ls -la WaybookPhone/Resources/Geodata
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add WaybookPhone/Resources/Geodata
+          if git diff --cached --quiet; then
+            echo "Geodata unchanged."
+            exit 0
+          fi
+          git commit -m "Update offline geodata [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
