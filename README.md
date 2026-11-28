@@ -8,6 +8,7 @@ employer version is fitted to the company policy by configurable rules.
   <img src="docs/screenshots/phone-1-today.png" width="200" alt="Today: totals, running entry, timeline">
   <img src="docs/screenshots/phone-2-inbox.png" width="200" alt="Inbox: detected trip, driver question, new place">
   <img src="docs/screenshots/phone-4-trip-day.png" width="200" alt="A detected business trip with its route">
+  <img src="docs/screenshots/phone-7-trip-employer.png" width="200" alt="The same trip day in the employer version">
   <img src="docs/screenshots/watch-1-list.png" width="150" alt="Watch: totals and actions">
 </p>
 
