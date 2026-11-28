@@ -89,7 +89,12 @@ final class WatchLink: NSObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
-        guard error != nil, let data = fileTransfer.file.metadata?[LinkKey.note] as? Data,
+        if error == nil {
+            // The phone has it now; the watch's storage is small.
+            try? FileManager.default.removeItem(at: fileTransfer.file.fileURL)
+            return
+        }
+        guard let data = fileTransfer.file.metadata?[LinkKey.note] as? Data,
               let note = try? WatchJournal.decoder.decode(Note.self, from: data) else { return }
         let journal = WatchJournal.standard()
         journal.setSent(journal.sentIDs.subtracting(["note-" + note.id]))

@@ -1,5 +1,6 @@
 import Foundation
 import Speech
+import UIKit
 import WaybookKit
 
 /// Turns dictations into text with Apple's on-device recognizer. `requiresOnDeviceRecognition`
@@ -10,8 +11,10 @@ final class Transcriber {
     weak var model: AppModel?
     private var running = false
 
+    /// Only while the app is in front: recognition may be refused in the background, and a
+    /// dictation that arrives from the watch then simply waits until the app is opened.
     func processPending() {
-        guard !running, let model, !model.isDemo else { return }
+        guard !running, let model, !model.isDemo, UIApplication.shared.applicationState == .active else { return }
         let pending = model.notes.filter { $0.transcriptState == .pending && $0.audioFile != nil }
         guard !pending.isEmpty else { return }
         running = true

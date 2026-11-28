@@ -18,7 +18,10 @@ behaviour.
 - `WatchShared/` – sources compiled into both watch targets (App Group access, intents).
 - `project.yml` – XcodeGen definition. `.xcodeproj`, `Info.plist` and `.entitlements` files
   are generated.
-- `tools/make_icons.py` – draws the app icons.
+- `AppShared/` – sources compiled into the phone app and both watch targets (formatting,
+  audio recorder, WatchConnectivity keys, notification categories).
+- `tools/make_icons.py` – draws the app icons. `tools/make_catalogs.py` – writes the German
+  String Catalogs from `tools/translations_de.json` (keys found by `tools/extract_strings.py`).
 - `docs/SPEC.md` – specification; `docs/usability/` – text prototypes for walkthroughs.
 
 ## Building and checking
@@ -34,15 +37,55 @@ Nothing Apple-specific can be built locally without a Mac. GitHub Actions is the
   secrets. It archives **ad-hoc signed** (not unsigned as in pokit-watch) so the export
   keeps the watch targets' App Group entitlement. Start a run only when the owner asks.
 
-A compile error costs a full CI round trip (~10 min): keep changes small, stay with APIs
+- The simulators run a demo mode: `-WaybookDemo` (the walkthrough week, clock frozen at
+  Fri 2026-11-20 14:20). Phone: `-WaybookTab today|inbox|month|settings`,
+  `-WaybookDay 2026-11-17`. Watch: `-WaybookScreen running|dictate|prompt`. A commit message
+  containing `[screenshots]` makes CI commit fresh screenshots to `docs/screenshots/`; pull
+  before the next push.
+- Before pushing app code, a free syntax check:
+  `docker run --rm -v "$PWD":/src -w /src swift:6.2-noble bash -c 'for f in $(find WaybookPhone AppShared WaybookWatch WatchShared WaybookWatchWidgets -name "*.swift"); do swiftc -frontend -parse "$f"; done'`
+
+A compile error costs a full CI round trip (~5–10 min): keep changes small, stay with APIs
 that exist on iOS 26 / watchOS 26, read the surrounding code before editing. Swift
-language mode 5 in the app targets.
+language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetKit's: write
+`WidgetKit.Timeline` in widget code.
+
+## How the data flows
+
+- Every device appends raw `JournalEvent`s to its own journal (phone: Application Support;
+  watch: App Group, shared with the widget). Raw events are never edited.
+- The phone derives the timeline (`TimelineBuilder`), lays the user's corrections
+  (`Overrides`) over it (`Timeline(derived:overrides:)`) and sends the watch a
+  `WatchSnapshot` (application context). The watch shows `StatusProjector.project(...)`:
+  snapshot plus its own events the phone hasn't confirmed yet.
+- Watch → phone: events as queued `transferUserInfo`, dictation audio as `transferFile`
+  (delivered whenever the phone is back). The phone transcribes with
+  `requiresOnDeviceRecognition`.
+- Segment ids come from the event that opened them ("s" + event id), so overrides keyed by
+  id survive rebuilds. Pieces of a derived segment cut by an override get ".1", ".2"; editing
+  a piece materializes all pieces (`TimelineEdit.swift`). Running segments can't be edited.
+- The work log text format (`docs/LOG-FORMAT.md`) is the contract with the PC companion.
+
+## State of things
+
+- Milestone 1 (SPEC section 11) is built; nothing has run on a real device yet. To verify
+  on the devices: geofence start/stop, watch recording without the phone and the later
+  sync, widget buttons (App Group in the signed build), watch dictation → phone
+  transcription (German on-device model), "Dictate" on a phone notification shown on the
+  watch, backup into the Synology Drive folder, the NFC Shortcut.
+- Not built yet (milestone 2+): trip/transport detection, driver question, home-office
+  morning question and forgotten-stop reminder, policy engine and employer version,
+  balances, reports, places map review, Live Activity, PC companion, holidays.
+- TestFlight needs the App Group and three bundle IDs registered and the secrets set in
+  this repository (`docs/DEPLOYMENT.md`); the owner has not done that yet.
 
 ## Conventions
 
 - Code, comments, README and commit messages in English; `docs/DEPLOYMENT.md` in German.
-  Talk to the owner in the language of their last message. UI strings English in code,
-  German in `Localizable.xcstrings`.
+  Talk to the owner in the language of their last message. UI strings English in code;
+  after adding or changing one, add its German text to `tools/translations_de.json` and run
+  `python3 tools/make_catalogs.py` (it reports missing translations). Interpolated keys use
+  `%@` for strings and `%lld` for integers, as Xcode does.
 - Comments explain why, not what.
 - Never commit signing material or Apple ID details.
 - A new target needs its bundle ID registered in the developer portal before the TestFlight
