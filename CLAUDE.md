@@ -136,7 +136,9 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
 - Milestones 3a (companion: tracking, prompt, merge, file export) and 3b (calendar from
   Copilot/files/classic Outlook, map review) are built; not tried on the work PC yet. The
   phone keeps `pc…` ids on import from 0.3.2 on and resolves description times from 0.3.3.
-  Next: 3c (QR, local Wi-Fi, VS Code bridge). Holidays (milestone 4) not built; padding
+  3c in progress: the Wi-Fi exchange (pairing QR, AES-GCM, `exchange.rs` /
+  `PCExchange.swift`) and the QR series are built (phone 0.3.6); next the VS Code bridge
+  and label suggestions. Holidays (milestone 4) not built; padding
   breaks around calendar meetings wait for the PC calendar.
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
   confirmed in the signed watch app and widget). App Store Connect warns that uploads need

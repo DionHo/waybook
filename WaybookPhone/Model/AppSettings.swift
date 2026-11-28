@@ -30,6 +30,8 @@ struct AppSettings: Codable, Equatable {
     var webdavPinned: String?
     var lastWebdavBackup: Date?
     var lastWebdavError: String?
+    /// The last exchange with the PC companion (Wi-Fi or QR codes).
+    var lastPCExchange: Date?
     /// When policy.yaml was last taken over from the folder, and why reading it failed.
     var policyLoadedAt: Date?
     var policyError: String?
@@ -78,6 +80,7 @@ extension AppSettings {
         webdavPinned = try? c.decodeIfPresent(String.self, forKey: .webdavPinned)
         lastWebdavBackup = try? c.decodeIfPresent(Date.self, forKey: .lastWebdavBackup)
         lastWebdavError = try? c.decodeIfPresent(String.self, forKey: .lastWebdavError)
+        lastPCExchange = try? c.decodeIfPresent(Date.self, forKey: .lastPCExchange)
         policyLoadedAt = try? c.decodeIfPresent(Date.self, forKey: .policyLoadedAt)
         policyError = try? c.decodeIfPresent(String.self, forKey: .policyError)
         monthlyReports = (try? c.decodeIfPresent(Bool.self, forKey: .monthlyReports)) ?? d.monthlyReports

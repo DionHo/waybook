@@ -101,6 +101,16 @@
         }
       }
     },
+    "%lld of %lld codes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld von %2$lld Codes"
+          }
+        }
+      }
+    },
     "%lld open": {
       "localizations": {
         "de": {
@@ -217,6 +227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adresse"
+          }
+        }
+      }
+    },
+    "Allow Waybook to use the camera in the iPhone's Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlaube Waybook die Kamera in den Einstellungen des iPhones."
           }
         }
       }
@@ -547,6 +567,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erkannte Dienstreisen"
+          }
+        }
+      }
+    },
+    "Camera not available": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera nicht verfügbar"
           }
         }
       }
@@ -1221,6 +1251,36 @@
         }
       }
     },
+    "Exchange with PC": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit PC austauschen"
+          }
+        }
+      }
+    },
+    "Exchange with PC scans the companion's code: over Wi-Fi both directions go in one step, encrypted; without a shared network the corrections come as a series of QR codes. The file route (email, OneDrive) works too.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit PC austauschen scannt den Code des Begleiters: Über WLAN gehen beide Richtungen in einem Schritt, verschlüsselt; ohne gemeinsames Netz kommen die Korrekturen als Folge von QR-Codes. Der Weg per Datei (E-Mail, OneDrive) geht auch."
+          }
+        }
+      }
+    },
+    "Exchanging with the PC…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Austausch mit dem PC …"
+          }
+        }
+      }
+    },
     "Export work log": {
       "localizations": {
         "de": {
@@ -1421,6 +1481,16 @@
         }
       }
     },
+    "In the companion: Exchange › Show pairing code (Wi-Fi) or Show corrections as QR codes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Begleiter: Austausch › Kopplungscode zeigen (WLAN) oder Korrekturen als QR-Codes zeigen."
+          }
+        }
+      }
+    },
     "Inbox": {
       "localizations": {
         "de": {
@@ -1497,6 +1567,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zuletzt erstellt"
+          }
+        }
+      }
+    },
+    "Last exchange": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzter Austausch"
           }
         }
       }
@@ -2511,6 +2591,16 @@
         }
       }
     },
+    "Scan again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nochmal scannen"
+          }
+        }
+      }
+    },
     "Set up Home": {
       "localizations": {
         "de": {
@@ -2971,6 +3061,26 @@
         }
       }
     },
+    "The PC didn't accept the log: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der PC hat das Protokoll nicht angenommen: %@"
+          }
+        }
+      }
+    },
+    "The PC isn't reachable. Same Wi-Fi? A firewall on the work PC may block it; then use the QR codes or a file.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der PC ist nicht erreichbar. Gleiches WLAN? Vielleicht blockiert eine Firewall auf dem Arbeits-PC; dann die QR-Codes oder eine Datei nehmen."
+          }
+        }
+      }
+    },
     "The backup folder can't be opened. Choose it again in Settings.": {
       "localizations": {
         "de": {
@@ -3087,16 +3197,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Regeln stehen in Waybook/config/policy.yaml in deinem Backup-Ordner: Bearbeite sie am PC, das iPhone liest sie beim Öffnen der App. Ohne die Datei gelten die Standardwerte (35-Std.-Woche, 06:00–22:00, Obergrenze 10 Std. bzw. 14 Std. auf Reisen ohne eigenes Fahren, Feiertage Niedersachsen)."
-          }
-        }
-      }
-    },
-    "The work log goes to the PC companion by email, OneDrive or any other route you like; its corrections come back the same way.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Arbeitsprotokoll gelangt per E-Mail, OneDrive oder auf einem anderen Weg zur PC-App; die Korrekturen kommen auf demselben Weg zurück."
           }
         }
       }

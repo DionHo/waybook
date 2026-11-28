@@ -25,6 +25,7 @@ INFOPLIST = {
         "NSSpeechRecognitionUsageDescription": "Waybook wandelt deine Diktate auf diesem iPhone in Text um. Die Sprache wird nicht an Apple gesendet.",
         "NSMotionUsageDescription": "Waybook nutzt Bewegungsdaten, um auf Dienstreisen Auto, Zug und Gehen zu unterscheiden. Sie bleiben auf diesem iPhone.",
         "NSLocalNetworkUsageDescription": "Waybook sichert auf dein NAS und tauscht das Arbeitsprotokoll mit deinem PC im eigenen Netz aus.",
+        "NSCameraUsageDescription": "Waybook scannt die Codes, die der PC-Begleiter zeigt, um das Arbeitsprotokoll auszutauschen. Es werden keine Bilder gespeichert.",
     },
     "WaybookWatch": {
         "NSMicrophoneUsageDescription": "Waybook nimmt deine diktierten Notizen auf. Die Aufnahmen bleiben auf deinen Geräten.",

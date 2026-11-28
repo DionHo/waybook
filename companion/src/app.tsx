@@ -5,6 +5,7 @@ import { CalendarPane } from "./calendar";
 import { addDays, combine, dayLabel, duration, hm, minutesBetween, stamp } from "./format";
 import { t } from "./i18n";
 import { MapPane } from "./map";
+import { QrSequence, WifiExchange } from "./qr";
 
 type Tab = "days" | "calendar" | "map" | "exchange" | "settings";
 const tabs: Tab[] = ["days", "calendar", "map", "exchange", "settings"];
@@ -488,6 +489,9 @@ function Exchange({ ov, onChange, dropped, onDroppedUsed }: {
         <p class="muted small">{t("Send the file to the iPhone and open it there with Waybook (Settings › Import corrections). Sending it twice does no harm.")}</p>
         {ov.lastExport && <p class="muted small">{t("Last sent {0}.", stamp(ov.lastExport))}</p>}
       </div>
+
+      <WifiExchange onChange={onChange} />
+      <QrSequence onChange={onChange} />
     </div>
   );
 }

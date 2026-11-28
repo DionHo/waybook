@@ -172,6 +172,9 @@ export const api = {
     call<{ count: number; from: string | null; to: string | null; issues: Issue[] }>("calendar_outlook", { from, to }),
   calendarEvents: (from: string, to: string) => call<CalEvent[]>("calendar_events", { from, to }),
   places: () => call<PlaceView[]>("places"),
+  exchangeStart: () => call<{ code: string; url: string }>("exchange_start"),
+  exchangeStop: () => call<void>("exchange_stop"),
+  exportQr: () => call<string[]>("export_qr"),
   savePlace: (place: PlaceInput) => call<string>("save_place", { place }),
 };
 

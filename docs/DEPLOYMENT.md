@@ -190,7 +190,15 @@ Karte: *Karte* zeigt die Arbeitsorte und Kunden vom iPhone auf OpenStreetMap (nu
 Kartenkacheln kommen aus dem Netz). Nadel ziehen verschiebt, Klick benennt um, Doppelklick
 legt einen neuen Arbeitsort an; Änderungen gehen mit der nächsten Datei ans iPhone.
 
-Austausch mit dem iPhone (vorerst per Datei): iPhone *Settings › Export work log* → Datei an
+Austausch mit dem iPhone über WLAN: im Begleiter *Austausch › Kopplungscode zeigen*, auf
+dem iPhone *Settings › Exchange with PC* und den Code scannen. Das Protokoll des iPhones
+kommt zum PC, die Korrekturen gehen zurück (verschlüsselt, ein Schritt), danach zeigt das
+iPhone wie beim Datei-Import, was sich ändert. Windows fragt beim ersten Mal eventuell nach
+der Firewall; auf einem verwalteten Arbeits-PC kann das blockiert sein. Ohne gemeinsames
+Netz: *Korrekturen als QR-Codes zeigen* und den Scanner des iPhones davorhalten, bis alle
+Codes gesammelt sind.
+
+Austausch mit dem iPhone per Datei: iPhone *Settings › Export work log* → Datei an
 den PC (Mail, OneDrive) → im Begleiter *Austausch › Arbeitsprotokoll wählen* oder aufs
 Fenster ziehen. Zurück: *Datei fürs iPhone erstellen* (landet in `Dokumente/Waybook`) → ans
 iPhone → *Settings › Import corrections*. Ab iPhone-Version 0.3.2 schadet doppeltes

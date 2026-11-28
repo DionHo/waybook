@@ -4,6 +4,7 @@
 
 pub mod calendar;
 pub mod describe;
+pub mod exchange;
 pub mod merge;
 mod outlook;
 pub mod store;
@@ -24,6 +25,8 @@ pub struct Core {
     pub tracker: Tracker,
     pub source: &'static str,
     pub available: bool,
+    /// The running Wi-Fi exchange, to stop it.
+    pub exchange: Option<Arc<std::sync::atomic::AtomicBool>>,
 }
 
 #[derive(Clone)]
@@ -350,6 +353,68 @@ fn save_place(app: AppHandle, state: tauri::State<'_, Shared>, place: worklog::P
     Ok(id)
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ExchangeStarted {
+    code: String,
+    url: String,
+}
+
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ExchangeDone {
+    received: usize,
+    sent: usize,
+}
+
+/// Waits (up to ten minutes) for the iPhone to scan the code and send its log; answers with
+/// the corrections. One exchange per start.
+#[tauri::command]
+fn exchange_start(app: AppHandle, state: tauri::State<'_, Shared>) -> Result<ExchangeStarted, String> {
+    let shared = state.inner().clone();
+    if let Some(old) = shared.lock().exchange.take() {
+        old.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+    let handler_shared = shared.clone();
+    let handler_app = app.clone();
+    let session = exchange::start(move |text| {
+        let (log, _) = worklog::parse(&text);
+        if log.segments.is_empty() && log.notes.is_empty() {
+            return Err("No entries in the log from the iPhone.".into());
+        }
+        let mut core = handler_shared.lock();
+        let now = Utc::now();
+        core.store.import_phone_log(&text, now);
+        let current = core.tracker.current();
+        let (corrections, sent) = core.store.export(current, now);
+        core.exchange = None;
+        drop(core);
+        let _ = handler_app.emit("changed", ());
+        let _ = handler_app.emit("exchange-done", ExchangeDone { received: log.segments.len() + log.notes.len(), sent });
+        Ok(corrections)
+    })?;
+    shared.lock().exchange = Some(session.stop.clone());
+    Ok(ExchangeStarted { code: session.code, url: session.url })
+}
+
+#[tauri::command]
+fn exchange_stop(state: tauri::State<'_, Shared>) {
+    if let Some(stop) = state.lock().exchange.take() {
+        stop.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+}
+
+/// The corrections as a series of QR codes, for when phone and PC share no network.
+#[tauri::command]
+fn export_qr(app: AppHandle, state: tauri::State<'_, Shared>) -> Vec<String> {
+    let mut core = state.lock();
+    let current = core.tracker.current();
+    let (text, _) = core.store.export(current, Utc::now());
+    drop(core);
+    let _ = app.emit("changed", ());
+    exchange::qr_chunks(&text, 600)
+}
+
 #[tauri::command]
 fn open_main(app: AppHandle) {
     show_main(&app);
@@ -561,7 +626,7 @@ pub fn run() {
                 store.state.autostart_offered = true;
             }
             store.save();
-            let shared = Shared(Arc::new(Mutex::new(Core { store, tracker, source: "none", available: false })));
+            let shared = Shared(Arc::new(Mutex::new(Core { store, tracker, source: "none", available: false, exchange: None })));
             app.manage(shared.clone());
             build_tray(app, shared.clone())?;
             if !std::env::args().any(|a| a == "--hidden") {
@@ -583,7 +648,7 @@ pub fn run() {
             overview, day, days, import_phone_log, save_entry, delete_entry, confirm_entries, accept_proposal,
             dismiss_proposal, add_note, recent_descriptions, export_log, save_export, show_in_folder, read_text_file,
             pause_tracking, resume_tracking, save_settings, prompt_later, open_main, calendar_import,
-            calendar_outlook, calendar_events, places, save_place
+            calendar_outlook, calendar_events, places, save_place, exchange_start, exchange_stop, export_qr
         ])
         .run(tauri::generate_context!())
         .expect("error while running Waybook");

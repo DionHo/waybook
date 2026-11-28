@@ -91,6 +91,8 @@ export async function mock(cmd: string, a: Record<string, unknown>): Promise<unk
     case "calendar_import": return { count: 3, from: a.from, to: a.to, issues: [] };
     case "calendar_outlook": throw "Reading Outlook works only on Windows with classic Outlook.";
     case "places": return places;
+    case "exchange_start": return { code: "WBX1 http://192.168.178.24:51734 DFRRQDavAFTF_Sevz4PsK_rYQmbMxIrjAZZpyEJy3wE 0123456789abcdef0123456789abcdef", url: "http://192.168.178.24:51734" };
+    case "export_qr": return Array.from({ length: 4 }, (_, i) => `WB1:a1b2c3:${i + 1}:4:${"IyB3YXlib29rIGxvZyB2MQo".repeat(25)}`);
     case "save_place": return "pc1";
     default: return null;
   }

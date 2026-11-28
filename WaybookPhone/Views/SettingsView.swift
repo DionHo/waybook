@@ -13,6 +13,7 @@ struct SettingsView: View {
     @State private var importText: String?
     @State private var confirmErase = false
     @State private var archive: URL?
+    @State private var exchanging = false
     @State private var makingArchive = false
 
     var body: some View {
@@ -220,6 +221,11 @@ struct SettingsView: View {
 
     private var workLogSection: some View {
         Section {
+            Button("Exchange with PC", systemImage: "qrcode.viewfinder") { exchanging = true }
+                .sheet(isPresented: $exchanging) { PCExchangeView() }
+            if let last = model.settings.lastPCExchange {
+                LabeledContent("Last exchange", value: "\(Fmt.day(last)), \(Fmt.time(last))")
+            }
             NavigationLink {
                 ExportView()
             } label: {
@@ -232,7 +238,7 @@ struct SettingsView: View {
         } header: {
             Text("Work PC")
         } footer: {
-            Text("The work log goes to the PC companion by email, OneDrive or any other route you like; its corrections come back the same way.")
+            Text("Exchange with PC scans the companion's code: over Wi-Fi both directions go in one step, encrypted; without a shared network the corrections come as a series of QR codes. The file route (email, OneDrive) works too.")
         }
     }
 

@@ -89,6 +89,24 @@ const de: Record<string, string> = {
   "{0} not sent": "{0} nicht gesendet",
   "h": "Std.",
   "Calendar": "Kalender",
+  "Over Wi-Fi": "Über WLAN",
+  "Phone and PC on the same network: scan the code with Waybook on the iPhone (Settings › Exchange with PC). The iPhone's log comes here and the corrections go back, both encrypted.":
+    "iPhone und PC im selben Netz: den Code mit Waybook auf dem iPhone scannen (Einstellungen › Mit PC austauschen). Das Protokoll des iPhones kommt hierher, die Korrekturen gehen zurück, beides verschlüsselt.",
+  "Pairing code": "Kopplungscode",
+  "Waiting for the iPhone at {0} …": "Warte auf das iPhone unter {0} …",
+  "Stop": "Beenden",
+  "Show pairing code": "Kopplungscode zeigen",
+  "Done: {0} entries from the iPhone, {1} lines back to it.": "Fertig: {0} Einträge vom iPhone, {1} Zeilen zurück.",
+  "If the iPhone can't reach the PC, a firewall on the work PC may block it; then use the QR codes or a file.":
+    "Erreicht das iPhone den PC nicht, blockiert vielleicht eine Firewall auf dem Arbeits-PC; dann die QR-Codes oder eine Datei nehmen.",
+  "As QR codes": "Als QR-Codes",
+  "No shared network: the corrections run as a series of codes; hold the iPhone's scanner (Settings › Exchange with PC) in front of the screen until all are collected.":
+    "Kein gemeinsames Netz: Die Korrekturen laufen als Folge von Codes durch; den Scanner des iPhones (Einstellungen › Mit PC austauschen) vor den Bildschirm halten, bis alle gesammelt sind.",
+  "Code {0} of {1}": "Code {0} von {1}",
+  "Play": "Abspielen",
+  "Pause": "Anhalten",
+  "Close": "Schließen",
+  "Show corrections as QR codes": "Korrekturen als QR-Codes zeigen",
   "Map": "Karte",
   "To decide": "Zu entscheiden",
   "PC activity goes to the iPhone as detected work unless you say otherwise; meetings only if you were there.":

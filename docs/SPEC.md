@@ -405,6 +405,14 @@ pairing code; phone and PC on the same network), and QR codes shown by the compa
 the corrections back to the phone. A QR import that stops halfway can be resumed; nothing is
 applied until all codes are read.
 
+As built (3c): the companion shows a pairing code (QR: address, one-time token, a fresh
+256-bit key). The phone scans it, sends its log and receives the corrections in the same
+request, both sealed with AES-256-GCM under that key, so nothing readable crosses the
+network and the key never does. Without a shared network the companion runs the
+corrections as a series of QR codes ("WB1:id:i:n:base64"); the phone collects them in any
+order and imports once all are there. A work PC's firewall may refuse the incoming
+connection; then QR codes or a file. Shared test vector: `fixtures/exchange/sealed.json`.
+
 Recommended rhythm: **weekly**, as part of the weekly review (on a home-office day phone
 and laptop share a network, so local Wi-Fi is one tap each way). The month end is then only
 the final pass. Both sides show when the last exchange happened. PC-only findings (e.g.

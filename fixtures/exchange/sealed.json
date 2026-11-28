@@ -1,0 +1,7 @@
+{
+  "note": "AES-256-GCM, nonce (12 bytes) + ciphertext + tag (16 bytes); key base64url without padding as in the pairing QR code. Made with Python's cryptography package.",
+  "pair": "WBX1 http://192.168.1.23:47613 DFRRQDavAFTF_Sevz4PsK_rYQmbMxIrjAZZpyEJy3wE 0123456789abcdef0123456789abcdef",
+  "key": "DFRRQDavAFTF_Sevz4PsK_rYQmbMxIrjAZZpyEJy3wE",
+  "sealed": "A6lfOtcuI7J9CENlNteZk2l0px8ktCVFsu9/0PfJKfTw21AxMVogPlnYrC/6FcST5ZuIKAg2RHCKxUTmU7dtPSb248T9mPDFyhcO6mzs+8MsVTAGp4Z2pb/LYD8GlO9GRn8PhUgerNlYz/6jomzKxgXNDdjsl893ph4WguV8JwN5NLHnNz2S6zaU2SPp/CFBmrls7DmwjoLgWSp8t34k9YoI9A==",
+  "plaintext": "# waybook log v1\n# exported 2026-12-01T20:00:00+01:00 by pc\n2026-12-01 18:20 note de \"Angebot geprüft – Prüfstand 3\" #pc9a8b7c6d5e\n"
+}

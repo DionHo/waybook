@@ -28,6 +28,9 @@ iana-time-zone = "0.1"
 uuid = { version = "1", features = ["v4"] }
 sys-locale = "0.3"
 regex = "1"
+aes-gcm = "0.10"
+getrandom = "0.2"
+base64 = "0.22"
 waybook-activity = { path = "activity" }
 
 [profile.release]
