@@ -68,7 +68,7 @@ struct StatusWidgetView: View {
         case .accessoryRectangular: rectangular
         case .accessoryInline:
             Label {
-                Text("Work ") + todayText
+                Text("Work \(todayText)")
             } icon: {
                 Image(systemName: "briefcase.fill")
             }
@@ -106,7 +106,7 @@ struct StatusWidgetView: View {
             }
             Group {
                 if entry.groupAvailable {
-                    Text("Today ") + todayText + Text(" · Week \(Fmt.duration(status.week(at: entry.date)))")
+                    Text("Today \(todayText) · Week \(Fmt.duration(status.week(at: entry.date)))")
                 } else {
                     Text("Open Waybook once")
                 }

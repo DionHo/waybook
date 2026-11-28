@@ -95,7 +95,7 @@ struct WatchJournal {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("waybook-watch-demo-\(UUID().uuidString)")
         let journal = WatchJournal(directory: dir, isDemo: true)
         if let store = try? journal.store() {
-            try? store.append(DemoData.events(calendar: calendar))
+            _ = try? store.append(DemoData.events(calendar: calendar))
             for note in DemoData.notes(calendar: calendar) { try? store.upsert(note: note) }
         }
         let monday = calendar.weekInterval(containing: DemoData.now(calendar: calendar)).start

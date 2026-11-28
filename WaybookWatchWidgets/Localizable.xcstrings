@@ -1,16 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    " · Week %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": " · Woche %@"
-          }
-        }
-      }
-    },
     "Bike": {
       "localizations": {
         "de": {
@@ -251,12 +241,12 @@
         }
       }
     },
-    "Today ": {
+    "Today %@ · Week %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heute "
+            "value": "Heute %@ · Woche %@"
           }
         }
       }
@@ -301,12 +291,12 @@
         }
       }
     },
-    "Work ": {
+    "Work %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arbeit "
+            "value": "Arbeit %@"
           }
         }
       }

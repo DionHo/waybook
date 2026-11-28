@@ -1,5 +1,4 @@
 {
-  " · Week %@": " · Woche %@",
   "\"Always\" lets Waybook notice arriving at and leaving your places while it is closed. Your location stays on this iPhone.": "Mit „Immer“ merkt Waybook auch bei geschlossener App, wann du an deinen Orten ankommst oder sie verlässt. Dein Standort bleibt auf diesem iPhone.",
   "%lld detected": "%lld erkannt",
   "%lld open": "%lld offen",
@@ -186,7 +185,6 @@
   "This month": "Dieser Monat",
   "This week": "Diese Woche",
   "Today": "Heute",
-  "Today ": "Heute ",
   "Today %@ · Week %@": "Heute %@ · Woche %@",
   "Toggle Home Office": "Homeoffice umschalten",
   "Toggle home office in ${applicationName}": "Homeoffice in ${applicationName} umschalten",
@@ -217,7 +215,7 @@
   "While using (geofences need Always)": "Beim Verwenden (Geofences brauchen „Immer“)",
   "Without a place": "Ohne Ort",
   "Work": "Arbeit",
-  "Work ": "Arbeit ",
+  "Work %@": "Arbeit %@",
   "Work PC": "Arbeits-PC",
   "Work at destination": "Arbeit am Ziel",
   "Work site": "Arbeitsort",
