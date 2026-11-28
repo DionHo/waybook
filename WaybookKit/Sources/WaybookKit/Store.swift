@@ -7,6 +7,10 @@ import Foundation
 ///     places.json
 ///     notes.json
 ///     audio/           dictation recordings
+///     tracks/          GPS fixes, one JSON Lines file per UTC day
+///     motion/          Core Motion samples of trips, one file per UTC day
+///     visits.jsonl     CLVisit arrivals/departures
+///     spots.json       spots the user dismissed
 ///
 /// Plain files keep the data readable, easy to back up to the Synology folder, and testable
 /// on Linux. Everything is held in memory; the volumes are small (a few dozen events a day).
@@ -18,6 +22,9 @@ public final class Store: @unchecked Sendable {
     private var _overrides = Overrides()
     private var _places: [Place] = []
     private var _notes: [Note] = []
+    private var trackCache: [String: [TrackPoint]] = [:]
+    private var motionCache: [String: [MotionSample]] = [:]
+    private var _visits: [Visit]?
 
     private static let encoder: JSONEncoder = {
         let e = JSONEncoder()
@@ -44,8 +51,14 @@ public final class Store: @unchecked Sendable {
     private var placesURL: URL { directory.appendingPathComponent("places.json") }
     private var notesURL: URL { directory.appendingPathComponent("notes.json") }
 
-    /// Files a backup should copy (audio is copied separately).
-    public var dataFiles: [URL] { [eventsURL, overridesURL, placesURL, notesURL] }
+    private var tracksDir: URL { directory.appendingPathComponent("tracks", isDirectory: true) }
+    private var motionDir: URL { directory.appendingPathComponent("motion", isDirectory: true) }
+    private var visitsURL: URL { directory.appendingPathComponent("visits.jsonl") }
+    private var spotsURL: URL { directory.appendingPathComponent("spots.json") }
+
+    /// Files a backup should copy (audio, tracks and motion are folders, copied separately).
+    public var dataFiles: [URL] { [eventsURL, overridesURL, placesURL, notesURL, visitsURL, spotsURL] }
+    public var dataFolders: [URL] { [tracksDir, motionDir] }
 
     // MARK: reading
 
@@ -128,12 +141,164 @@ public final class Store: @unchecked Sendable {
         }
     }
 
+    // MARK: location
+
+    private static let dayFormat: DateFormatter = {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
+
+    private static func days(from: Date, to: Date) -> [String] {
+        var out: [String] = []
+        var d = from
+        while d <= to.addingTimeInterval(86_400) {
+            let name = dayFormat.string(from: d)
+            if out.last != name { out.append(name) }
+            d = d.addingTimeInterval(86_400)
+        }
+        return out
+    }
+
+    public func appendTrack(_ points: [TrackPoint]) throws {
+        try lock.locked {
+            let groups = Dictionary(grouping: points) { Store.dayFormat.string(from: $0.t) }
+            for (day, pts) in groups {
+                try appendLines(pts, to: tracksDir.appendingPathComponent(day + ".jsonl"))
+                trackCache[day] = nil
+            }
+        }
+    }
+
+    public func track(from: Date, to: Date) -> [TrackPoint] {
+        lock.locked {
+            var out: [TrackPoint] = []
+            for day in Store.days(from: from, to: to) {
+                if trackCache[day] == nil {
+                    trackCache[day] = readLines(tracksDir.appendingPathComponent(day + ".jsonl"))
+                }
+                out += trackCache[day]!.filter { $0.t >= from && $0.t <= to }
+            }
+            var seen = Set<Date>()
+            return out.sorted { $0.t < $1.t }.filter { seen.insert($0.t).inserted }
+        }
+    }
+
+    public func appendMotion(_ samples: [MotionSample]) throws {
+        try lock.locked {
+            let groups = Dictionary(grouping: samples) { Store.dayFormat.string(from: $0.start) }
+            for (day, list) in groups {
+                try appendLines(list, to: motionDir.appendingPathComponent(day + ".jsonl"))
+                motionCache[day] = nil
+            }
+        }
+    }
+
+    public func motion(from: Date, to: Date) -> [MotionSample] {
+        lock.locked {
+            var out: [MotionSample] = []
+            for day in Store.days(from: from.addingTimeInterval(-86_400), to: to) {
+                if motionCache[day] == nil {
+                    motionCache[day] = readLines(motionDir.appendingPathComponent(day + ".jsonl"))
+                }
+                out += motionCache[day]!.filter { $0.end > from && $0.start < to }
+            }
+            var seen = Set<Date>()
+            return out.sorted { $0.start < $1.start }.filter { seen.insert($0.start).inserted }
+        }
+    }
+
+    /// iOS reports a visit at arrival and again at departure; the later report wins.
+    public func appendVisit(_ visit: Visit) throws {
+        try lock.locked {
+            try appendLines([visit], to: visitsURL)
+            _visits = nil
+        }
+    }
+
+    public var visits: [Visit] {
+        lock.locked {
+            if _visits == nil {
+                let raw: [Visit] = readLines(visitsURL)
+                var byArrival: [Date: Visit] = [:]
+                for v in raw {
+                    if let existing = byArrival[v.arrival], existing.departure != nil, v.departure == nil { continue }
+                    byArrival[v.arrival] = v
+                }
+                _visits = byArrival.values.sorted { $0.arrival < $1.arrival }
+            }
+            return _visits!
+        }
+    }
+
+    public func location(in interval: DateInterval) -> LocationData {
+        LocationData(points: track(from: interval.start, to: interval.end),
+                     visits: visits.filter { $0.arrival < interval.end && ($0.departure ?? .distantFuture) > interval.start },
+                     motion: motion(from: interval.start, to: interval.end))
+    }
+
+    public var dismissedSpots: [DismissedSpot] {
+        lock.locked { (try? read(spotsURL)) ?? [] }
+    }
+
+    public func setDismissedSpots(_ spots: [DismissedSpot]) throws {
+        try lock.locked { try write(spots, to: spotsURL) }
+    }
+
+    /// Recordings of notes whose text was confirmed long enough ago are deleted; the text stays.
+    @discardableResult
+    public func pruneAudio(confirmedBefore cutoff: Date) throws -> Int {
+        try lock.locked {
+            var copy = _notes
+            var removed = 0
+            for i in copy.indices where copy[i].confirmed && copy[i].date < cutoff {
+                guard let file = copy[i].audioFile else { continue }
+                try? FileManager.default.removeItem(at: audioDirectory.appendingPathComponent(file))
+                copy[i].audioFile = nil
+                removed += 1
+            }
+            if removed > 0 {
+                try write(copy, to: notesURL)
+                _notes = copy
+            }
+            return removed
+        }
+    }
+
+    private func appendLines<T: Encodable>(_ items: [T], to url: URL) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        var data = Data()
+        for item in items {
+            data.append(try Store.encoder.encode(item))
+            data.append(0x0A)
+        }
+        if FileManager.default.fileExists(atPath: url.path) {
+            let handle = try FileHandle(forWritingTo: url)
+            defer { try? handle.close() }
+            try handle.seekToEnd()
+            try handle.write(contentsOf: data)
+        } else {
+            try data.write(to: url, options: .atomic)
+        }
+    }
+
+    private func readLines<T: Decodable>(_ url: URL) -> [T] {
+        guard let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+        return text.split(separator: "\n").compactMap { try? Store.decoder.decode(T.self, from: Data($0.utf8)) }
+    }
+
     /// Removes everything (Settings › Delete all data).
     public func eraseAll() throws {
         try lock.locked {
-            for url in [eventsURL, overridesURL, placesURL, notesURL] {
+            for url in [eventsURL, overridesURL, placesURL, notesURL, visitsURL, spotsURL, tracksDir, motionDir] {
                 try? FileManager.default.removeItem(at: url)
             }
+            trackCache = [:]
+            motionCache = [:]
+            _visits = nil
             try? FileManager.default.removeItem(at: audioDirectory)
             try FileManager.default.createDirectory(at: audioDirectory, withIntermediateDirectories: true)
             _events = []

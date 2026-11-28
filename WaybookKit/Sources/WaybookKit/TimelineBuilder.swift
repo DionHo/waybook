@@ -24,22 +24,87 @@ public struct TimelineBuilder: Sendable {
     public var dayBoundaryHour: Int = 4
     /// Gaps up to this long between two active segments on one day become breaks.
     public var maxGapBreak: TimeInterval
+    /// Railway, station and airport data for the transport guess.
+    public var geodata: Geodata
 
     public init(places: [Place], calendar: WaybookCalendar = WaybookCalendar(),
-                autoCloseHour: Int = 22, maxGapBreak: TimeInterval = 3 * 3600) {
+                autoCloseHour: Int = 22, maxGapBreak: TimeInterval = 3 * 3600, geodata: Geodata = .none) {
         self.places = places
         self.calendar = calendar
         self.autoCloseHour = autoCloseHour
         self.maxGapBreak = maxGapBreak
+        self.geodata = geodata
     }
 
-    public func build(_ events: [JournalEvent], now: Date) -> DerivedTimeline {
+    /// - Parameters:
+    ///   - location: raw location data for an interval; trips are split into legs from it.
+    ///     Without it only the events count.
+    ///   - cache: keeps the legs of finished trips between builds.
+    public func build(_ events: [JournalEvent], now: Date,
+                      location: ((DateInterval) -> LocationData)? = nil, cache: LegCache? = nil) -> DerivedTimeline {
+        let sorted = events.chronological()
         var machine = TimelineMachine(builder: self)
-        for event in events.chronological() {
+        for event in sorted {
             machine.apply(event)
         }
         machine.finish(now: now)
-        return machine.result()
+        var segments = machine.rawSegments()
+        let trips = machine.allTrips()
+        if let location {
+            let answers = sorted.filter { $0.kind == .driverAnswer }
+            let cuts = segments.map { ($0.start, $0.end ?? .distantFuture) }
+            for trip in trips {
+                for candidate in tripSegments(trip, location: location, cache: cache, answers: answers, now: now) {
+                    segments.append(contentsOf: Timeline.subtract(candidate, cuts: cuts))
+                }
+            }
+        }
+        segments.sort { $0.start == $1.start ? $0.id < $1.id : $0.start < $1.start }
+        return DerivedTimeline(segments: machine.insertGapBreaks(segments), trips: trips)
+    }
+
+    /// Detected segments for the parts of a trip that no event explains.
+    func tripSegments(_ trip: Trip, location: (DateInterval) -> LocationData, cache: LegCache?,
+                      answers: [JournalEvent], now: Date) -> [Segment] {
+        let end = trip.end ?? max(now, trip.start)
+        guard end > trip.start else { return [] }
+        let interval = DateInterval(start: trip.start, end: end)
+        let data = location(interval)
+        let pointCount = data.points.filter { interval.contains($0.t) }.count
+        guard pointCount >= 2 || data.visits.contains(where: { $0.arrival < end && ($0.departure ?? now) > trip.start }) else {
+            return []
+        }
+        let key = "\(trip.id)|\(trip.start.timeIntervalSince1970)|\(trip.end?.timeIntervalSince1970 ?? -1)|"
+            + "\(data.points.count)|\(data.visits.count)|\(data.motion.count)|\(places.count)"
+        let legs: [Leg]
+        if trip.end != nil, let cached = cache?.legs(for: key) {
+            legs = cached
+        } else {
+            legs = TripAnalyzer(places: places, geodata: geodata).legs(location: data, interval: interval)
+            if trip.end != nil { cache?.store(legs, for: key) }
+        }
+        return legs.map { leg in
+            let id = "k\(Int(leg.start.timeIntervalSince1970))"
+            let open = trip.end == nil && leg.end >= end
+            switch leg.kind {
+            case .travel(let mode, _):
+                // Only car legs ask "did you drive?"; train and plane count as passenger.
+                var drove: Bool?
+                if mode == .car,
+                   let answer = answers.last(where: { a in a.refDate.map { $0 >= leg.start && $0 < leg.end } ?? false }) {
+                    drove = answer.value == "driver"
+                }
+                return Segment(id: id, start: leg.start, end: open ? nil : leg.end, kind: .travel, transport: mode,
+                               drove: drove, state: .detected, source: .track)
+            case .stay(_, _, let placeID):
+                let place = places.first { $0.id == placeID }
+                let overnight = calendar.minutesSinceMidnight(leg.start) >= 18 * 60
+                    && (leg.end >= autoClose(for: leg.start) || calendar.dayKey(leg.end) != calendar.dayKey(leg.start))
+                let isPrivate = place?.kind == .home || place?.kind == .private || overnight
+                return Segment(id: id, start: leg.start, end: open ? nil : leg.end, kind: isPrivate ? .private : .work,
+                               placeID: placeID, state: .detected, source: .track)
+            }
+        }
     }
 
     func autoClose(for start: Date) -> Date {
@@ -143,7 +208,17 @@ struct TimelineMachine {
                 close(at: e.date, detectedEnd: true)
                 resume = nil
             }
-        case .note:
+        case .tripDetectedStart:
+            if trip == nil {
+                trip = Trip(id: "t" + e.id, start: e.date, end: nil, state: .detected)
+            }
+        case .tripDetectedEnd:
+            if var t = trip, t.state == .detected {
+                t.end = e.date
+                trips.append(t)
+                trip = nil
+            }
+        case .note, .driverAnswer:
             return
         }
     }
@@ -153,13 +228,21 @@ struct TimelineMachine {
     }
 
     func result() -> DerivedTimeline {
+        var segments = rawSegments()
+        segments.sort { $0.start == $1.start ? $0.id < $1.id : $0.start < $1.start }
+        return DerivedTimeline(segments: insertGapBreaks(segments), trips: allTrips())
+    }
+
+    func rawSegments() -> [Segment] {
         var segments = closed
         if let open { segments.append(open) }
-        segments.sort { $0.start == $1.start ? $0.id < $1.id : $0.start < $1.start }
-        segments = insertGapBreaks(segments)
+        return segments
+    }
+
+    func allTrips() -> [Trip] {
         var allTrips = trips
         if let trip { allTrips.append(trip) }
-        return DerivedTimeline(segments: segments, trips: allTrips)
+        return allTrips
     }
 
     // MARK: helpers
@@ -184,13 +267,21 @@ struct TimelineMachine {
     /// start day and leave it for the user to check.
     private mutating func closeIfForgotten(before date: Date) {
         guard let o = open else { return }
+        // Home office ends at the window end the same evening (SPEC 5.3); elsewhere a
+        // geofence or a later day ends it.
+        let homeOffice = o.isHomeOffice || (o.kind == .break && o.placeID == Place.homeID)
+        if homeOffice, date >= builder.autoClose(for: o.start) {
+            close(at: builder.autoClose(for: o.start), detectedEnd: true)
+            resume = nil
+            return
+        }
         let nextDay = calendar.adding(days: 1, to: calendar.dayKey(o.start))
         guard date >= calendar.date(nextDay, hour: builder.dayBoundaryHour) else { return }
         close(at: builder.autoClose(for: o.start), detectedEnd: true)
         resume = nil
     }
 
-    private func insertGapBreaks(_ segments: [Segment]) -> [Segment] {
+    func insertGapBreaks(_ segments: [Segment]) -> [Segment] {
         guard segments.count > 1 else { return segments }
         var result: [Segment] = [segments[0]]
         for next in segments.dropFirst() {
@@ -206,4 +297,16 @@ struct TimelineMachine {
         }
         return result
     }
+}
+
+/// Legs of finished trips, kept between builds (analysing a long track is the slow part).
+public final class LegCache: @unchecked Sendable {
+    private var store: [String: [Leg]] = [:]
+    private let lock = NSLock()
+
+    public init() {}
+
+    func legs(for key: String) -> [Leg]? { lock.locked { store[key] } }
+
+    func store(_ legs: [Leg], for key: String) { lock.locked { store[key] = legs } }
 }

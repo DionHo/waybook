@@ -64,7 +64,8 @@ public enum TransportMode: String, Codable, CaseIterable, Sendable {
 }
 
 public enum EntrySource: String, Codable, CaseIterable, Sendable {
-    case phone, watch, geofence, pc, `import`
+    /// `track`: derived from the GPS track of a trip.
+    case phone, watch, geofence, pc, `import`, track
 }
 
 public enum DeviceKind: String, Codable, CaseIterable, Sendable {
