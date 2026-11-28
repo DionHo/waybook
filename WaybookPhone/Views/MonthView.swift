@@ -126,7 +126,9 @@ struct DaySummaryRow: View {
             Spacer()
             HStack(spacing: 4) {
                 let e = model.employerDay(day.day)
-                if let absence = e.absence { Chip(text: absence.title, color: .teal) }
+                if let absence = e.absence {
+                    Chip(text: LocalizedStringKey(model.policies.absenceType(absence).displayName), color: .teal)
+                }
                 if e.holiday != nil { Chip(text: "holiday", color: .purple) }
                 if e.needsDecision { Chip(text: "choose", color: .purple, dashed: true) }
                 if day.isTrip { Chip(text: "trip", color: .orange) }

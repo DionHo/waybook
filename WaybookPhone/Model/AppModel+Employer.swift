@@ -110,8 +110,17 @@ extension AppModel {
         saveDayData { $0.update(day, change) }
     }
 
-    func setAbsence(_ kind: AbsenceKind?, on day: DayKey) {
-        saveDayData { $0.setAbsence(kind, for: day) }
+    func setAbsence(_ typeID: String?, on day: DayKey) {
+        saveDayData { $0.setAbsence(typeID, for: day) }
+    }
+
+    /// The configured kinds, plus the day's own if it is no longer configured.
+    func absenceChoices(for day: DayKey) -> [AbsenceType] {
+        var list = policies.absenceTypes
+        if let id = dayData.absence(day), !list.contains(where: { $0.id == id }) {
+            list.append(policies.absenceType(id))
+        }
+        return list
     }
 
     func setWeekendDefault(_ choice: WeekendChoice?) {

@@ -36,7 +36,8 @@ public enum DayFlag: Equatable, Sendable {
     case nightRest(TimeInterval)
     /// Trip day with a car leg nobody answered: counted as driving (10 h).
     case driverUnknown
-    case absence(AbsenceKind)
+    /// Absence type id.
+    case absence(String)
     /// A past workday with neither work nor an absence.
     case unaccounted
 }
@@ -52,7 +53,8 @@ public struct EmployerDay: Equatable, Sendable {
     public var cap: TimeInterval = 0
     public var flags: [DayFlag] = []
     public var holiday: String?
-    public var absence: AbsenceKind?
+    /// Absence type id.
+    public var absence: String?
     public var isWorkday = true
     public var isTripDay = false
     public var isHomeOffice = false
@@ -165,7 +167,7 @@ public struct EmployerEngine: Sendable {
 
         if let absence = dayData.absence(day) {
             result.absence = absence
-            result.credited = absence.creditsTarget ? result.target : 0
+            result.credited = policies.absenceType(absence).creditsTarget ? result.target : 0
             result.flags.append(.absence(absence))
             result.toSeparate = realActive
             return result

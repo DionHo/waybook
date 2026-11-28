@@ -49,6 +49,9 @@ final class PolicyParsingTests: XCTestCase {
     func testTemplateGivesTheDefaults() {
         let (set, issues) = PolicySet.parse(PolicySet.template)
         XCTAssertEqual(issues, [])
+        XCTAssertEqual(set.absenceTypes.map(\.id), ["vacation", "release", "sick"])
+        XCTAssertEqual(set.absenceTypes.map(\.name), ["Urlaub", "Freistellungstag", "Arbeitsunfähigkeit"])
+        XCTAssertTrue(set.absenceTypes.allSatisfy(\.creditsTarget))
         var expected = Policy()
         expected.validFrom = DayKey(year: 2026, month: 1, day: 1)
         XCTAssertEqual(set.policies, [expected])
@@ -78,6 +81,29 @@ final class PolicyParsingTests: XCTestCase {
         XCTAssertEqual(new.travelTime, .passiveFactor(0.5))
         XCTAssertEqual(new.roundingStep, 5 * 60)
         XCTAssertEqual(new.rounding, .up)
+    }
+
+    func testAbsenceTypes() {
+        let (set, issues) = PolicySet.parse("""
+        absence_types:
+          - { id: vacation, name: Urlaub }
+          - { id: gleit, name: Gleittag, credits_target: false }
+          - { id: timeOff }
+          - { name: no id }
+          - { id: gleit, name: twice }
+          - { id: x, credits_target: maybe }
+        policies:
+          - valid_from: 2026-01-01
+        """)
+        XCTAssertEqual(issues.map(\.line), [5, 6, 7])
+        XCTAssertEqual(set.absenceTypes.map(\.id), ["vacation", "gleit", "timeOff", "x"])
+        XCTAssertEqual(set.absenceTypes[1], AbsenceType(id: "gleit", name: "Gleittag", creditsTarget: false))
+        // A built-in id without a name keeps the app's translated name and its rule.
+        XCTAssertEqual(set.absenceTypes[2], AbsenceType(id: "timeOff", name: nil, creditsTarget: false))
+        // Days may refer to kinds no longer listed.
+        XCTAssertEqual(set.absenceType("sick"), AbsenceType(id: "sick"))
+        XCTAssertEqual(set.absenceType("old"), AbsenceType(id: "old", name: "old"))
+        XCTAssertEqual(PolicySet.parse("policies:\n  - valid_from: 2026-01-01").0.absenceTypes, AbsenceType.defaults)
     }
 
     func testProblemsAreReportedByLine() {
@@ -293,7 +319,7 @@ final class EmployerEngineTests: XCTestCase {
     func testVacationOnChristmasEveIsAFullDay() {
         var data = DayData()
         let eve = DayKey(year: 2026, month: 12, day: 24)
-        data.setAbsence(.vacation, for: eve)
+        data.setAbsence("vacation", for: eve)
         let d = engine(data).day(eve, timeline: Timeline(segments: [], trips: []), now: t("2026-12-28 12:00"),
                                  separateBefore: 0, previousEnd: nil, isPast: true)
         XCTAssertEqual(d.target, 7 * 3600)
@@ -303,7 +329,7 @@ final class EmployerEngineTests: XCTestCase {
 
     func testTimeOffKeepsTheTarget() {
         var data = DayData()
-        data.setAbsence(.timeOff, for: tuesday)
+        data.setAbsence("timeOff", for: tuesday)
         let d = engine(data).day(tuesday, timeline: Timeline(segments: [], trips: []), now: t("2026-12-02 12:00"),
                                  separateBefore: 0, previousEnd: nil, isPast: true)
         XCTAssertEqual(minutes(d.overtime), -420)
@@ -395,6 +421,20 @@ final class EmployerEngineTests: XCTestCase {
         XCTAssertEqual(minutes(r.target), 420)
         XCTAssertEqual(minutes(r.overtime), 60)
         XCTAssertEqual(minutes(r.overtimeAfter), 15 * 60)
+    }
+
+    func testConfiguredAbsenceInReports() {
+        var data = DayData()
+        data.setAbsence("release", for: tuesday)
+        let policies = PolicySet.parse(PolicySet.template).0
+        let e = EmployerEngine(policies: policies, dayData: data, calendar: cal)
+        let r = ReportBuilder.build(.employer, from: tuesday, to: tuesday, timeline: Timeline(segments: [], trips: []),
+                                    engine: e, places: allPlaces, notes: [], now: t("2026-12-02 12:00"))
+        XCTAssertEqual(r.days[0].overtime, 0)
+        let csv = ReportFormat.csv(r, labels: ReportLabels(), calendar: cal)
+        XCTAssertTrue(csv.contains(";Freistellungstag\r\n"))
+        XCTAssertTrue(csv.contains("Freistellungstag (days);1"))
+        XCTAssertTrue(csv.contains("Urlaub (days);0"))
     }
 
     func testDurationFormat() {

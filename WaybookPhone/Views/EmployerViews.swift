@@ -1,22 +1,16 @@
 import SwiftUI
 import WaybookKit
 
-extension AbsenceKind {
-    var title: LocalizedStringKey {
-        switch self {
-        case .vacation: return "Vacation"
-        case .sick: return "Sick"
-        case .timeOff: return "Overtime off"
-        case .other: return "Special leave"
-        }
-    }
-
-    var localizedName: String {
-        switch self {
-        case .vacation: return String(localized: "Vacation")
-        case .sick: return String(localized: "Sick")
-        case .timeOff: return String(localized: "Overtime off")
-        case .other: return String(localized: "Special leave")
+extension AbsenceType {
+    /// The name from policy.yaml, or the translated name of a built-in kind.
+    var displayName: String {
+        if let name { return name }
+        switch id {
+        case "vacation": return String(localized: "Vacation")
+        case "sick": return String(localized: "Sick")
+        case "timeOff": return String(localized: "Overtime off")
+        case "other": return String(localized: "Special leave")
+        default: return id
         }
     }
 }
@@ -56,10 +50,11 @@ struct EmployerSummary: View {
 
     private func sentence(_ e: EmployerDay) -> String {
         let real = e.real.active
-        if let absence = e.absence {
+        if let id = e.absence {
+            let absence = model.policies.absenceType(id)
             var s = absence.creditsTarget
-                ? String(localized: "\(absence.localizedName). Counts as \(Fmt.duration(e.credited)) h.")
-                : String(localized: "\(absence.localizedName). The target of \(Fmt.duration(e.target)) h comes from overtime.")
+                ? String(localized: "\(absence.displayName). Counts as \(Fmt.duration(e.credited)) h.")
+                : String(localized: "\(absence.displayName). The target of \(Fmt.duration(e.target)) h comes from overtime.")
             if real > 0 {
                 s += " " + String(localized: "The \(Fmt.duration(real)) h you worked go to the separate balance.")
             }
@@ -293,9 +288,9 @@ struct DayDecisionsSection: View {
             }
             Picker("Absence", selection: Binding(get: { model.dayData.absence(day) },
                                                  set: { model.setAbsence($0, on: day) })) {
-                Text("No absence").tag(AbsenceKind?.none)
-                ForEach(AbsenceKind.allCases, id: \.self) { kind in
-                    Text(kind.title).tag(AbsenceKind?.some(kind))
+                Text("No absence").tag(String?.none)
+                ForEach(model.absenceChoices(for: day)) { type in
+                    Text(verbatim: type.displayName).tag(String?.some(type.id))
                 }
             }
         } header: {
@@ -304,7 +299,7 @@ struct DayDecisionsSection: View {
             if isWeekendWork {
                 Text("Work on weekends and public holidays is only reported if you choose so.")
             } else {
-                Text("Vacation, sick days and special leave count as the day's target; overtime off doesn't.")
+                Text("Which kinds of absence there are, their names and whether they count as the day's target is set in policy.yaml.")
             }
         }
     }
@@ -474,8 +469,8 @@ struct EmployerInboxSections: View {
                             Text(Fmt.day(model.calendar.date(e.day, hour: 12)))
                         }
                         Menu("Mark as") {
-                            ForEach(AbsenceKind.allCases, id: \.self) { kind in
-                                Button(kind.localizedName) { model.setAbsence(kind, on: e.day) }
+                            ForEach(model.policies.absenceTypes) { type in
+                                Button(type.displayName) { model.setAbsence(type.id, on: e.day) }
                             }
                         }
                         .buttonStyle(.bordered)

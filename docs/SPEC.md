@@ -181,9 +181,12 @@ separate balance.
 
 Policies carry a `valid_from` date, so a later rule change never rewrites past months.
 
-Absences: *vacation*, *sick* and *special leave* credit the day's target; *overtime off*
-(a day off taken from the overtime balance) doesn't, it only marks the day as accounted
-for. A past workday with neither work nor an absence is listed in the Inbox.
+Absences: the kinds are configurable in `policy.yaml` (`absence_types`: id, name, and
+whether the day counts as its target). The template offers *Urlaub*, *Freistellungstag*
+and *Arbeitsunfähigkeit*; without the list the built-in kinds are *vacation*, *sick*,
+*overtime off* (doesn't count as the target, only marks the day as accounted for) and
+*special leave*. Days store the id, so renaming a kind keeps past days. Reports count days
+per kind. A past workday with neither work nor an absence is listed in the Inbox.
 
 ### 6.2 Fitting a day
 
@@ -244,6 +247,11 @@ lunch 12:15–12:45, work 12:45–18:02, drive 18:02–21:04 = 15:03 h active.
 
 ```yaml
 version: 1
+absence_types:                   # not versioned; days refer to the id
+  - { id: vacation, name: Urlaub }
+  - { id: release, name: Freistellungstag }
+  - { id: sick, name: Arbeitsunfähigkeit }
+  - { id: timeOff, name: Überstundenabbau, credits_target: false }
 policies:
   - valid_from: 2026-01-01
     timezone: Europe/Berlin

@@ -10,7 +10,8 @@ public enum ReportKind: String, Codable, CaseIterable, Sendable {
 public enum ReportDayType: Equatable, Sendable {
     case workday, weekend
     case holiday(String)
-    case absence(AbsenceKind)
+    /// Absence type id.
+    case absence(String)
 }
 
 public struct ReportDay: Equatable, Sendable {
@@ -29,6 +30,8 @@ public struct ReportDay: Equatable, Sendable {
     public var separate: TimeInterval = 0
     public var places: [String] = []
     public var transport: [TransportMode] = []
+    /// Display name of the absence, if the day is one.
+    public var absenceName: String?
     public var homeOffice = false
     public var trip = false
     /// Real report only.
@@ -42,6 +45,12 @@ public struct ReportTrip: Equatable, Sendable {
     public var end: Date
     public var destinations: [String]
     public var transport: [TransportMode]
+}
+
+public struct ReportAbsenceType: Equatable, Sendable {
+    public var id: String
+    /// nil for a built-in kind: `ReportLabels.absenceNames` has its name.
+    public var name: String?
 }
 
 public struct Report: Equatable, Sendable {
@@ -63,8 +72,10 @@ public struct Report: Equatable, Sendable {
     public var target: TimeInterval { days.map(\.target).reduce(0, +) }
     public var overtime: TimeInterval { days.map(\.overtime).reduce(0, +) }
     public var separate: TimeInterval { days.map(\.separate).reduce(0, +) }
-    public var vacationDays: Int { days.filter { $0.type == .absence(.vacation) }.count }
-    public var sickDays: Int { days.filter { $0.type == .absence(.sick) }.count }
+    /// Absence kinds to count in the summary: the configured ones, then any others used.
+    public var absenceTypes: [ReportAbsenceType] = []
+
+    public func absenceDays(_ id: String) -> Int { days.filter { $0.type == .absence(id) }.count }
     public var unconfirmedDays: Int { days.filter(\.unconfirmed).count }
 }
 
@@ -89,10 +100,10 @@ public struct ReportLabels: Sendable {
     public var remark = "Remark"
     public var workday = ""
     public var weekend = "Weekend"
-    public var vacation = "Vacation"
-    public var sick = "Sick"
-    public var timeOff = "Overtime off"
-    public var otherAbsence = "Special leave"
+    /// Names of the built-in absence kinds; policy.yaml names win over these.
+    public var absenceNames = ["vacation": "Vacation", "sick": "Sick", "timeOff": "Overtime off", "other": "Special leave"]
+    /// "Urlaub (days)" in the summary.
+    public var days = "days"
     public var homeOffice = "Home office"
     public var businessTrip = "Business trip"
     public var unconfirmed = "unconfirmed"
@@ -101,8 +112,6 @@ public struct ReportLabels: Sendable {
     public var overtimeAfter = "Overtime balance at the end"
     public var separateBefore = "Not reported at the start"
     public var separateAfter = "Not reported at the end"
-    public var vacationDays = "Vacation days"
-    public var sickDays = "Sick days"
     public var trips = "Business trips"
     public var destinations = "Destinations"
     /// Sunday first, like `Calendar.weekday`.
@@ -120,10 +129,7 @@ public struct ReportLabels: Sendable {
         case .workday: break
         case .weekend: parts.append(weekend)
         case .holiday(let name): parts.append(name)
-        case .absence(.vacation): parts.append(vacation)
-        case .absence(.sick): parts.append(sick)
-        case .absence(.timeOff): parts.append(timeOff)
-        case .absence(.other): parts.append(otherAbsence)
+        case .absence(let id): parts.append(day.absenceName ?? absenceNames[id] ?? id)
         }
         if day.trip { parts.append(businessTrip) }
         if day.homeOffice { parts.append(homeOffice) }
@@ -138,12 +144,14 @@ public enum ReportBuilder {
         let cal = engine.calendar
         let result = engine.compute(from: first, to: last, timeline: timeline, now: now)
         let names = Dictionary(places.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
+        func name(_ absence: String) -> String? { engine.policies.absenceType(absence).name }
         var days: [ReportDay] = []
         for e in result.days {
             let di = cal.dayInterval(e.day)
             var d = ReportDay(day: e.day, type: .workday)
             if let a = e.absence {
                 d.type = .absence(a)
+                d.absenceName = name(a)
             } else if let h = e.holiday {
                 d.type = .holiday(h)
             } else if !e.isWorkday {
@@ -209,10 +217,16 @@ public enum ReportBuilder {
             }
         }
 
-        return Report(kind: kind, first: first, last: last, days: days, trips: trips,
-                      overtimeBefore: result.overtimeBefore, overtimeAfter: result.overtimeAfter,
-                      separateBefore: kind == .real ? result.separateBefore : 0,
-                      separateAfter: kind == .real ? result.separateAfter : 0)
+        var report = Report(kind: kind, first: first, last: last, days: days, trips: trips,
+                            overtimeBefore: result.overtimeBefore, overtimeAfter: result.overtimeAfter,
+                            separateBefore: kind == .real ? result.separateBefore : 0,
+                            separateAfter: kind == .real ? result.separateAfter : 0)
+        var ids = engine.policies.absenceTypes.map(\.id)
+        for d in days {
+            if case .absence(let id) = d.type, !ids.contains(id) { ids.append(id) }
+        }
+        report.absenceTypes = ids.map { ReportAbsenceType(id: $0, name: name($0)) }
+        return report
     }
 
     private static func unique<T: Hashable>(_ items: [T]) -> [T] {
@@ -277,7 +291,7 @@ public enum ReportFormat {
             s += [(l.separateBefore, duration(r.separateBefore, sign: true)),
                   (l.separateAfter, duration(r.separateAfter, sign: true))]
         }
-        s += [(l.vacationDays, "\(r.vacationDays)"), (l.sickDays, "\(r.sickDays)")]
+        s += r.absenceTypes.map { ("\($0.name ?? l.absenceNames[$0.id] ?? $0.id) (\(l.days))", "\(r.absenceDays($0.id))") }
         return s
     }
 

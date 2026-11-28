@@ -1,11 +1,27 @@
 import Foundation
 
-public enum AbsenceKind: String, Codable, CaseIterable, Sendable {
-    /// vacation, sick and other (special leave) credit the day's target; timeOff is a day off
-    /// taken from the overtime balance, so the target stays due.
-    case vacation, sick, timeOff, other
+/// A kind of absence (policy.yaml `absence_types`). Days refer to it by id, so renaming it
+/// keeps past days as they were.
+public struct AbsenceType: Equatable, Hashable, Sendable, Identifiable {
+    public var id: String
+    /// nil for the built-in kinds: the app shows its own translated name.
+    public var name: String?
+    /// Whether the day counts as its target. false for a day off taken from overtime.
+    public var creditsTarget: Bool
 
-    public var creditsTarget: Bool { self != .timeOff }
+    public init(id: String, name: String? = nil, creditsTarget: Bool = true) {
+        self.id = id
+        self.name = name
+        self.creditsTarget = creditsTarget
+    }
+
+    /// Without `absence_types` in policy.yaml.
+    public static let defaults = [
+        AbsenceType(id: "vacation"),
+        AbsenceType(id: "sick"),
+        AbsenceType(id: "timeOff", creditsTarget: false),
+        AbsenceType(id: "other"),
+    ]
 }
 
 /// What to do with work on a weekend or public holiday (SPEC 6.2 step 2).
@@ -32,24 +48,25 @@ public struct DayDecision: Codable, Equatable, Sendable {
 
 /// Absences and decisions, keyed by "yyyy-MM-dd".
 public struct DayData: Codable, Equatable, Sendable {
-    public var absences: [String: AbsenceKind]
+    /// Day → absence type id.
+    public var absences: [String: String]
     public var decisions: [String: DayDecision]
     /// "Remember my choice": applies to every weekend/holiday without its own decision.
     public var weekendDefault: WeekendChoice?
 
-    public init(absences: [String: AbsenceKind] = [:], decisions: [String: DayDecision] = [:],
+    public init(absences: [String: String] = [:], decisions: [String: DayDecision] = [:],
                 weekendDefault: WeekendChoice? = nil) {
         self.absences = absences
         self.decisions = decisions
         self.weekendDefault = weekendDefault
     }
 
-    public func absence(_ day: DayKey) -> AbsenceKind? { absences[day.description] }
+    public func absence(_ day: DayKey) -> String? { absences[day.description] }
 
     public func decision(_ day: DayKey) -> DayDecision { decisions[day.description] ?? DayDecision() }
 
-    public mutating func setAbsence(_ kind: AbsenceKind?, for day: DayKey) {
-        absences[day.description] = kind
+    public mutating func setAbsence(_ typeID: String?, for day: DayKey) {
+        absences[day.description] = typeID
     }
 
     public mutating func update(_ day: DayKey, _ change: (inout DayDecision) -> Void) {
@@ -60,7 +77,7 @@ public struct DayData: Codable, Equatable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        absences = (try? c.decodeIfPresent([String: AbsenceKind].self, forKey: .absences)) ?? [:]
+        absences = (try? c.decodeIfPresent([String: String].self, forKey: .absences)) ?? [:]
         decisions = (try? c.decodeIfPresent([String: DayDecision].self, forKey: .decisions)) ?? [:]
         weekendDefault = try? c.decodeIfPresent(WeekendChoice.self, forKey: .weekendDefault)
     }

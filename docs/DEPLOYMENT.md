@@ -116,7 +116,9 @@ anlegen, dich hinzufügen. Auf dem iPhone in **TestFlight** installieren; die Wa
    folder* legt `Waybook/config/policy.yaml` mit den Standardwerten an (35-Std.-Woche,
    06:00–22:00, 10/14 Std., Pausen, Niedersachsen, Konten ab 30.11.2026 mit +14 Std.). Am PC
    bearbeiten; das iPhone liest sie beim nächsten Öffnen der App, Fehler stehen mit
-   Zeilennummer unter *Employer version*.
+   Zeilennummer unter *Employer version*. Unter `absence_types` stehen die Abwesenheitsarten
+   (Vorlage: Urlaub, Freistellungstag, Arbeitsunfähigkeit): Namen frei änderbar, die `id`
+   bleibt; `credits_target: false` für Tage, die von den Überstunden abgehen.
 6. Uhr: Waybook einmal öffnen. Smart Stack (Krone auf dem Zifferblatt drehen) › *Bearbeiten* ›
    **+** › Waybook. Als Komplikation: Zifferblatt gedrückt halten › *Bearbeiten* ›
    *Komplikationen* › Waybook.

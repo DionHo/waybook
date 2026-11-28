@@ -108,6 +108,7 @@ struct EmployerSettingsSection: View {
             LabeledContent("Rules", value: rulesSource)
             LabeledContent("Week", value: "\(Fmt.duration(p.weeklyTarget)) h · \(Fmt.clock(p.windowStart))–\(Fmt.clock(p.windowEnd))")
             LabeledContent("Balances from", value: Fmt.day(model.calendar.date(model.policies.balancesStart, hour: 12)))
+            LabeledContent("Absences", value: model.policies.absenceTypes.map(\.displayName).joined(separator: ", "))
             ForEach(Array(model.policyIssues.enumerated()), id: \.offset) { _, issue in
                 Text("Line \(issue.line): \(issue.message)")
                     .font(.footnote)

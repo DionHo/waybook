@@ -107,7 +107,8 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   watch, backup into the Synology Drive folder, the NFC Shortcut.
 - Milestone 2b (policy engine, employer version, both balances, draw-down proposals,
   weekend/holiday decisions, absences, reports, monthly generation) is built, version
-  0.3.0 (TestFlight build 2611281741, 2026-11-28); untested on the devices. To verify: policy.yaml from the Synology folder, PDF
+  0.3.0 (TestFlight build 2611281741, 2026-11-28); untested on the devices. 0.3.1 makes the
+  absence kinds configurable (`absence_types` in policy.yaml, `AbsenceType`). To verify: policy.yaml from the Synology folder, PDF
   layout on paper, monthly reports on the 1st (needs the app opened), German Excel opening
   the CSV.
 - Not built yet: PC companion (milestone 3), holidays (milestone 4); padding breaks

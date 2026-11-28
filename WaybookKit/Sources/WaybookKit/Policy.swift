@@ -75,9 +75,20 @@ public struct Policy: Equatable, Sendable {
 /// All policy versions; the one in force on a day is the latest with `validFrom <= day`.
 public struct PolicySet: Equatable, Sendable {
     public var policies: [Policy]
+    /// The kinds of absence on offer, in this order. Not versioned: days keep their type id.
+    public var absenceTypes: [AbsenceType]
 
-    public init(_ policies: [Policy] = [Policy()]) {
+    public init(_ policies: [Policy] = [Policy()], absenceTypes: [AbsenceType] = AbsenceType.defaults) {
         self.policies = policies.isEmpty ? [Policy()] : policies.sorted { $0.validFrom < $1.validFrom }
+        self.absenceTypes = absenceTypes.isEmpty ? AbsenceType.defaults : absenceTypes
+    }
+
+    /// A type a day refers to. One no longer configured still resolves: a built-in one as
+    /// built in, any other by its id, counting as the target.
+    public func absenceType(_ id: String) -> AbsenceType {
+        absenceTypes.first { $0.id == id }
+            ?? AbsenceType.defaults.first { $0.id == id }
+            ?? AbsenceType(id: id, name: id)
     }
 
     public func policy(for day: DayKey) -> Policy {
@@ -99,8 +110,12 @@ public struct PolicySet: Equatable, Sendable {
         } catch {
             return (PolicySet(), [LogIssue(line: 0, message: "\(error)")])
         }
+        var reader = Reader(issues: [])
+        let absenceTypes = root["absence_types"].map { reader.absenceTypes($0) } ?? []
+        issues = reader.issues
         guard let list = root["policies"]?.items, !list.isEmpty else {
-            return (PolicySet(), [LogIssue(line: root.line, message: "no \"policies:\" list found; using the defaults")])
+            issues.append(LogIssue(line: root.line, message: "no \"policies:\" list found; using the defaults"))
+            return (PolicySet(absenceTypes: absenceTypes), issues)
         }
         var result: [Policy] = []
         for node in list {
@@ -110,7 +125,7 @@ public struct PolicySet: Equatable, Sendable {
             issues = reader.issues
             result.append(p)
         }
-        return (PolicySet(result), issues)
+        return (PolicySet(result, absenceTypes: absenceTypes), issues)
     }
 
     /// A commented template with the defaults, for the owner to edit on the PC.
@@ -118,6 +133,14 @@ public struct PolicySet: Equatable, Sendable {
     # Waybook company policy. Edit on the PC; the iPhone reads it from the backup folder
     # (Waybook/config/policy.yaml) when the app is opened. Durations: 8h, 30m, 1h30m.
     version: 1
+    # Kinds of absence, in the order the iPhone offers them. The id stays fixed (days refer
+    # to it); the name can change any time. A kind counts as the day's target unless it says
+    # credits_target: false (e.g. a day off taken from overtime).
+    absence_types:
+      - { id: vacation, name: Urlaub }
+      - { id: release, name: Freistellungstag }
+      - { id: sick, name: Arbeitsunfähigkeit }
+      # - { id: timeOff, name: Überstundenabbau, credits_target: false }
     policies:
       - valid_from: 2026-01-01
         week:
@@ -152,6 +175,42 @@ extension PolicySet {
 
 private struct Reader {
     var issues: [LogIssue]
+
+    /// `absence_types:` – a list of { id, name, credits_target }.
+    mutating func absenceTypes(_ node: YNode) -> [AbsenceType] {
+        guard case .list(let items, _) = node else {
+            warn(node, "absence_types: expected a list like - { id: vacation, name: Urlaub }")
+            return []
+        }
+        var out: [AbsenceType] = []
+        for item in items {
+            guard let id = item["id"]?.string, !id.isEmpty,
+                  id.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }) else {
+                warn(item, "absence_types: every entry needs an id of letters, digits, - or _")
+                continue
+            }
+            guard !out.contains(where: { $0.id == id }) else {
+                warn(item, "absence_types: id \"\(id)\" appears twice")
+                continue
+            }
+            var type = AbsenceType(id: id, name: AbsenceType.defaults.contains { $0.id == id } ? nil : id)
+            if let name = item["name"]?.string, !name.isEmpty { type.name = name }
+            if let credits = item["credits_target"] {
+                switch credits.string?.lowercased() {
+                case "true", "yes": type.creditsTarget = true
+                case "false", "no": type.creditsTarget = false
+                default: warn(credits, "credits_target: expected true or false")
+                }
+            } else if let builtIn = AbsenceType.defaults.first(where: { $0.id == id }) {
+                type.creditsTarget = builtIn.creditsTarget
+            }
+            for entry in item.entries where !["id", "name", "credits_target"].contains(entry.key) {
+                warn(entry.value, "unknown key absence_types.\(entry.key)")
+            }
+            out.append(type)
+        }
+        return out
+    }
 
     mutating func warn(_ node: YNode, _ message: String) {
         issues.append(LogIssue(line: node.line, message: message))
