@@ -29,5 +29,6 @@ Thumbs.db
 WaybookPhone/Info.plist
 WaybookWatch/Info.plist
 WaybookWatchWidgets/Info.plist
+WaybookPhoneWidgets/Info.plist
 WaybookWatch/WaybookWatch.entitlements
 WaybookWatchWidgets/WaybookWatchWidgets.entitlements

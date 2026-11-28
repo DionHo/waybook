@@ -32,9 +32,12 @@ public enum DemoData {
             e(0, 7, 58, .enterPlace, "office"), e(0, 12, 5, .exitPlace, "office"),
             e(0, 12, 50, .enterPlace, "office"), e(0, 17, 12, .exitPlace, "office"),
             e(0, 17, 20, .note, nil, .watch, note: "demo-n1"),
-            // Tuesday: trip to the customer by car.
-            e(1, 5, 31, .startTrip), e(1, 8, 31, .startWork, "cust-wob"), e(1, 10, 12, .note, nil, .watch, note: "demo-n2"),
-            e(1, 12, 15, .pause), e(1, 12, 45, .resume), e(1, 18, 2, .startTravel), e(1, 21, 4, .endTrip),
+            // Tuesday: trip to the customer by car, detected from the track; the outbound
+            // leg is answered, the return leg still asks "did you drive?".
+            e(1, 5, 31, .tripDetectedStart), e(1, 10, 12, .note, nil, .watch, note: "demo-n2"),
+            e(1, 21, 4, .tripDetectedEnd),
+            JournalEvent(id: "demo-answer", date: at(1, 8, 40), kind: .driverAnswer, device: .phone,
+                         refDate: at(1, 7, 0), value: "driver"),
             // Wednesday: phone forgotten at home, everything from the watch.
             e(2, 7, 58, .startWork, "office", .watch), e(2, 12, 0, .pause, nil, .watch),
             e(2, 12, 45, .resume, nil, .watch), e(2, 17, 12, .stop, nil, .watch),
@@ -61,5 +64,50 @@ public enum DemoData {
                  text: "Design review for the new test bench, then supplier quotes", transcriptState: .done,
                  confirmed: true),
         ]
+    }
+}
+
+extension DemoData {
+    /// Tuesday's route and three visits near Peine (a new-place proposal).
+    public static func location(calendar: WaybookCalendar) -> LocationData {
+        let monday = DayKey(year: 2026, month: 11, day: 16)
+        func at(_ d: Int, _ h: Int, _ m: Int) -> Date {
+            calendar.date(calendar.adding(days: d, to: monday), hour: h, minute: m)
+        }
+        let route: [(Double, Double)] = [
+            (52.4012, 9.7034), (52.1508, 9.9511), (52.1530, 10.3330), (52.2689, 10.5268),
+            (52.4781, 10.5463), (52.4231, 10.7865),
+        ]
+        func drive(_ path: [(Double, Double)], from start: Date, to end: Date) -> [TrackPoint] {
+            let lengths = zip(path, path.dropFirst()).map { Geo.distance($0.0, $0.1, $1.0, $1.1) }
+            let total = lengths.reduce(0, +)
+            let speed = total / end.timeIntervalSince(start)
+            var points: [TrackPoint] = []
+            var t = start
+            for (i, (a, b)) in zip(path, path.dropFirst()).enumerated() {
+                let steps = max(1, Int(lengths[i] / (speed * 30)))
+                for k in 0..<steps {
+                    let f = Double(k) / Double(steps)
+                    // Some variation, so it looks like traffic rather than a ruler.
+                    let v = speed * (0.75 + 0.5 * abs(sin(Double(points.count) / 7)))
+                    points.append(TrackPoint(t: t, lat: a.0 + (b.0 - a.0) * f, lon: a.1 + (b.1 - a.1) * f, acc: 8, speed: v))
+                    t = t.addingTimeInterval(lengths[i] / speed / Double(steps))
+                }
+            }
+            points.append(TrackPoint(t: end, lat: path.last!.0, lon: path.last!.1, acc: 8, speed: 0))
+            return points
+        }
+        var points = drive(route, from: at(1, 5, 31), to: at(1, 8, 31))
+        var t = at(1, 8, 36)
+        while t < at(1, 18, 0) {
+            points.append(TrackPoint(t: t, lat: 52.4231 + 0.0002 * sin(t.timeIntervalSince1970), lon: 10.7865, acc: 20, speed: 0))
+            t = t.addingTimeInterval(300)
+        }
+        points += drive(route.reversed(), from: at(1, 18, 2), to: at(1, 21, 4))
+        let peine = (52.3205, 10.2310)
+        let visits = [-11, -4, 3].map { d in
+            Visit(arrival: at(d, 18, 0), departure: at(d, 20, 0), lat: peine.0, lon: peine.1)
+        }
+        return LocationData(points: points, visits: visits)
     }
 }

@@ -52,6 +52,18 @@ extension SegmentKind {
 }
 
 extension TransportMode {
+    var localizedName: String {
+        switch self {
+        case .car: return String(localized: "Car")
+        case .train: return String(localized: "Train")
+        case .plane: return String(localized: "Plane")
+        case .bus: return String(localized: "Bus")
+        case .bike: return String(localized: "Bike")
+        case .walk: return String(localized: "Walk")
+        case .other: return String(localized: "Other")
+        }
+    }
+
     var title: LocalizedStringKey {
         switch self {
         case .car: return "Car"

@@ -363,3 +363,37 @@ extension Leg {
         return 0
     }
 }
+
+final class DemoDataTests: XCTestCase {
+    func testDemoTripLooksAsIntended() {
+        let location = DemoData.location(calendar: cal)
+        let d = TimelineBuilder(places: DemoData.places, calendar: cal)
+            .build(DemoData.events(calendar: cal), now: DemoData.now(calendar: cal), location: { _ in location })
+        let tuesday = cal.dayInterval(DayKey("2026-11-17")!)
+        let segs = d.segments.filter { $0.start >= tuesday.start && $0.start < tuesday.end }
+        XCTAssertEqual(segs.map(\.kind), [.travel, .work, .travel])
+        XCTAssertEqual(segs.map(\.transport), [.car, nil, .car])
+        XCTAssertEqual(segs[0].drove, true)
+        XCTAssertNil(segs[2].drove)
+        XCTAssertEqual(segs[1].placeID, "cust-wob")
+        let spots = SpotFinder.spots(visits: location.visits, places: DemoData.places, dismissed: [], geodata: .none,
+                                     now: DemoData.now(calendar: cal))
+        XCTAssertEqual(spots.count, 1)
+    }
+}
+
+final class TripDetectorTests: XCTestCase {
+    func testTripFoundInALateWatchTrack() {
+        var pts = stay(at: (home.latitude, home.longitude), from: t("2026-11-18 06:00"), minutes: 60, every: 600)
+        pts += drive(from: (home.latitude, home.longitude), to: wolfsburg, start: t("2026-11-18 07:05"), speed: 25, every: 300)
+        pts += stay(at: wolfsburg, from: t("2026-11-18 09:00"), minutes: 300, every: 900)
+        pts += drive(from: wolfsburg, to: (home.latitude, home.longitude), start: t("2026-11-18 14:10"), speed: 25, every: 300)
+        pts += stay(at: (home.latitude, home.longitude), from: t("2026-11-18 16:00"), minutes: 60, every: 600)
+        let trips = TripDetector.trips(in: pts, anchors: [home, office], minDistance: 20_000)
+        XCTAssertEqual(trips.count, 1)
+        XCTAssertLessThanOrEqual(trips[0].start, t("2026-11-18 07:30"))
+        XCTAssertGreaterThanOrEqual(trips[0].end, t("2026-11-18 14:30"))
+        XCTAssertTrue(TripDetector.trips(in: stay(at: (home.latitude, home.longitude), from: t("2026-11-18 06:00"), minutes: 60),
+                                         anchors: [home], minDistance: 20_000).isEmpty)
+    }
+}

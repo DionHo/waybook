@@ -18,6 +18,27 @@ struct SettingsView: View {
             placesSection
             permissionsSection
             promptsSection
+            Section {
+                Toggle("Detect business trips", isOn: $model.settings.tripDetection)
+                Stepper("Beyond \(Int(model.settings.tripMinDistanceKm)) km from home and work sites",
+                        value: $model.settings.tripMinDistanceKm, in: 5...100, step: 5)
+            } header: {
+                Text("Business trips")
+            } footer: {
+                Text("During a trip the GPS records the route (the blue indicator shows when). Transport is guessed on this iPhone from speed and railway lines.")
+            }
+            Section {
+                Toggle("Ask on workday mornings at home", isOn: $model.settings.morningQuestion)
+                DatePicker("Ask at", selection: Binding(
+                    get: { model.calendar.date(model.today, hour: model.settings.morningMinute / 60, minute: model.settings.morningMinute % 60) },
+                    set: { model.settings.morningMinute = model.calendar.minutesSinceMidnight($0) }),
+                           displayedComponents: .hourAndMinute)
+                    .disabled(!model.settings.morningQuestion)
+            } header: {
+                Text("Home office")
+            } footer: {
+                Text("Also reminds you when home office is still running after you left home, or at 20:00.")
+            }
             Section("Dictation") {
                 Picker("Default language", selection: $model.settings.dictationLanguage) {
                     Text("Deutsch").tag("de")
@@ -35,7 +56,10 @@ struct SettingsView: View {
             Section {
                 Button("Delete all data", systemImage: "trash", role: .destructive) { confirmErase = true }
             } footer: {
-                Text(versionText)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(versionText)
+                    Text("Railway lines and stations © OpenStreetMap contributors (ODbL). Airports: OurAirports. Towns: GeoNames (CC BY 4.0).")
+                }
             }
         }
         .navigationTitle("Settings")

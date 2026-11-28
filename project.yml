@@ -22,7 +22,7 @@ settings:
     # your Apple Developer account. The watch IDs must start with the host app's ID.
     APP_BUNDLE_ID: io.github.dionho.waybook
     APP_GROUP_ID: group.io.github.dionho.waybook
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "0.2.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
     CODE_SIGN_STYLE: Automatic
@@ -42,9 +42,11 @@ targets:
     sources:
       - path: WaybookPhone
       - path: AppShared
+      - path: PhoneShared
     dependencies:
       - package: WaybookKit
       - target: WaybookWatch
+      - target: WaybookPhoneWidgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
@@ -74,6 +76,33 @@ targets:
         NSLocationAlwaysAndWhenInUseUsageDescription: To start and stop work time on its own, Waybook needs to notice arriving at and leaving your places while the app is closed. Your location stays on this iPhone.
         NSMicrophoneUsageDescription: Waybook records the notes you dictate. The audio stays on your devices.
         NSSpeechRecognitionUsageDescription: Waybook turns your dictated notes into text on this iPhone. Speech is not sent to Apple.
+        NSMotionUsageDescription: Waybook uses motion data to tell car, train and walking apart on business trips. It stays on this iPhone.
+        # Detailed GPS only while a business trip runs; the blue indicator shows when.
+        UIBackgroundModes:
+          - location
+        NSSupportsLiveActivities: true
+
+  # Live Activity on the lock screen and in the Dynamic Island while working.
+  WaybookPhoneWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: WaybookPhoneWidgets
+      - path: PhoneShared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).widgets
+        PRODUCT_NAME: WaybookPhoneWidgets
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: "YES"
+    info:
+      path: WaybookPhoneWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Waybook
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
 
   # The watch app: quick actions, totals, dictation; keeps a journal of its own while the
   # phone is out of reach.
@@ -111,6 +140,10 @@ targets:
         WKRunsIndependentlyOfCompanionApp: true
         AppGroupIdentifier: $(APP_GROUP_ID)
         NSMicrophoneUsageDescription: Waybook records the notes you dictate. The audio stays on your devices.
+        NSLocationWhenInUseUsageDescription: With "Track without iPhone" on, the watch records a coarse route while you work and the iPhone is away. It goes only to your iPhone.
+        # Only used when "Track without iPhone" is switched on (watchOS 4+ takes the same key as iOS).
+        UIBackgroundModes:
+          - location
         ITSAppUsesNonExemptEncryption: false
 
   # Smart Stack widget and complications.

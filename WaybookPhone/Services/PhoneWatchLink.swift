@@ -54,6 +54,10 @@ final class PhoneWatchLink: NSObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+        if let data = userInfo[LinkKey.track] as? Data,
+           let points = try? Self.decoder.decode([TrackPoint].self, from: data) {
+            Task { @MainActor in self.model?.receive(watchTrack: points) }
+        }
         guard let data = userInfo[LinkKey.events] as? Data,
               let events = try? Self.decoder.decode([JournalEvent].self, from: data) else { return }
         Task { @MainActor in self.model?.receive(events) }

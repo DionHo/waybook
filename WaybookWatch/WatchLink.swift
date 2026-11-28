@@ -38,6 +38,16 @@ final class WatchLink: NSObject, WCSessionDelegate {
             sent.insert("note-" + note.id)
         }
         journal.setSent(sent)
+        sendTrack(journal: journal, session: session)
+    }
+
+    private func sendTrack(journal: WatchJournal, session: WCSession) {
+        let since = journal.trackSentUntil
+        guard let store = try? journal.store() else { return }
+        let points = store.track(from: since.addingTimeInterval(1), to: Date())
+        guard let last = points.last, let data = try? WatchJournal.encoder.encode(points) else { return }
+        session.transferUserInfo([LinkKey.track: data])
+        journal.trackSentUntil = last.t
     }
 
     func requestSnapshot() {

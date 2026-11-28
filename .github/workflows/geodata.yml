@@ -31,4 +31,6 @@ jobs:
             exit 0
           fi
           git commit -m "Update offline geodata [skip ci]"
+          # The branch may have moved on during the long build.
+          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"

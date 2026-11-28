@@ -66,6 +66,18 @@ struct WatchJournal {
         try? JSONEncoder().encode(ids).write(to: sentURL, options: .atomic)
     }
 
+    private var trackSentURL: URL { directory.appendingPathComponent("track-sent.json") }
+
+    /// Time of the newest track point handed to WatchConnectivity.
+    var trackSentUntil: Date {
+        get {
+            guard let data = try? Data(contentsOf: trackSentURL),
+                  let t = try? Self.decoder.decode(Date.self, from: data) else { return .distantPast }
+            return t
+        }
+        nonmutating set { try? Self.encoder.encode(newValue).write(to: trackSentURL, options: .atomic) }
+    }
+
     /// Events and notes not yet handed to WatchConnectivity.
     func unsent() -> (events: [JournalEvent], notes: [Note]) {
         guard let s = try? store() else { return ([], []) }

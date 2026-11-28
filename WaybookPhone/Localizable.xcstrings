@@ -11,12 +11,32 @@
         }
       }
     },
+    "%@ visits · %@ h": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Besuche · %@ Std."
+          }
+        }
+      }
+    },
     "%lld detected": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%lld erkannt"
+          }
+        }
+      }
+    },
+    "%lld km. Did you drive yourself?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld km. Bist du selbst gefahren?"
           }
         }
       }
@@ -101,6 +121,16 @@
         }
       }
     },
+    "Also reminds you when home office is still running after you left home, or at 20:00.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erinnert auch, wenn Homeoffice noch läuft, nachdem du das Haus verlassen hast, oder um 20:00."
+          }
+        }
+      }
+    },
     "Always": {
       "localizations": {
         "de": {
@@ -137,6 +167,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nach 3 Std. ohne Notiz fragen"
+          }
+        }
+      }
+    },
+    "Ask at": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fragen um"
+          }
+        }
+      }
+    },
+    "Ask later": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Später fragen"
+          }
+        }
+      }
+    },
+    "Ask on workday mornings at home": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An Arbeitstagen morgens zu Hause fragen"
           }
         }
       }
@@ -187,6 +247,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unter Soll"
+          }
+        }
+      }
+    },
+    "Beyond %lld km from home and work sites": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ab %lld km von Zuhause und Arbeitsorten"
           }
         }
       }
@@ -261,6 +331,36 @@
         }
       }
     },
+    "Business trip · detected": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dienstreise · erkannt"
+          }
+        }
+      }
+    },
+    "Business trips": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dienstreisen"
+          }
+        }
+      }
+    },
+    "Business trips detected": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erkannte Dienstreisen"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "de": {
@@ -281,6 +381,26 @@
         }
       }
     },
+    "Car trip %@–%@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autofahrt %@–%@"
+          }
+        }
+      }
+    },
+    "Car · %@ km": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto · %@ km"
+          }
+        }
+      }
+    },
     "Changed on both sides": {
       "localizations": {
         "de": {
@@ -297,6 +417,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Änderungen"
+          }
+        }
+      }
+    },
+    "Check the day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag ansehen"
           }
         }
       }
@@ -521,6 +651,16 @@
         }
       }
     },
+    "Detect business trips": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dienstreisen erkennen"
+          }
+        }
+      }
+    },
     "Detected": {
       "localizations": {
         "de": {
@@ -581,6 +721,16 @@
         }
       }
     },
+    "Did you drive yourself?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bist du selbst gefahren?"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "de": {
@@ -607,6 +757,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dauer %@"
+          }
+        }
+      }
+    },
+    "During a trip the GPS records the route (the blue indicator shows when). Transport is guessed on this iPhone from speed and railway lines.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Während einer Reise zeichnet das GPS die Strecke auf (die blaue Anzeige zeigt, wann). Das Verkehrsmittel wird auf diesem iPhone aus Geschwindigkeit und Bahnstrecken geschätzt."
           }
         }
       }
@@ -781,6 +941,26 @@
         }
       }
     },
+    "Home office still running": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homeoffice läuft noch"
+          }
+        }
+      }
+    },
+    "Home office still running since %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homeoffice läuft noch seit %@"
+          }
+        }
+      }
+    },
     "Home office stopped · %@ h today": {
       "localizations": {
         "de": {
@@ -827,6 +1007,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Behalten"
+          }
+        }
+      }
+    },
+    "Keep running": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiterlaufen lassen"
           }
         }
       }
@@ -981,12 +1171,32 @@
         }
       }
     },
+    "Name it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benennen"
+          }
+        }
+      }
+    },
     "New entry": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Neuer Eintrag"
+          }
+        }
+      }
+    },
+    "New places": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Orte"
           }
         }
       }
@@ -1027,6 +1237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keiner"
+          }
+        }
+      }
+    },
+    "Not a place": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Ort"
           }
         }
       }
@@ -1191,6 +1411,16 @@
         }
       }
     },
+    "Orange: places you keep coming back to. Tap one to name it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orange: Orte, an die du immer wieder kommst. Antippen zum Benennen."
+          }
+        }
+      }
+    },
     "Other": {
       "localizations": {
         "de": {
@@ -1291,6 +1521,26 @@
         }
       }
     },
+    "Places map": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ortskarte"
+          }
+        }
+      }
+    },
+    "Places you keep coming back to. Named work sites start work automatically.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orte, an die du immer wieder kommst. Benannte Arbeitsorte starten die Arbeitszeit automatisch."
+          }
+        }
+      }
+    },
     "Plane": {
       "localizations": {
         "de": {
@@ -1347,6 +1597,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Radius %lld m"
+          }
+        }
+      }
+    },
+    "Railway lines and stations © OpenStreetMap contributors (ODbL). Airports: OurAirports. Towns: GeoNames (CC BY 4.0).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bahnstrecken und Bahnhöfe © OpenStreetMap-Mitwirkende (ODbL). Flughäfen: OurAirports. Orte: GeoNames (CC BY 4.0)."
           }
         }
       }
@@ -1451,6 +1711,16 @@
         }
       }
     },
+    "Since %@. Stop it now?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seit %@. Jetzt beenden?"
+          }
+        }
+      }
+    },
     "Skipped": {
       "localizations": {
         "de": {
@@ -1547,6 +1817,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dienstreise in ${applicationName} beginnen"
+          }
+        }
+      }
+    },
+    "Start home office": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homeoffice beginnen"
           }
         }
       }
@@ -1871,6 +2151,16 @@
         }
       }
     },
+    "Travel · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reise · %@"
+          }
+        }
+      }
+    },
     "Travelling": {
       "localizations": {
         "de": {
@@ -1937,6 +2227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stummschaltung aufheben"
+          }
+        }
+      }
+    },
+    "Unnamed place": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbenannter Ort"
           }
         }
       }
@@ -2121,6 +2421,16 @@
         }
       }
     },
+    "Work · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arbeit · %@"
+          }
+        }
+      }
+    },
     "Worked": {
       "localizations": {
         "de": {
@@ -2137,6 +2447,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bei der Arbeit"
+          }
+        }
+      }
+    },
+    "Working from home today?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute im Homeoffice?"
           }
         }
       }
@@ -2161,12 +2481,32 @@
         }
       }
     },
+    "You left home at %@. Stop it then?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du bist um %@ los. Dann beenden?"
+          }
+        }
+      }
+    },
     "You worked %@ h today.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Heute %@ Std. gearbeitet."
+          }
+        }
+      }
+    },
+    "You're still at home on a workday.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du bist an einem Arbeitstag noch zu Hause."
           }
         }
       }
@@ -2197,6 +2537,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "erkannt"
+          }
+        }
+      }
+    },
+    "driver": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fahrer"
           }
         }
       }
@@ -2237,6 +2587,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Monat"
+          }
+        }
+      }
+    },
+    "near %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bei %@"
           }
         }
       }

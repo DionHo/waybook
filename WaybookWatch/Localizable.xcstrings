@@ -61,6 +61,16 @@
         }
       }
     },
+    "Coarse GPS while working and the iPhone is away. Uses battery.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grobes GPS während der Arbeit, wenn das iPhone nicht da ist. Kostet Akku."
+          }
+        }
+      }
+    },
     "Confirmed": {
       "localizations": {
         "de": {
@@ -161,6 +171,26 @@
         }
       }
     },
+    "I drove": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich bin gefahren"
+          }
+        }
+      }
+    },
+    "Keep running": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiterlaufen lassen"
+          }
+        }
+      }
+    },
     "Later": {
       "localizations": {
         "de": {
@@ -191,6 +221,16 @@
         }
       }
     },
+    "Not working": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht bei der Arbeit"
+          }
+        }
+      }
+    },
     "Nothing running": {
       "localizations": {
         "de": {
@@ -207,6 +247,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sonstiges"
+          }
+        }
+      }
+    },
+    "Passenger": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitfahrer"
           }
         }
       }
@@ -271,6 +321,16 @@
         }
       }
     },
+    "Start home office": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homeoffice beginnen"
+          }
+        }
+      }
+    },
     "Start or Stop Work": {
       "localizations": {
         "de": {
@@ -317,6 +377,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Heute %@ · Woche %@"
+          }
+        }
+      }
+    },
+    "Track without iPhone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne iPhone aufzeichnen"
           }
         }
       }

@@ -89,6 +89,8 @@ jobs:
           find "$RUNNER_TEMP/Waybook.xcarchive/Products" -maxdepth 5 -name "*.app*" -print
           test -d "$WATCH"
           test -d "$WIDGETS"
+          test -d "$APP/PlugIns/WaybookPhoneWidgets.appex"
+          test -f "$APP/rail.bin" || echo "::warning::Geodata (rail.bin) not in the bundle yet"
           test -f "$WATCH/PrivacyInfo.xcprivacy"
           test -f "$APP/PrivacyInfo.xcprivacy"
           test -d "$APP/de.lproj"
@@ -146,6 +148,7 @@ jobs:
             shoot "$PHONE" "$PHONE_ID" phone-3-weeks -WaybookTab month
             shoot "$PHONE" "$PHONE_ID" phone-4-trip-day -WaybookDay 2026-11-17
             shoot "$PHONE" "$PHONE_ID" phone-5-settings -WaybookTab settings
+            shoot "$PHONE" "$PHONE_ID" phone-7-places -WaybookPlaces
             shoot "$PHONE" "$PHONE_ID" phone-6-today-de -WaybookTab today -AppleLanguages "(de)"
             xcrun simctl shutdown "$PHONE"
           fi
@@ -207,4 +210,6 @@ jobs:
             exit 0
           fi
           git commit -m "Update simulator screenshots [skip ci]"
+          # The branch may have moved on while the build ran.
+          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"

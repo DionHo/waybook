@@ -9,6 +9,7 @@ final class WatchModel: ObservableObject {
     static let shared = WatchModel()
 
     let journal = WatchJournal.standard()
+    let tracker = WatchTracker()
     @Published private(set) var status: WatchStatus
     @Published var phoneReachable = false
     @Published var showDictation = false
@@ -38,6 +39,16 @@ final class WatchModel: ObservableObject {
         status = journal.status()
         phoneReachable = WatchLink.shared.isReachable
         scheduleGapPromptIfAlone()
+        tracker.update(phoneReachable: phoneReachable || journal.isDemo, busy: status.isWorking || status.tripActive)
+    }
+
+    var trackWithoutPhone: Bool {
+        get { tracker.isEnabled }
+        set {
+            objectWillChange.send()
+            tracker.isEnabled = newValue
+            refresh()
+        }
     }
 
     /// Back in front: catch up with the widget's events and the phone.

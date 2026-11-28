@@ -104,3 +104,30 @@ public struct TripAnalyzer: Sendable {
         return out
     }
 }
+
+/// Trips found afterwards in a track that arrived late (the watch's, after a day without the
+/// phone): runs of fixes farther than `minDistance` from every anchor (home, work sites).
+public enum TripDetector {
+    public static func trips(in points: [TrackPoint], anchors: [Place], minDistance: Double) -> [DateInterval] {
+        guard !anchors.isEmpty else { return [] }
+        let sorted = points.sorted { $0.t < $1.t }
+        func far(_ p: TrackPoint) -> Bool { anchors.allSatisfy { Geo.distance(p, $0) > minDistance } }
+        var result: [DateInterval] = []
+        var runStart: Int?
+        for (i, p) in sorted.enumerated() {
+            if far(p) {
+                if runStart == nil { runStart = i }
+            } else if let s = runStart {
+                // From the last fix near an anchor to the first one back.
+                let start = s > 0 ? sorted[s - 1].t : sorted[s].t
+                result.append(DateInterval(start: start, end: p.t))
+                runStart = nil
+            }
+        }
+        if let s = runStart, let last = sorted.last {
+            let start = s > 0 ? sorted[s - 1].t : sorted[s].t
+            if last.t > start { result.append(DateInterval(start: start, end: last.t)) }
+        }
+        return result
+    }
+}

@@ -11,6 +11,14 @@ struct TodayView: View {
                     summary
                     StatusCard()
                 }
+                let track = model.track(on: model.today)
+                if track.count >= 2 {
+                    Section {
+                        TrackMap(points: track, places: model.places)
+                            .frame(height: 200)
+                            .listRowInsets(EdgeInsets())
+                    }
+                }
                 DayEntriesSection(day: model.today)
             }
         }

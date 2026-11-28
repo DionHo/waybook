@@ -31,6 +31,16 @@
         }
       }
     },
+    "NSMotionUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waybook nutzt Bewegungsdaten, um auf Dienstreisen Auto, Zug und Gehen zu unterscheiden. Sie bleiben auf diesem iPhone."
+          }
+        }
+      }
+    },
     "NSSpeechRecognitionUsageDescription": {
       "localizations": {
         "de": {

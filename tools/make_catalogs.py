@@ -23,9 +23,11 @@ INFOPLIST = {
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Damit die Arbeitszeit von selbst startet und endet, muss Waybook auch bei geschlossener App merken, wann du an deinen Orten ankommst oder sie verlässt. Dein Standort bleibt auf diesem iPhone.",
         "NSMicrophoneUsageDescription": "Waybook nimmt deine diktierten Notizen auf. Die Aufnahmen bleiben auf deinen Geräten.",
         "NSSpeechRecognitionUsageDescription": "Waybook wandelt deine Diktate auf diesem iPhone in Text um. Die Sprache wird nicht an Apple gesendet.",
+        "NSMotionUsageDescription": "Waybook nutzt Bewegungsdaten, um auf Dienstreisen Auto, Zug und Gehen zu unterscheiden. Sie bleiben auf diesem iPhone.",
     },
     "WaybookWatch": {
         "NSMicrophoneUsageDescription": "Waybook nimmt deine diktierten Notizen auf. Die Aufnahmen bleiben auf deinen Geräten.",
+        "NSLocationWhenInUseUsageDescription": "Mit „Ohne iPhone aufzeichnen“ zeichnet die Uhr eine grobe Strecke auf, während du arbeitest und das iPhone nicht da ist. Sie geht nur an dein iPhone.",
     },
 }
 

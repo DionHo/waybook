@@ -7,6 +7,14 @@ struct AppSettings: Codable, Equatable {
     /// "de" or "en": the default for new dictations.
     var dictationLanguage = "de"
     var weeklyTarget: TimeInterval = 35 * 3600
+    /// Business trips are detected beyond this distance from home and every work site.
+    var tripDetection = true
+    var tripMinDistanceKm: Double = 20
+    /// "Working from home today?" on workdays at this time (minutes after midnight).
+    var morningQuestion = true
+    var morningMinute = 8 * 60 + 30
+    /// Car legs already asked about (segment id → when), so each is asked once.
+    var askedDriverLegs: [String: Date] = [:]
     /// The 3 h prompt that is currently scheduled, and the last one that fired; together they
     /// keep the prompt from re-firing right after it was shown.
     var scheduledGapPromptAt: Date?
@@ -29,5 +37,28 @@ struct AppSettings: Codable, Equatable {
         if let data = try? JSONEncoder().encode(self) {
             defaults.set(data, forKey: AppSettings.key)
         }
+    }
+}
+
+/// Tolerant decoding: settings saved by an older version lack the newer keys; those get
+/// their defaults instead of failing the whole decode (which would reset everything).
+extension AppSettings {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = AppSettings()
+        prompts = (try? c.decodeIfPresent(PromptSettings.self, forKey: .prompts)) ?? d.prompts
+        dictationLanguage = (try? c.decodeIfPresent(String.self, forKey: .dictationLanguage)) ?? d.dictationLanguage
+        weeklyTarget = (try? c.decodeIfPresent(TimeInterval.self, forKey: .weeklyTarget)) ?? d.weeklyTarget
+        tripDetection = (try? c.decodeIfPresent(Bool.self, forKey: .tripDetection)) ?? d.tripDetection
+        tripMinDistanceKm = (try? c.decodeIfPresent(Double.self, forKey: .tripMinDistanceKm)) ?? d.tripMinDistanceKm
+        morningQuestion = (try? c.decodeIfPresent(Bool.self, forKey: .morningQuestion)) ?? d.morningQuestion
+        morningMinute = (try? c.decodeIfPresent(Int.self, forKey: .morningMinute)) ?? d.morningMinute
+        askedDriverLegs = (try? c.decodeIfPresent([String: Date].self, forKey: .askedDriverLegs)) ?? d.askedDriverLegs
+        scheduledGapPromptAt = try? c.decodeIfPresent(Date.self, forKey: .scheduledGapPromptAt)
+        lastGapPromptAt = try? c.decodeIfPresent(Date.self, forKey: .lastGapPromptAt)
+        backupBookmark = try? c.decodeIfPresent(Data.self, forKey: .backupBookmark)
+        backupFolderName = try? c.decodeIfPresent(String.self, forKey: .backupFolderName)
+        lastBackup = try? c.decodeIfPresent(Date.self, forKey: .lastBackup)
+        lastBackupError = try? c.decodeIfPresent(String.self, forKey: .lastBackupError)
     }
 }

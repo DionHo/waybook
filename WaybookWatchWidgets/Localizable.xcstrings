@@ -131,6 +131,26 @@
         }
       }
     },
+    "I drove": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich bin gefahren"
+          }
+        }
+      }
+    },
+    "Keep running": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiterlaufen lassen"
+          }
+        }
+      }
+    },
     "Later": {
       "localizations": {
         "de": {
@@ -181,6 +201,16 @@
         }
       }
     },
+    "Passenger": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitfahrer"
+          }
+        }
+      }
+    },
     "Plane": {
       "localizations": {
         "de": {
@@ -207,6 +237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start"
+          }
+        }
+      }
+    },
+    "Start home office": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Homeoffice beginnen"
           }
         }
       }

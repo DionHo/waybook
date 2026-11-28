@@ -26,6 +26,12 @@ struct WatchRootView: View {
                     Button { model.showDictation = true } label: {
                         Label("Dictate", systemImage: "mic.fill")
                     }
+                    Section {
+                        Toggle("Track without iPhone", isOn: Binding(get: { model.trackWithoutPhone },
+                                                                     set: { model.trackWithoutPhone = $0 }))
+                    } footer: {
+                        Text("Coarse GPS while working and the iPhone is away. Uses battery.")
+                    }
                 }
             }
             .navigationTitle("Waybook")

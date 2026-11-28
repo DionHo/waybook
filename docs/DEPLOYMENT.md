@@ -34,6 +34,12 @@ Die Watch-App und ihre Komplikationen teilen darüber ihre Daten.
    – Capability **App Groups** anhaken, dann *Configure* › `group.io.github.dionho.waybook` auswählen
 3. Description `Waybook Widgets`, Bundle ID `io.github.dionho.waybook.watchkitapp.widgets`
    – ebenfalls **App Groups** mit `group.io.github.dionho.waybook`
+4. Seit Version 0.2.0 für die Live-Aktivität: Description `Waybook Live Activity`, Bundle ID
+   `io.github.dionho.waybook.widgets` (keine Capabilities)
+
+Erfahrungsgemäß legt der Workflow fehlende Bundle-IDs beim Signieren selbst an
+(`-allowProvisioningUpdates`); bricht der Export mit „No profiles for …“ ab, die ID hier von Hand
+registrieren.
 
 Fehlt die App Group bei 2. oder 3., bricht der Export im Workflow mit einer Meldung zu
 `com.apple.security.application-groups` ab.

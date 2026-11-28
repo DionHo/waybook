@@ -15,6 +15,19 @@ public struct PromptSettings: Codable, Equatable, Sendable {
     public var mutedUntil: Date?
 
     public init() {}
+
+    /// Tolerant: keys added in later versions fall back to their defaults.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = PromptSettings()
+        workEndEnabled = (try? c.decodeIfPresent(Bool.self, forKey: .workEndEnabled)) ?? d.workEndEnabled
+        noteGapEnabled = (try? c.decodeIfPresent(Bool.self, forKey: .noteGapEnabled)) ?? d.noteGapEnabled
+        noteGap = (try? c.decodeIfPresent(TimeInterval.self, forKey: .noteGap)) ?? d.noteGap
+        recentNote = (try? c.decodeIfPresent(TimeInterval.self, forKey: .recentNote)) ?? d.recentNote
+        lateHour = (try? c.decodeIfPresent(Int.self, forKey: .lateHour)) ?? d.lateHour
+        morningHour = (try? c.decodeIfPresent(Int.self, forKey: .morningHour)) ?? d.morningHour
+        mutedUntil = try? c.decodeIfPresent(Date.self, forKey: .mutedUntil)
+    }
 }
 
 public enum WorkEndPrompt: Equatable, Sendable {

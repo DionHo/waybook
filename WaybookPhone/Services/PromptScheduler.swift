@@ -77,6 +77,75 @@ final class PromptScheduler: NSObject, UNUserNotificationCenterDelegate {
         if settings != model.settings { model.settings = settings }
     }
 
+    // MARK: driver question
+
+    /// One notification per finished car leg that nobody answered and that wasn't asked yet.
+    func askDriverQuestions() {
+        guard let model, !model.isDemo else { return }
+        var asked = model.settings.askedDriverLegs.filter { model.now.timeIntervalSince($0.value) < 60 * 24 * 3600 }
+        for leg in model.carLegsToAnswer where asked[leg.id] == nil && leg.end(or: model.now) > model.now.addingTimeInterval(-12 * 3600) {
+            let content = UNMutableNotificationContent()
+            let km = (model.distance(of: leg) / 1000).rounded()
+            content.title = String(localized: "Car trip \(Fmt.time(leg.start))–\(Fmt.time(leg.end(or: model.now)))")
+            content.body = km > 0
+                ? String(localized: "\(Int(km)) km. Did you drive yourself?")
+                : String(localized: "Did you drive yourself?")
+            content.categoryIdentifier = Prompt.driverCategory
+            content.userInfo = ["refDate": leg.start.addingTimeInterval(leg.duration(now: model.now) / 2).timeIntervalSince1970]
+            content.sound = .default
+            center.add(UNNotificationRequest(identifier: "driver-" + leg.id, content: content,
+                                             trigger: UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)))
+            asked[leg.id] = model.now
+        }
+        if asked != model.settings.askedDriverLegs { model.settings.askedDriverLegs = asked }
+    }
+
+    // MARK: home office
+
+    /// The morning question and the 20:00 reminder, recomputed after every change.
+    func rescheduleHomeOffice() {
+        guard let model else { return }
+        center.removePendingNotificationRequests(withIdentifiers: [Prompt.morningID, Prompt.eveningID])
+        let cal = model.calendar
+        if model.settings.morningQuestion,
+           let date = HomeOfficePlanner.morningQuestion(now: model.now, atHome: HomeOfficePlanner.isAtHome(events: model.store.events),
+                                                        timeline: model.timeline, calendar: cal,
+                                                        hour: model.settings.morningMinute / 60, minute: model.settings.morningMinute % 60,
+                                                        isWorkday: { !cal.isWeekend($0) }) {
+            let content = UNMutableNotificationContent()
+            content.title = String(localized: "Working from home today?")
+            content.body = String(localized: "You're still at home on a workday.")
+            content.categoryIdentifier = Prompt.morningCategory
+            content.sound = .default
+            let comps = cal.calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+            center.add(UNNotificationRequest(identifier: Prompt.morningID, content: content,
+                                             trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+        }
+        if let running = model.timeline.running,
+           let date = HomeOfficePlanner.eveningReminder(running: running, now: model.now, calendar: cal) {
+            let content = UNMutableNotificationContent()
+            content.title = String(localized: "Home office still running")
+            content.body = String(localized: "Since \(Fmt.time(running.start)). Stop it now?")
+            content.categoryIdentifier = Prompt.homeOfficeStopCategory
+            content.sound = .default
+            let comps = cal.calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+            center.add(UNNotificationRequest(identifier: Prompt.eveningID, content: content,
+                                             trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+        }
+    }
+
+    /// Left home while home office runs: offer to stop it at the time of leaving.
+    func homeOfficeLeft(at date: Date, since start: Date) {
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Home office still running since \(Fmt.time(start))")
+        content.body = String(localized: "You left home at \(Fmt.time(date)). Stop it then?")
+        content.categoryIdentifier = Prompt.homeOfficeStopCategory
+        content.userInfo = ["stopAt": date.timeIntervalSince1970]
+        content.sound = .default
+        center.add(UNNotificationRequest(identifier: Prompt.leftHomeID, content: content,
+                                         trigger: UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)))
+    }
+
     func muteForToday() {
         guard let model else { return }
         model.settings.prompts.mutedUntil = PromptPlanner.muteUntil(after: model.now, settings: model.settings.prompts,
@@ -93,12 +162,29 @@ final class PromptScheduler: NSObject, UNUserNotificationCenterDelegate {
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let action = response.actionIdentifier
+        let category = response.notification.request.content.categoryIdentifier
+        let info = response.notification.request.content.userInfo
+        let refDate = (info["refDate"] as? Double).map { Date(timeIntervalSince1970: $0) }
+        let stopAt = (info["stopAt"] as? Double).map { Date(timeIntervalSince1970: $0) }
         await MainActor.run {
+            guard let model = self.model else { return }
             switch action {
-            case Prompt.dictateAction, UNNotificationDefaultActionIdentifier:
-                self.model?.showDictation = true
+            case Prompt.dictateAction:
+                model.showDictation = true
+            case UNNotificationDefaultActionIdentifier:
+                // Tapping the notification itself: dictation prompts open dictation, the
+                // others open the app (the Inbox has the same questions).
+                if category == Prompt.workEndCategory || category == Prompt.noteGapCategory { model.showDictation = true }
             case Prompt.notTodayAction:
                 self.muteForToday()
+            case Prompt.droveAction, Prompt.passengerAction:
+                if let refDate {
+                    model.record(.driverAnswer, refDate: refDate, value: action == Prompt.droveAction ? "driver" : "passenger")
+                }
+            case Prompt.startHomeOfficeAction:
+                model.record(.startHomeOffice)
+            case Prompt.stopAction:
+                model.record(.stop, at: stopAt.map { max($0, model.timeline.running?.start ?? $0) })
             default:
                 break
             }

@@ -2,18 +2,23 @@ import CoreLocation
 import Foundation
 import WaybookKit
 
-/// Geofences for the user's places. Region monitoring keeps working while the app is not
-/// running: iOS relaunches it in the background for each crossing. Positions are only used
-/// on the device; nothing is sent anywhere.
+/// Geofences for the user's places, visits and significant moves all day (cheap), and
+/// detailed GPS only while a business trip runs. All of these keep working while the app is
+/// not running: iOS relaunches it in the background. Positions are only used on the device;
+/// nothing is sent anywhere.
 @MainActor
 final class LocationService: NSObject, ObservableObject {
     @Published private(set) var authorization: CLAuthorizationStatus
 
     /// (place id, entered?, time of the crossing)
     var onRegionEvent: ((String, Bool, Date) -> Void)?
+    var onLocations: (([CLLocation]) -> Void)?
+    var onVisit: ((CLVisit) -> Void)?
 
     private let manager = CLLocationManager()
     private var locationRequests: [CheckedContinuation<CLLocation?, Never>] = []
+    private(set) var isTracking = false
+    private var trackingPaused = false
 
     override init() {
         authorization = manager.authorizationStatus
@@ -56,6 +61,41 @@ final class LocationService: NSObject, ObservableObject {
         }
     }
 
+    /// Visits and significant location changes: the all-day, low-power layer that notices
+    /// leaving the usual area and proposes new places.
+    func startBackgroundMonitoring() {
+        guard manager.authorizationStatus == .authorizedAlways else { return }
+        manager.startMonitoringVisits()
+        manager.startMonitoringSignificantLocationChanges()
+    }
+
+    /// Detailed GPS for a business trip. iOS pauses it while standing still (a day at the
+    /// customer); a visit or significant move resumes it.
+    func setTripTracking(_ on: Bool) {
+        guard on != isTracking else { return }
+        isTracking = on
+        trackingPaused = false
+        if on {
+            manager.allowsBackgroundLocationUpdates = true
+            manager.showsBackgroundLocationIndicator = true
+            manager.pausesLocationUpdatesAutomatically = true
+            manager.activityType = .otherNavigation
+            manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
+            manager.distanceFilter = 30
+            manager.startUpdatingLocation()
+        } else {
+            manager.stopUpdatingLocation()
+            manager.allowsBackgroundLocationUpdates = false
+            manager.distanceFilter = kCLDistanceFilterNone
+        }
+    }
+
+    fileprivate func resumeTrackingIfPaused() {
+        guard isTracking, trackingPaused else { return }
+        trackingPaused = false
+        manager.startUpdatingLocation()
+    }
+
     /// One position fix, e.g. to set a place to "here".
     func currentLocation() async -> CLLocation? {
         if manager.authorizationStatus == .notDetermined {
@@ -89,12 +129,30 @@ extension LocationService: CLLocationManagerDelegate {
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = manager.authorizationStatus
-        Task { @MainActor in self.authorization = status }
+        Task { @MainActor in
+            self.authorization = status
+            if status == .authorizedAlways { self.startBackgroundMonitoring() }
+        }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         let last = locations.last
-        Task { @MainActor in self.finishRequests(last) }
+        Task { @MainActor in
+            self.finishRequests(last)
+            self.onLocations?(locations)
+            self.resumeTrackingIfPaused()
+        }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didVisit visit: CLVisit) {
+        Task { @MainActor in
+            self.onVisit?(visit)
+            if visit.departureDate != .distantFuture { self.resumeTrackingIfPaused() }
+        }
+    }
+
+    nonisolated func locationManagerDidPauseLocationUpdates(_ manager: CLLocationManager) {
+        Task { @MainActor in self.trackingPaused = true }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {

@@ -13,6 +13,13 @@ struct MonthView: View {
     var body: some View {
         List {
             Section {
+                NavigationLink {
+                    PlacesMapView()
+                } label: {
+                    Label("Places map", systemImage: "map")
+                }
+            }
+            Section {
                 ForEach(weekStarts, id: \.self) { start in
                     let summary = model.timeline.weekSummary(containing: start.addingTimeInterval(3600),
                                                              calendar: model.calendar, now: model.now)
@@ -151,9 +158,27 @@ struct DayView: View {
                     TotalTile(title: "Travel", value: totals.travel, color: SegmentKind.travel.color)
                     TotalTile(title: "Break", value: totals.breaks, color: SegmentKind.break.color)
                 }
-                if model.timeline.isTripDay(model.calendar.dayInterval(day), now: model.now) {
-                    Label("Business trip", systemImage: "car.fill")
-                        .foregroundStyle(.orange)
+                ForEach(model.timeline.trips.filter { trip in
+                    let di = model.calendar.dayInterval(day)
+                    return trip.start < di.end && (trip.end ?? model.now) > di.start
+                }) { trip in
+                    HStack {
+                        Label(trip.state == .detected ? "Business trip · detected" : "Business trip", systemImage: "car.fill")
+                            .foregroundStyle(.orange)
+                        Spacer()
+                        if trip.state == .detected && trip.end != nil {
+                            Button("Confirm") { model.confirm(trip: trip) }
+                                .buttonStyle(.bordered)
+                        }
+                    }
+                }
+            }
+            let track = model.track(on: day)
+            if track.count >= 2 {
+                Section {
+                    TrackMap(points: track, places: model.places)
+                        .frame(height: 220)
+                        .listRowInsets(EdgeInsets())
                 }
             }
             DayEntriesSection(day: day)

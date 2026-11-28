@@ -16,6 +16,11 @@ behaviour.
   phone is away).
 - `WaybookWatchWidgets/` – Smart Stack widget and complications.
 - `WatchShared/` – sources compiled into both watch targets (App Group access, intents).
+- `WaybookPhoneWidgets/` – iOS widget extension: the Live Activity. `PhoneShared/` – its
+  attributes, compiled into the app and the extension.
+- `WaybookPhone/Resources/Geodata/` – offline railway grid, stations, airports, towns, built
+  by `tools/build_geodata.py` in `.github/workflows/geodata.yml` (commit with `[geodata]`;
+  the sources are not reachable from the development container).
 - `project.yml` – XcodeGen definition. `.xcodeproj`, `Info.plist` and `.entitlements` files
   are generated.
 - `AppShared/` – sources compiled into the phone app and both watch targets (formatting,
@@ -68,17 +73,30 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   id survive rebuilds. Pieces of a derived segment cut by an override get ".1", ".2"; editing
   a piece materializes all pieces (`TimelineEdit.swift`). Running segments can't be edited.
 - The work log text format (`docs/LOG-FORMAT.md`) is the contract with the PC companion.
+- Location (milestone 2a): visits and significant changes all day, detailed GPS only during
+  trips (`LocationService.setTripTracking`). Track points, visits and the trip's Core
+  Motion samples live in the store (`tracks/`, `visits.jsonl`, `motion/`). Trip start/end
+  are detection events (`tripDetectedStart/End`, recorded by `AppModel.detectTripStart` and
+  on arriving home or at a work site); the builder fills every trip with legs from
+  `TripAnalyzer` + `TransportClassifier`, but only where no event explains the time. Driver
+  answers are `driverAnswer` events matched by a time inside the car leg. The watch's
+  optional track arrives later; `TripDetector` finds trips in it afterwards.
+- Settings structs decode tolerantly (every key optional): a new field must get a line in
+  their `init(from:)`, or an update resets the owner's settings.
 
 ## State of things
 
+- Milestone 2a (trips, transport, driver question, new places, places map, home-office
+  morning question and reminders, watch track, Live Activity, audio clean-up) is built,
+  version 0.2.0; untested on the devices. Transport rules are first guesses
+  (`TransportClassifier.classify`); expect to tune them with real trips.
 - Milestone 1 (SPEC section 11) is built; nothing has run on a real device yet. To verify
   on the devices: geofence start/stop, watch recording without the phone and the later
   sync, widget buttons (App Group in the signed build), watch dictation → phone
   transcription (German on-device model), "Dictate" on a phone notification shown on the
   watch, backup into the Synology Drive folder, the NFC Shortcut.
-- Not built yet (milestone 2+): trip/transport detection, driver question, home-office
-  morning question and forgotten-stop reminder, policy engine and employer version,
-  balances, reports, places map review, Live Activity, PC companion, holidays.
+- Not built yet: milestone 2b (policy engine and employer version, balances, vacation and
+  sick days, reports), PC companion, holidays.
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
   confirmed in the signed watch app and widget). App Store Connect warns that uploads need
   the iOS 27 SDK (Xcode 27) from April 2027: move the runner image or select the newer
