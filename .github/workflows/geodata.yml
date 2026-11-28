@@ -2,7 +2,7 @@ name: Geodata
 
 # Rebuilds the offline railway, station, airport and town data (tools/build_geodata.py) and
 # commits it to the branch. Start by hand, or push a commit to a claude/** branch whose
-# message contains "[geodata]". Takes 10–30 minutes, mostly Overpass queries.
+# message contains "[geodata]". Takes about 10–20 minutes (the Germany extract is ~4 GB).
 on:
   workflow_dispatch:
   push:
@@ -13,11 +13,13 @@ jobs:
     name: Build geodata
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[geodata]')
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v5
+      - name: Install osmium
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
       - name: Build
         run: python3 tools/build_geodata.py
       - name: Commit

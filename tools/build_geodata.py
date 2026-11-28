@@ -8,13 +8,17 @@
     WaybookPhone/Resources/Geodata/ATTRIBUTION.txt
 
 Everything is looked up on the phone; no position ever leaves it (SPEC section 3). Sources:
-OpenStreetMap via Overpass (ODbL), OurAirports (public domain), GeoNames (CC BY 4.0).
+OpenStreetMap (ODbL) from Geofabrik's Germany extract, filtered with osmium (Overpass is
+the slower fallback: --rail-source overpass), OurAirports (public domain), GeoNames (CC BY 4.0).
 Run by .github/workflows/geodata.yml (the development container can't reach these hosts):
-    python3 tools/build_geodata.py [--only rail,stations,airports,towns]
+    python3 tools/build_geodata.py [--only rail,airports,towns] [--rail-source geofabrik|overpass]
+"rail" builds rail.bin and stations.bin together.
 Formats are read by WaybookKit/Sources/WaybookKit/Geodata.swift.
 """
 import argparse
 import csv
+import os
+import subprocess
 import io
 import json
 import math
@@ -43,6 +47,8 @@ OVERPASS = ["https://overpass-api.de/api/interpreter",
             "https://overpass.kumi.systems/api/interpreter",
             "https://overpass.private.coffee/api/interpreter"]
 UA = {"User-Agent": "waybook-geodata-builder (offline data for an iOS app)"}
+GEOFABRIK = "https://download.geofabrik.de/europe/germany-latest.osm.pbf"
+RAIL_TYPES = {"rail", "light_rail", "subway", "narrow_gauge"}
 
 
 def fetch(url, data=None, timeout=900):
@@ -90,6 +96,61 @@ def haversine(a, b):
     return 2 * 6371000 * math.asin(math.sqrt(h))
 
 
+def add_line(cells, pts):
+    for a, b in zip(pts, pts[1:]):
+        n = max(1, math.ceil(haversine(a, b) / 20))
+        for i in range(n + 1):
+            t = i / n
+            cells.add(cell_key(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+
+
+def write_rail(cells, ways):
+    keys = sorted(cells)
+    out = bytearray(b"WBRG")
+    out += struct.pack("<BddII", 1, LAT_STEP, LON_STEP, len(keys), 0)
+    prev = 0
+    for k in keys:
+        out += varint(k - prev)
+        prev = k
+    (OUT / "rail.bin").write_bytes(out)
+    print(f"rail: {ways} ways, {len(keys)} cells, {len(out)} bytes", file=sys.stderr)
+
+
+def build_rail_geofabrik():
+    """Download the Germany extract once, keep railway ways and stations, read them as
+    GeoJSON lines. Much faster and steadier than 16 Overpass queries."""
+    tmp = Path(os.environ.get("RUNNER_TEMP", "/tmp"))
+    pbf, rail, seq = tmp / "germany.osm.pbf", tmp / "rail.osm.pbf", tmp / "rail.geojsonseq"
+    if not pbf.exists():
+        print("downloading the Germany extract", file=sys.stderr)
+        subprocess.run(["curl", "-L", "--fail", "--retry", "3", "-sS", "-o", str(pbf), GEOFABRIK], check=True)
+    subprocess.run(["osmium", "tags-filter", str(pbf), "w/railway=" + ",".join(sorted(RAIL_TYPES)),
+                    "n/railway=station,halt", "-o", str(rail), "--overwrite"], check=True)
+    subprocess.run(["osmium", "export", str(rail), "-f", "geojsonseq", "-o", str(seq), "--overwrite",
+                    "--geometry-types=point,linestring"], check=True)
+    cells, stations, ways = set(), [], 0
+    with open(seq, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip().lstrip("\x1e")
+            if not line:
+                continue
+            feature = json.loads(line)
+            props = feature.get("properties") or {}
+            geom = feature.get("geometry") or {}
+            if geom.get("type") == "Point":
+                if props.get("railway") in ("station", "halt") and props.get("name"):
+                    lon, lat = geom["coordinates"][:2]
+                    stations.append((lat, lon, "DE", props["name"]))
+            elif geom.get("type") == "LineString":
+                # Sidings, yards and spurs aren't routes anyone rides along.
+                if props.get("railway") not in RAIL_TYPES or props.get("service"):
+                    continue
+                ways += 1
+                add_line(cells, [(c[1], c[0]) for c in geom["coordinates"]])
+    write_rail(cells, ways)
+    write_points("stations.bin", stations)
+
+
 def build_rail():
     cells, seen = set(), set()
     for region in RAIL_REGIONS:
@@ -103,22 +164,10 @@ out geom qt;"""
             if el.get("type") != "way" or el["id"] in seen:
                 continue
             seen.add(el["id"])
-            pts = [(p["lat"], p["lon"]) for p in el.get("geometry", [])]
-            for a, b in zip(pts, pts[1:]):
-                n = max(1, math.ceil(haversine(a, b) / 20))
-                for i in range(n + 1):
-                    t = i / n
-                    cells.add(cell_key(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+            add_line(cells, [(p["lat"], p["lon"]) for p in el.get("geometry", [])])
         time.sleep(5)
-    keys = sorted(cells)
-    out = bytearray(b"WBRG")
-    out += struct.pack("<BddII", 1, LAT_STEP, LON_STEP, len(keys), 0)
-    prev = 0
-    for k in keys:
-        out += varint(k - prev)
-        prev = k
-    (OUT / "rail.bin").write_bytes(out)
-    print(f"rail: {len(seen)} ways, {len(keys)} cells, {len(out)} bytes", file=sys.stderr)
+    write_rail(cells, len(seen))
+    build_stations()
 
 
 def write_points(name, points):
@@ -189,10 +238,12 @@ Towns: GeoNames (geonames.org), CC BY 4.0
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--only", default="rail,stations,airports,towns")
+    parser.add_argument("--only", default="rail,airports,towns")
+    parser.add_argument("--rail-source", default="geofabrik", choices=["geofabrik", "overpass"])
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    steps = {"rail": build_rail, "stations": build_stations, "airports": build_airports, "towns": build_towns}
+    rail = build_rail_geofabrik if args.rail_source == "geofabrik" else build_rail
+    steps = {"rail": rail, "airports": build_airports, "towns": build_towns}
     for name in args.only.split(","):
         steps[name]()
     (OUT / "ATTRIBUTION.txt").write_text(ATTRIBUTION)
