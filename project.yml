@@ -1,0 +1,160 @@
+# XcodeGen project definition. The .xcodeproj is generated from this file
+# (`xcodegen generate`) and is not committed.
+#
+# Layout: the iOS app is the main app; the watchOS app is embedded in it (the only layout
+# App Store Connect / TestFlight accepts) and also runs on its own when the phone is away
+# (WKRunsIndependentlyOfCompanionApp). The watch widgets read the watch app's state through
+# an App Group, which is why both watch targets carry that entitlement.
+name: Waybook
+
+options:
+  bundleIdPrefix: io.github.dionho
+  deploymentTarget:
+    iOS: "26.0"
+    watchOS: "26.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+  developmentLanguage: en
+
+settings:
+  base:
+    # Change these if you fork the project: bundle IDs and the App Group must be unique to
+    # your Apple Developer account. The watch IDs must start with the host app's ID.
+    APP_BUNDLE_ID: io.github.dionho.waybook
+    APP_GROUP_ID: group.io.github.dionho.waybook
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: "YES"
+    DEAD_CODE_STRIPPING: "YES"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
+
+packages:
+  WaybookKit:
+    path: WaybookKit
+
+targets:
+  # The iPhone app: review, editing, detection, transcription, exports.
+  Waybook:
+    type: application
+    platform: iOS
+    sources:
+      - path: WaybookPhone
+    dependencies:
+      - package: WaybookKit
+      - target: WaybookWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+        PRODUCT_NAME: Waybook
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: WaybookPhone/Info.plist
+      properties:
+        CFBundleDisplayName: Waybook
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        ITSAppUsesNonExemptEncryption: false
+        # Exports land in Documents, which these two make visible in the Files app.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleURLTypes:
+          - CFBundleURLName: $(APP_BUNDLE_ID)
+            CFBundleURLSchemes:
+              - waybook
+        NSLocationWhenInUseUsageDescription: Waybook notices when you arrive at or leave your workplaces. Your location stays on this iPhone.
+        NSLocationAlwaysAndWhenInUseUsageDescription: To start and stop work time on its own, Waybook needs to notice arriving at and leaving your places while the app is closed. Your location stays on this iPhone.
+        NSMicrophoneUsageDescription: Waybook records the notes you dictate. The audio stays on your devices.
+        NSSpeechRecognitionUsageDescription: Waybook turns your dictated notes into text on this iPhone. Speech is not sent to Apple.
+
+  # The watch app: quick actions, totals, dictation; keeps a journal of its own while the
+  # phone is out of reach.
+  WaybookWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: WaybookWatch
+      - path: WatchShared
+    dependencies:
+      - package: WaybookKit
+      - target: WaybookWatchWidgets
+    entitlements:
+      path: WaybookWatch/WaybookWatch.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(APP_GROUP_ID)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).watchkitapp
+        # Must differ from the host's product name: both end up side by side in the
+        # archive's dSYMs folder. The name people see is CFBundleDisplayName below.
+        PRODUCT_NAME: WaybookWatch
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: WaybookWatch/Info.plist
+      properties:
+        CFBundleDisplayName: Waybook
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: $(APP_BUNDLE_ID)
+        WKRunsIndependentlyOfCompanionApp: true
+        AppGroupIdentifier: $(APP_GROUP_ID)
+        NSMicrophoneUsageDescription: Waybook records the notes you dictate. The audio stays on your devices.
+        ITSAppUsesNonExemptEncryption: false
+
+  # Smart Stack widget and complications.
+  WaybookWatchWidgets:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: WaybookWatchWidgets
+      - path: WatchShared
+    dependencies:
+      - package: WaybookKit
+    entitlements:
+      path: WaybookWatchWidgets/WaybookWatchWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(APP_GROUP_ID)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).watchkitapp.widgets
+        PRODUCT_NAME: WaybookWatchWidgets
+        SKIP_INSTALL: "YES"
+    info:
+      path: WaybookWatchWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Waybook
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        AppGroupIdentifier: $(APP_GROUP_ID)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
+schemes:
+  Waybook:
+    build:
+      targets:
+        Waybook: all
+        WaybookWatch: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  WaybookWatch:
+    build:
+      targets:
+        WaybookWatch: all
+    run:
+      config: Debug
+    archive:
+      config: Release

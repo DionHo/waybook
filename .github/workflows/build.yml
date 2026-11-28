@@ -1,0 +1,132 @@
+name: Build
+
+# Compiles and tests everything without any Apple account. Runs on every push so a broken
+# build is noticed before shipping to TestFlight.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Branches of this repository are built by their push; the pull_request event is only
+  # needed for pull requests from forks. The condition avoids building everything twice.
+  core-tests:
+    name: WaybookKit tests (Linux)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    container: swift:6.2-noble
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run tests
+        run: swift test --package-path WaybookKit
+
+  apple-build:
+    name: iPhone + watch apps (Xcode)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks | grep -iE "watch|iphone" || true
+
+      - name: Run WaybookKit tests (macOS)
+        run: swift test --package-path WaybookKit
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build for simulators (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Waybook.xcodeproj \
+            -scheme Waybook \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee "$RUNNER_TEMP/build.log" | grep -E "error|warning:|failed|FAILED|SUCCEEDED" || true
+          grep -q "BUILD SUCCEEDED" "$RUNNER_TEMP/build.log"
+
+      # Ad-hoc signing ("-") embeds the entitlements in the archive. The TestFlight export
+      # re-signs with the entitlements it finds there; an unsigned archive would lose the
+      # App Group the watch widgets depend on. Same flags as in testflight.yml.
+      - name: Archive for devices (ad-hoc signed)
+        id: adhoc
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project Waybook.xcodeproj \
+            -scheme Waybook \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Waybook.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY=- \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGNING_REQUIRED=NO \
+            PROVISIONING_PROFILE_SPECIFIER= \
+            | tee "$RUNNER_TEMP/archive.log" | grep -E "error|warning:|failed|FAILED|SUCCEEDED" || true
+          grep -q "ARCHIVE SUCCEEDED" "$RUNNER_TEMP/archive.log"
+
+      - name: Archive for devices (unsigned fallback)
+        if: steps.adhoc.outcome != 'success'
+        run: |
+          set -o pipefail
+          echo "::warning::Ad-hoc archive failed; TestFlight builds would lose the App Group."
+          xcodebuild archive \
+            -project Waybook.xcodeproj \
+            -scheme Waybook \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Waybook.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee "$RUNNER_TEMP/archive-unsigned.log" | grep -E "error|warning:|failed|FAILED|SUCCEEDED" || true
+          grep -q "ARCHIVE SUCCEEDED" "$RUNNER_TEMP/archive-unsigned.log"
+
+      - name: Check bundle layout and entitlements
+        run: |
+          APP="$RUNNER_TEMP/Waybook.xcarchive/Products/Applications/Waybook.app"
+          WATCH="$APP/Watch/WaybookWatch.app"
+          WIDGETS="$WATCH/PlugIns/WaybookWatchWidgets.appex"
+          find "$RUNNER_TEMP/Waybook.xcarchive/Products" -maxdepth 5 -name "*.app*" -print
+          test -d "$WATCH"
+          test -d "$WIDGETS"
+          test -f "$WATCH/PrivacyInfo.xcprivacy"
+          test -f "$APP/PrivacyInfo.xcprivacy"
+          /usr/libexec/PlistBuddy -c "Print" "$WATCH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print" "$WIDGETS/Info.plist"
+          for b in "$APP" "$WATCH" "$WIDGETS"; do
+            echo "== entitlements of $(basename "$b")"
+            codesign -d --entitlements - "$b" 2>&1 || true
+          done
+          if [ "${{ steps.adhoc.outcome }}" = "success" ]; then
+            codesign -d --entitlements - "$WATCH" 2>&1 | grep -q "group.io.github.dionho.waybook"
+            codesign -d --entitlements - "$WIDGETS" 2>&1 | grep -q "group.io.github.dionho.waybook"
+          fi
+
+      - name: Keep build logs
+        if: failure() || steps.adhoc.outcome != 'success'
+        uses: actions/upload-artifact@v5
+        with:
+          name: build-logs
+          path: |
+            ${{ runner.temp }}/build.log
+            ${{ runner.temp }}/archive.log
+            ${{ runner.temp }}/archive-unsigned.log
+          if-no-files-found: ignore
