@@ -1,0 +1,30 @@
+name: TestFlight status
+
+# Read-only: shows whether App Store Connect has processed the latest builds and which
+# TestFlight groups the app has. Start by hand, or push a commit to a claude/** branch whose
+# message contains "[asc-status]". Prints states and counts only (public logs).
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+
+permissions:
+  contents: read
+
+jobs:
+  status:
+    name: App Store Connect status
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[asc-status]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Query App Store Connect
+        env:
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_PRIVATE_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+          APP_BUNDLE_ID: ${{ vars.APP_BUNDLE_ID }}
+        run: |
+          pip install --quiet pyjwt cryptography
+          python3 tools/asc_status.py | tee status.txt
+          { echo '```'; cat status.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
