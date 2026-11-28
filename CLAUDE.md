@@ -79,8 +79,10 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
 - Not built yet (milestone 2+): trip/transport detection, driver question, home-office
   morning question and forgotten-stop reminder, policy engine and employer version,
   balances, reports, places map review, Live Activity, PC companion, holidays.
-- TestFlight: secrets are set. Whether the App Group, the three bundle IDs and the App
-  Store Connect record exist is unknown until a run tries (`docs/DEPLOYMENT.md`).
+- TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
+  confirmed in the signed watch app and widget). App Store Connect warns that uploads need
+  the iOS 27 SDK (Xcode 27) from April 2027: move the runner image or select the newer
+  Xcode before then.
 
 ## Conventions
 
