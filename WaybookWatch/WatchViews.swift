@@ -43,7 +43,7 @@ struct WatchRootView: View {
                 Label("Phone not nearby · recording on watch", systemImage: "iphone.slash")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
-            } else if model.status.hasUnsyncedEvents {
+            } else if model.status.hasUnsyncedEvents && !model.journal.isDemo {
                 Label("Syncing with iPhone…", systemImage: "arrow.triangle.2.circlepath")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
