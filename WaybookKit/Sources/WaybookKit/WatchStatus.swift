@@ -30,11 +30,13 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
     public var places: [PlaceSummary]
     /// Recent event ids the phone has already applied; the watch only projects the rest.
     public var knownEventIDs: [String]
+    /// Start of the running holiday. Optional so snapshots from older versions still decode.
+    public var vacationSince: Date?
 
     public init(generatedAt: Date, dayStart: Date, weekStart: Date, current: Segment?,
                 resumeKind: SegmentKind? = nil, resumePlaceID: String? = nil, tripActive: Bool,
                 todayCompleted: TimeInterval, weekCompleted: TimeInterval, lastNoteAt: Date?,
-                places: [PlaceSummary], knownEventIDs: [String]) {
+                places: [PlaceSummary], knownEventIDs: [String], vacationSince: Date? = nil) {
         self.generatedAt = generatedAt
         self.dayStart = dayStart
         self.weekStart = weekStart
@@ -47,11 +49,12 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
         self.lastNoteAt = lastNoteAt
         self.places = places
         self.knownEventIDs = knownEventIDs
+        self.vacationSince = vacationSince
     }
 
     /// Built on the phone from its full timeline.
     public static func make(timeline: Timeline, events: [JournalEvent], places: [Place], notes: [Note],
-                            calendar: WaybookCalendar, now: Date) -> WatchSnapshot {
+                            calendar: WaybookCalendar, now: Date, vacation: Vacation? = nil) -> WatchSnapshot {
         let day = calendar.dayInterval(containing: now)
         let week = calendar.weekInterval(containing: now)
         let running = timeline.running
@@ -76,7 +79,8 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
             weekCompleted: completed.totals(in: week, now: now).active,
             lastNoteAt: notes.map(\.date).max(),
             places: places.map { PlaceSummary(id: $0.id, name: $0.name, kind: $0.kind) },
-            knownEventIDs: events.filter { $0.date >= recent }.map(\.id))
+            knownEventIDs: events.filter { $0.date >= recent }.map(\.id),
+            vacationSince: vacation?.start)
     }
 }
 
@@ -95,10 +99,13 @@ public struct WatchStatus: Codable, Equatable, Sendable {
     public var places: [PlaceSummary]
     /// True when the watch has events the phone hasn't confirmed yet.
     public var hasUnsyncedEvents: Bool
+    /// Start of the running holiday.
+    public var vacationSince: Date?
 
     public init(asOf: Date, dayStart: Date, weekStart: Date, current: Segment?, resumeKind: SegmentKind?,
                 resumePlaceID: String?, tripActive: Bool, todayCompleted: TimeInterval,
-                weekCompleted: TimeInterval, lastNoteAt: Date?, places: [PlaceSummary], hasUnsyncedEvents: Bool) {
+                weekCompleted: TimeInterval, lastNoteAt: Date?, places: [PlaceSummary], hasUnsyncedEvents: Bool,
+                vacationSince: Date? = nil) {
         self.asOf = asOf
         self.dayStart = dayStart
         self.weekStart = weekStart
@@ -111,11 +118,14 @@ public struct WatchStatus: Codable, Equatable, Sendable {
         self.lastNoteAt = lastNoteAt
         self.places = places
         self.hasUnsyncedEvents = hasUnsyncedEvents
+        self.vacationSince = vacationSince
     }
 
     public var isWorking: Bool { current?.kind.isActive ?? false }
 
     public var isOnBreak: Bool { current?.kind == .break }
+
+    public var isOnVacation: Bool { vacationSince != nil }
 
     /// Running seconds of the current segment that count for today.
     private func runningActive(in start: Date, now: Date) -> TimeInterval {
@@ -170,8 +180,11 @@ public enum StatusProjector {
         if snapshot?.tripActive == true {
             machine.trip = Trip(id: "t-snapshot", start: snapshot?.generatedAt ?? now, end: nil, state: .confirmed)
         }
+        var vacationSince = snapshot?.vacationSince
         for event in pending {
             machine.apply(event)
+            if event.kind == .vacationStart, vacationSince == nil { vacationSince = event.date }
+            if event.kind == .vacationEnd { vacationSince = nil }
         }
         machine.finish(now: now)
 
@@ -190,6 +203,7 @@ public enum StatusProjector {
         return WatchStatus(asOf: now, dayStart: day.start, weekStart: week.start, current: machine.open,
                            resumeKind: machine.resume?.kind, resumePlaceID: machine.resume?.placeID,
                            tripActive: machine.trip != nil, todayCompleted: today, weekCompleted: thisWeek,
-                           lastNoteAt: lastNote, places: snapshot?.places ?? [], hasUnsyncedEvents: !pending.isEmpty)
+                           lastNoteAt: lastNote, places: snapshot?.places ?? [], hasUnsyncedEvents: !pending.isEmpty,
+                           vacationSince: vacationSince)
     }
 }

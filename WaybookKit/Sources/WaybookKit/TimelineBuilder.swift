@@ -218,7 +218,7 @@ struct TimelineMachine {
                 trips.append(t)
                 trip = nil
             }
-        case .note, .driverAnswer:
+        case .note, .driverAnswer, .vacationStart, .vacationEnd:
             return
         }
     }

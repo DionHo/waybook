@@ -25,6 +25,10 @@ public enum EventKind: String, Codable, CaseIterable, Sendable {
     /// Answer to "Did you drive?": `value` "driver" or "passenger", `refDate` a moment inside
     /// the car leg (legs are derived and may shift a little; a time inside them is stable).
     case driverAnswer
+    /// A private holiday starts or ends (SPEC 9); `value` on the start: its title, if given.
+    /// Holidays don't touch work segments; they are derived on their own (`Vacations`).
+    case vacationStart
+    case vacationEnd
 }
 
 public struct JournalEvent: Codable, Identifiable, Hashable, Sendable {
