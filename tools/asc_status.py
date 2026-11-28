@@ -31,7 +31,7 @@ def token():
                       headers={"kid": os.environ["APPSTORE_KEY_ID"], "typ": "JWT"})
 
 
-def get(path, params=None):
+def get(path, params=None, fatal=True):
     url = API + path + ("?" + urllib.parse.urlencode(params) if params else "")
     req = urllib.request.Request(url, headers={"Authorization": "Bearer " + TOKEN})
     try:
@@ -39,7 +39,9 @@ def get(path, params=None):
             return json.load(r)
     except urllib.error.HTTPError as e:
         print(f"HTTP {e.code} for {path}: {e.read().decode()[:300]}")
-        sys.exit(1)
+        if fatal:
+            sys.exit(1)
+        return None
 
 
 TOKEN = token()
@@ -76,3 +78,15 @@ for g in groups:
     kind = "internal" if a.get("isInternalGroup") else "external"
     all_builds = a.get("hasAccessToAllBuilds")
     print(f"  {kind} group, {len(testers)} tester(s), automatic access to all builds: {all_builds}")
+    # Invitation state per tester. Only these two fields are requested, so names and email
+    # addresses never reach this script (or the public log).
+    full = get(f"/v1/betaGroups/{g['id']}/betaTesters",
+               {"limit": "200", "fields[betaTesters]": "state,inviteType"}, fatal=False)
+    for t in (full or {}).get("data", []):
+        ta = t.get("attributes", {})
+        print(f"    tester: invitation={ta.get('inviteType', '?')} state={ta.get('state', '?')}")
+        # Per-app view: the state above can be account-wide.
+        usage = get(f"/v1/betaTesters/{t['id']}/apps", {"fields[apps]": "bundleId"}, fatal=False)
+        if usage is not None:
+            ids = [a.get("attributes", {}).get("bundleId") for a in usage.get("data", [])]
+            print(f"      has access to this app: {BUNDLE_ID in ids}")
