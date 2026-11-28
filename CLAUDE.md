@@ -10,7 +10,8 @@ behaviour.
 
 - `WaybookKit/` – Swift package without Apple frameworks: model, raw events, timeline
   builder, store, watch status projection, work-log text format, policy engine
-  (`YamlLite`, `Policy`, `Holidays`, `DayData`, `EmployerEngine`, `Reports`). Tested on Linux.
+  (`YamlLite`, `Policy`, `Holidays`, `DayData`, `EmployerEngine`, `Reports`), private holidays
+  (`Vacation`, `Diary`, `Presentation`). Tested on Linux.
 - `WaybookPhone/` – the iPhone app (main app: review, editing, detection, transcription,
   exports).
 - `WaybookWatch/` – the watch app (quick actions, totals, dictation, own journal when the
@@ -19,6 +20,9 @@ behaviour.
 - `WatchShared/` – sources compiled into both watch targets (App Group access, intents).
 - `WaybookPhoneWidgets/` – iOS widget extension: the Live Activity. `PhoneShared/` – its
   attributes, compiled into the app and the extension.
+- `WaybookPhone/Resources/Presentation/` – the offline holiday presentation template
+  (`index.html`, `presentation.css`, `presentation.js`; reads `data.js`), bundled as a folder
+  reference. Check it in a browser with a generated `data.js` (Playwright works here).
 - `WaybookPhone/Resources/Geodata/` – offline railway grid, stations, airports, towns, built
   by `tools/build_geodata.py` in `.github/workflows/geodata.yml` (commit with `[geodata]`;
   the sources are not reachable from the development container).
@@ -60,7 +64,7 @@ Nothing Apple-specific can be built locally without a Mac. GitHub Actions is the
 
 - The simulators run a demo mode: `-WaybookDemo` (the walkthrough week, clock frozen at
   Fri 2026-11-20 14:20). Phone: `-WaybookTab today|inbox|month|settings`,
-  `-WaybookDay 2026-11-17`. Watch: `-WaybookScreen running|dictate|prompt`. A commit message
+  `-WaybookDay 2026-11-17`, `-WaybookHoliday` (the demo's Harz weekend). Watch: `-WaybookScreen running|dictate|prompt`. A commit message
   containing `[screenshots]` makes CI commit fresh screenshots to `docs/screenshots/`; pull
   before the next push.
 - Before pushing app code, a free syntax check:
@@ -116,6 +120,14 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   security-scoped bookmark; iOS doesn't allow folders inside third-party storage apps) and
   `WebDAVTarget` (`WebDAV.swift`: Keychain password, certificate pinned on first use). Both
   carry backups, logs, reports and `config/policy.yaml`.
+- Holidays (milestone 4, SPEC 9.1): `vacationStart`/`vacationEnd` events pair into `Vacation`s
+  (`Vacations.derive`), the user's edits and presentation settings in `vacations.json`
+  (`VacationData`, "v" + start event id; `Vacation`, not "Holiday", because `HolidayCalendar`
+  is the public holidays). Notes inside a holiday are the diary: `model.workNotes` (everything
+  else) feeds the work log, reports and PC exchange. `DiaryBuilder` makes the days (stops via
+  `TripAnalyzer`), `PresentationService` (phone) renders maps, exports media and writes
+  `data.js` through `PresentationBuilder`. `LocationService.setVacationTracking` next to the
+  trip tracking.
 - Settings structs decode tolerantly (every key optional): a new field must get a line in
   their `init(from:)`, or an update resets the owner's settings. `DayData` too.
 
@@ -142,8 +154,12 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   3c is built: the Wi-Fi exchange (pairing QR, AES-GCM, `exchange.rs` /
   `PCExchange.swift`), the QR series (phone 0.3.6), the VS Code bridge
   (`companion-vscode/`, a .vsix from companion.yml) and label suggestions (`labels.rs`,
-  `topics.tsx`). None of it has run on the work PC or with a real Copilot yet. Holidays (milestone 4) not built; padding
+  `topics.tsx`). None of it has run on the work PC or with a real Copilot yet. Padding
   breaks around calendar meetings wait for the PC calendar.
+- Milestone 4 (holiday mode, diary, presentation from the Photos library; phone and watch)
+  is built, version 0.4.0; untested on the devices. To verify: the holiday track's battery
+  use, PhotoKit export of iCloud originals and 1080p video, MapKit snapshots, the
+  presentation on a TV browser. Synology Photos as a source is not built yet (SPEC 9.1).
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
   confirmed in the signed watch app and widget). App Store Connect warns that uploads need
   the iOS 27 SDK (Xcode 27) from April 2027: move the runner image or select the newer

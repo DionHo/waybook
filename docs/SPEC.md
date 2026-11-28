@@ -449,6 +449,47 @@ laptop work at home) reach the phone with the next exchange, not earlier.
 - Maps are rendered to images when the presentation is built, so viewing needs no network.
 - Videos downscaled to 1080p (A6). Shared with family through a NAS share or the zip.
 
+### 9.1 How it is built (milestone 4)
+
+- **Start and end** are journal events (`vacationStart` with an optional title,
+  `vacationEnd`) from the phone (Today, Settings › Holidays) or the watch, so a holiday
+  started on the watch without the phone arrives later like any other event. A holiday that
+  is over can be added afterwards with its dates. Title, dates, "deleted" and the
+  presentation settings are the user's edits in `vacations.json`, keyed by "v" + the start
+  event's id.
+- **While it runs**: GPS track on the phone (precise ≈ 10 m, or ≈ 100 m to save battery);
+  no business-trip detection (a detected trip running when the holiday starts is dropped:
+  it was the drive there); no home-office morning question; visits during holidays are
+  never proposed as new places. The watch records its coarse track when the phone is away,
+  if "Track without iPhone" is on.
+- **Diary**: every note recorded during a holiday (dictated on the watch or phone, or typed
+  on the holiday screen, also for a past day) is a diary entry. Diary entries stay out of
+  the work log, the reports and the PC exchange. Per day: stops (stays of 10 minutes or
+  more from the track and visits; named after your own places, else the nearest town of the
+  bundled list; neighbouring stops of one town merged), the route, distances per transport
+  mode, notes, photos and videos.
+- **Employer version**: the holiday screen offers to mark its workdays without work as the
+  absence `vacation` (or the first configured kind that keeps the target).
+- **Media**: photos and videos of the Photos library taken during the holiday, screenshots
+  left out; "favourites only" and per-item exclusion on the day screen. Each item goes to
+  its day and to the stop it was taken at (within 15 minutes), else the nearest stop within
+  1 km of its position, else "on the way".
+- **Output** in `Documents/Holidays/<yyyy-mm-title>/` (visible in the Files app) and a zip
+  next to it; "Save to backup folder" copies the folder to `Waybook/holidays/` on every
+  backup target. `index.html`, `presentation.css`, `presentation.js` (the template, from the
+  app bundle), `data.js` (all content; a script so `file://` pages can load it), `maps/`
+  (MapKit snapshots, 1920×1080, muted, no points of interest; the route and stops are drawn
+  by the page so they can be animated) and `media/` (photos 2048 px JPEG, videos MP4 at
+  most 1920×1080 with a poster).
+- **Story**: title over the whole route, a day index, then per day its map with numbered
+  stops, and the notes and photo rows in time order, grouped by stop. Photos open in a
+  lightbox.
+- **Slideshow** (button or key S): title, the whole route drawn, then per day a title card,
+  the route animated to each stop, the stop's photos (slow zoom), videos (to their end) and
+  notes as quotes. Arrow keys / space / tap, P pause, F fullscreen, Esc back; the screen is
+  kept awake.
+- **Synology Photos** as a second source (read-only NAS user, keychain) is the next step.
+
 ## 10. Technical architecture
 
 ### 10.1 Repository layout
@@ -537,9 +578,9 @@ Bundle IDs to register (`docs/DEPLOYMENT.md` will list the steps):
      asks Copilot through VS Code or offers it for M365 Copilot, and turns the answer into
      a label per work entry (the label covering most of its time), reviewed before it is
      applied and sent to the phone like any other change.
-4. **Holidays**
-   - holiday mode, diary, Photos + Synology Photos;
-   - HTML5 story and slideshow with pre-rendered maps.
+4. **Holidays** (9.1)
+   - holiday mode, diary, Photos (built); Synology Photos (next);
+   - HTML5 story and slideshow with pre-rendered maps (built).
 
 ## 12. Risks and things to verify on the devices
 

@@ -55,7 +55,25 @@ employer version is fitted to the company policy by configurable rules.
 - **Reports** as PDF and CSV, real and employer, for any range; last month's created on
   the 1st and saved to the backup folder.
 
-Next: the PC companion and holiday presentations. See `docs/SPEC.md`.
+## Milestone 3
+
+- **PC companion** (Windows `.exe`, Ubuntu AppImage): activity tracking, the 30-minute
+  prompt, phone log import and merge, calendar (Copilot, files, classic Outlook), map review,
+  exchange over Wi-Fi or QR codes, label suggestions through GitHub Copilot in VS Code.
+
+## Milestone 4
+
+- **Holiday mode** on the iPhone or the watch: a detailed (or battery-saving) GPS track, no
+  business-trip detection, no home-office question; dictations and typed entries become
+  the diary and stay out of the work log and reports. Workdays can be marked as vacation.
+- **Diary** per day: stops named from your places or the offline town list, the route,
+  notes, the day's photos and videos (each can be left out).
+- **Presentation**: a folder with `index.html` that opens in any browser offline, built on
+  the iPhone: a scrolling story per day and a fullscreen slideshow for the TV with the route
+  animated from stop to stop. Maps are MapKit images, photos 2048 px, videos 1080p. Shared
+  as a zip or copied to `Waybook/holidays/` on the NAS.
+
+Next: Synology Photos as a second photo source. See `docs/SPEC.md`.
 
 ## Building
 

@@ -140,6 +140,22 @@ anlegen, dich hinzufügen. Auf dem iPhone in **TestFlight** installieren; die Wa
    **+** › Waybook. Als Komplikation: Zifferblatt gedrückt halten › *Bearbeiten* ›
    *Komplikationen* › Waybook.
 
+### Urlaub (Präsentationen)
+
+- **Urlaubsmodus:** *Today* › *Start holiday* (oder *Settings › Holidays*, oder auf der Uhr
+  *Start holiday*). Solange er läuft, zeichnet das iPhone die Strecke auf (blauer Pfeil oben),
+  Dienstreisen werden nicht erkannt, die Home-Office-Frage kommt nicht. Diktate und
+  geschriebene Einträge landen im Tagebuch, nicht im Arbeitsprotokoll. *Precise holiday
+  track* aus spart Akku (etwa 100 m statt 10 m).
+- Beim ersten *Create presentation* fragt iOS nach dem Zugriff auf Fotos: „Vollen Zugriff“
+  oder ausgewählte Fotos. Fotos aus iCloud-Fotos werden dabei geladen; das dauert beim ersten
+  Mal.
+- Ergebnis: Ordner in *Dateien › Auf meinem iPhone › Waybook › Holidays* und eine ZIP-Datei
+  daneben. *Save to backup folder* kopiert den Ordner nach `Waybook/holidays/<Name>/` auf dem
+  NAS. Zum Ansehen `index.html` im Browser öffnen (PC, Fernseher-Browser, Tablet); Taste **S**
+  oder *Diashow* startet die Diashow, Pfeiltasten blättern, **F** Vollbild, **Esc** zurück.
+  Ohne Internet: Karten sind als Bilder dabei.
+
 ### 8. NFC-Sticker für Home-Office
 
 Kurzbefehle-App › *Automation* › **+** › *NFC* › Sticker scannen › Aktion **Toggle Home Office**
