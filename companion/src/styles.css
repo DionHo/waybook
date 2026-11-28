@@ -149,6 +149,7 @@ main { flex: 1; overflow: auto; padding: 18px; }
 .block.kind-private { background: var(--private); }
 .block.detected { opacity: 0.55; }
 .block.pc { background: var(--pc); }
+.block.meeting { background: color-mix(in srgb, #8b5cf6 75%, transparent); }
 .block.described { background: color-mix(in srgb, var(--accent) 70%, transparent); }
 .block.note-dot { width: 4px !important; background: var(--accent); }
 .block.proposal-mark { background: none; border: 2px dashed var(--warn); top: -3px; bottom: -3px; }
@@ -156,7 +157,8 @@ main { flex: 1; overflow: auto; padding: 18px; }
 .hours span { position: absolute; transform: translateX(-50%); font-size: 11px; color: var(--muted); }
 
 .proposals { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
-.proposal { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.proposal { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+.notes.cal-list .time { width: 100px; }
 
 .entries, .notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .entry {
@@ -178,7 +180,8 @@ main { flex: 1; overflow: auto; padding: 18px; }
 .entry .what { grid-area: what; }
 .entry .label { display: block; color: var(--muted); font-size: 13px; }
 .entry .tags { grid-area: tags; display: flex; gap: 4px; flex-wrap: wrap; }
-.entry .actions, .proposal .actions { grid-area: actions; display: flex; gap: 6px; }
+.entry .actions { grid-area: actions; display: flex; gap: 6px; }
+.proposal .actions { display: flex; gap: 6px; justify-content: flex-end; }
 .notes li { display: flex; gap: 10px; align-items: baseline; }
 .notes .time { font-variant-numeric: tabular-nums; color: var(--muted); width: 44px; flex: none; }
 .note-text { display: flex; flex-direction: column; gap: 2px; }
@@ -212,6 +215,29 @@ label.check { display: flex; align-items: center; gap: 8px; }
 .settings dd { margin: 0; }
 .path { word-break: break-all; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
 
+.calendar-pane { display: flex; flex-direction: column; gap: 18px; }
+.calendar-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; align-items: start; }
+.row.wrap { flex-wrap: wrap; }
+.steps { margin: 0; padding-left: 20px; }
+.question { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 0; font: 13px/1.4 ui-monospace, Consolas, monospace; }
+textarea { font: 13px/1.4 ui-monospace, Consolas, monospace; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; resize: vertical; }
+.cal-day { display: flex; flex-direction: column; gap: 2px; }
+.cal-day ul { list-style: none; margin: 0 0 6px; padding: 0; }
+.cal-day .time { font-variant-numeric: tabular-nums; color: var(--muted); display: inline-block; width: 100px; }
+.proposal.calendar { border-left: 3px solid #8b5cf6; padding-left: 8px; }
+
+.map-pane { display: grid; grid-template-columns: 1fr 300px; gap: 18px; height: calc(100vh - 100px); }
+.map { border-radius: 12px; border: 1px solid var(--line); min-height: 360px; }
+.map-side { overflow: auto; }
+.map-side form { display: flex; flex-direction: column; gap: 10px; }
+.map-side label { display: flex; flex-direction: column; gap: 4px; }
+.place-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.place-list li { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+button.link { border: none; background: none; padding: 4px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0; text-align: left; }
+.pin span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #0e7c75; color: #fff; font: 600 13px system-ui; border: 2px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.4); }
+.pin.customer span { background: #d9480f; }
+.leaflet-container { font: inherit; }
+
 /* The prompt window */
 body.prompt-body { background: var(--card); }
 .prompt { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; height: 100vh; border: 1px solid var(--line); }
@@ -220,6 +246,8 @@ body.prompt-body { background: var(--card); }
 .chip { padding: 2px 10px; border-radius: 14px; font-size: 12.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (max-width: 760px) {
+  .map-pane { grid-template-columns: 1fr; height: auto; }
+  .map { height: 360px; }
   .days { grid-template-columns: 1fr; }
   .day-list { position: static; flex-direction: row; overflow-x: auto; }
   .day-item { min-width: 130px; }

@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
 import type { DayView, Entry, EntryInput, Kind, Overview, Proposal } from "./api";
 import { api, inTauri, onChange } from "./api";
+import { CalendarPane } from "./calendar";
 import { addDays, combine, dayLabel, duration, hm, minutesBetween, stamp } from "./format";
 import { t } from "./i18n";
+import { MapPane } from "./map";
 
-type Tab = "days" | "exchange" | "settings";
+type Tab = "days" | "calendar" | "map" | "exchange" | "settings";
+const tabs: Tab[] = ["days", "calendar", "map", "exchange", "settings"];
+const tabName: Record<Tab, string> = { days: "Days", calendar: "Calendar", map: "Map", exchange: "Exchange", settings: "Settings" };
 
 const kindName: Record<Kind, string> = { work: "Work", travel: "Travel", break: "Break", private: "Private" };
 
-/** Screenshots open a tab with ?tab=exchange|settings. */
+/** Screenshots open a tab with ?tab=calendar|map|exchange|settings. */
 function initialTab(): Tab {
-  const tab = new URLSearchParams(location.search).get("tab");
-  return tab === "exchange" || tab === "settings" ? tab : "days";
+  const tab = new URLSearchParams(location.search).get("tab") as Tab | null;
+  return tab && tabs.includes(tab) ? tab : "days";
 }
 
 export function App() {
@@ -52,9 +56,9 @@ export function App() {
       <header class="top">
         <h1>Waybook</h1>
         <nav>
-          {(["days", "exchange", "settings"] as Tab[]).map((x) => (
+          {tabs.map((x) => (
             <button class={tab === x ? "tab active" : "tab"} onClick={() => setTab(x)}>
-              {t(x === "days" ? "Days" : x === "exchange" ? "Exchange" : "Settings")}
+              {t(tabName[x])}
               {x === "exchange" && ov.pending > 0 && <span class="badge">{ov.pending}</span>}
             </button>
           ))}
@@ -63,6 +67,8 @@ export function App() {
       </header>
       <main>
         {tab === "days" && <Days ov={ov} version={version} onChange={refresh} />}
+        {tab === "calendar" && <CalendarPane ov={ov} version={version} onChange={refresh} />}
+        {tab === "map" && <MapPane version={version} onChange={refresh} />}
         {tab === "exchange" && <Exchange ov={ov} onChange={refresh} dropped={dropped} onDroppedUsed={() => setDropped(null)} />}
         {tab === "settings" && <SettingsPane ov={ov} onChange={refresh} />}
       </main>
@@ -170,9 +176,9 @@ function DayDetail({ ov, day, version, onChange, onDay }: {
 
       {view.proposals.length > 0 && (
         <div class="card proposals">
-          <h3>{t("PC activity")}</h3>
+          <h3>{t("To decide")}</h3>
           {view.proposals.map((p) => <ProposalRow p={p} onChange={onChange} />)}
-          <p class="muted small">{t("Goes to the iPhone as detected work unless you say otherwise.")}</p>
+          <p class="muted small">{t("PC activity goes to the iPhone as detected work unless you say otherwise; meetings only if you were there.")}</p>
         </div>
       )}
 
@@ -217,6 +223,20 @@ function DayDetail({ ov, day, version, onChange, onDay }: {
         <button onClick={() => setEditing(newEntry())}>{t("Add entry")}</button>
       </div>
 
+      {view.events.length > 0 && (
+        <div class="card">
+          <h3>{t("Calendar")}</h3>
+          <ul class="notes cal-list">
+            {view.events.map((e) => (
+              <li class={e.free || e.allDay ? "muted" : ""}>
+                <span class="time">{e.allDay ? t("all day") : `${hm(e.start)}–${hm(e.end)}`}</span>
+                <span>{e.title}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div class="card">
         <h3>{t("Descriptions")}</h3>
         <ul class="notes">
@@ -257,21 +277,20 @@ function DayDetail({ ov, day, version, onChange, onDay }: {
 }
 
 function ProposalRow({ p, onChange }: { p: Proposal; onChange: () => void }) {
-  const gap = p.kind === "gap";
+  const text = p.kind === "gap" ? t("PC active {0}–{1}, nothing on the iPhone.", hm(p.start), hm(p.end))
+    : p.kind === "conflict" ? t("PC active {0}–{1} during a break on the iPhone.", hm(p.start), hm(p.end))
+    : t("Meeting “{0}” {1}–{2}: nothing on the iPhone or the PC.", p.title ?? "", hm(p.start), hm(p.end));
+  const accept = p.kind === "gap" ? t("Add as work") : p.kind === "conflict" ? t("Make it work") : t("I was there");
+  const reject = p.kind === "gap" ? t("Not work") : p.kind === "conflict" ? t("Keep the break") : t("Not there");
   return (
     <div class={`proposal ${p.kind}`}>
       <span>
-        {gap ? t("PC active {0}–{1}, nothing on the iPhone.", hm(p.start), hm(p.end))
-             : t("PC active {0}–{1} during a break on the iPhone.", hm(p.start), hm(p.end))}
+        {text}
         <span class="muted"> ({duration(minutesBetween(p.start, p.end))} {t("h")})</span>
       </span>
       <span class="actions">
-        <button class="small primary" onClick={() => api.acceptProposal(p.start, p.end, null).then(onChange)}>
-          {gap ? t("Add as work") : t("Make it work")}
-        </button>
-        <button class="small" onClick={() => api.dismissProposal(p.start, p.end).then(onChange)}>
-          {gap ? t("Not work") : t("Keep the break")}
-        </button>
+        <button class="small primary" onClick={() => api.acceptProposal(p.start, p.end, p.title).then(onChange)}>{accept}</button>
+        <button class="small" onClick={() => api.dismissProposal(p.start, p.end).then(onChange)}>{reject}</button>
       </span>
     </div>
   );
@@ -283,7 +302,8 @@ function TimelineBar({ view }: { view: DayView }) {
     if (s.slice(0, 10) !== view.day) return s.slice(0, 10) < view.day ? 0 : 24 * 60;
     return Number(s.slice(11, 13)) * 60 + Number(s.slice(14, 16));
   };
-  const all = [...view.entries.map((e) => [e.start, e.end ?? e.start]), ...view.activity];
+  const meetings = view.events.filter((e) => !e.allDay && !e.free);
+  const all = [...view.entries.map((e) => [e.start, e.end ?? e.start]), ...view.activity, ...meetings.map((e) => [e.start, e.end])];
   const from = Math.min(6 * 60, ...all.map(([s]) => Math.floor(toMin(s) / 60) * 60));
   const to = Math.max(22 * 60, ...all.map(([, e]) => Math.ceil(toMin(e) / 60) * 60));
   const pos = (s: string, e: string) => {
@@ -300,6 +320,14 @@ function TimelineBar({ view }: { view: DayView }) {
           {view.entries.map((e) => <div class={`block kind-${e.kind} ${e.state === "detected" ? "detected" : ""}`} style={pos(e.start, e.end ?? e.start)} />)}
         </div>
       </div>
+      {meetings.length > 0 && (
+        <div class="lane">
+          <span class="lane-label">{t("Calendar")}</span>
+          <div class="track">
+            {meetings.map((e) => <div class="block meeting" title={`${hm(e.start)}–${hm(e.end)} ${e.title}`} style={pos(e.start, e.end)} />)}
+          </div>
+        </div>
+      )}
       <div class="lane">
         <span class="lane-label">{t("Notes")}</span>
         <div class="track">
@@ -498,6 +526,10 @@ function SettingsPane({ ov, onChange }: { ov: Overview; onChange: () => void }) 
       </label>
       <label>{t("Shortest PC activity to propose (min)")}
         {num(s.minProposalMinutes, 1, 120, (n) => update({ minProposalMinutes: n }))}
+      </label>
+      <label class="check">
+        <input type="checkbox" checked={s.sendCalendar} onChange={(e) => update({ sendCalendar: (e.target as HTMLInputElement).checked })} />
+        {t("Send meetings to the iPhone as descriptions")}
       </label>
       {autostart !== null && (
         <label class="check">

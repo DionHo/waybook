@@ -10,6 +10,35 @@ export interface Settings {
   prompts: boolean;
   idleMinutes: number;
   minProposalMinutes: number;
+  sendCalendar: boolean;
+}
+
+export interface CalEvent {
+  start: string;
+  end: string;
+  title: string;
+  allDay: boolean;
+  free: boolean;
+}
+
+export interface PlaceView {
+  id: string;
+  name: string;
+  kind: "home" | "work-site" | "customer" | "private";
+  lat: number | null;
+  lon: number | null;
+  radius: number | null;
+  days: number;
+  pending: boolean;
+}
+
+export interface PlaceInput {
+  id: string;
+  name: string;
+  kind: string;
+  lat: number | null;
+  lon: number | null;
+  radius: number | null;
 }
 
 export interface Overview {
@@ -48,8 +77,9 @@ export interface Entry {
 export interface Proposal {
   start: string;
   end: string;
-  kind: "gap" | "conflict";
+  kind: "gap" | "conflict" | "calendar";
   overlaps: string | null;
+  title: string | null;
 }
 
 export interface Piece {
@@ -74,6 +104,7 @@ export interface DayView {
   proposals: Proposal[];
   notes: NoteView[];
   activity: [string, string][];
+  events: CalEvent[];
   workedMinutes: number;
   pcMinutes: number;
 }
@@ -135,6 +166,13 @@ export const api = {
   saveSettings: (settings: Settings) => call<void>("save_settings", { settings }),
   promptLater: () => call<void>("prompt_later"),
   openMain: () => call<void>("open_main"),
+  calendarImport: (text: string, from: string | null, to: string | null) =>
+    call<{ count: number; from: string | null; to: string | null; issues: Issue[] }>("calendar_import", { text, from, to }),
+  calendarOutlook: (from: string, to: string) =>
+    call<{ count: number; from: string | null; to: string | null; issues: Issue[] }>("calendar_outlook", { from, to }),
+  calendarEvents: (from: string, to: string) => call<CalEvent[]>("calendar_events", { from, to }),
+  places: () => call<PlaceView[]>("places"),
+  savePlace: (place: PlaceInput) => call<string>("save_place", { place }),
 };
 
 /** Calls `cb` whenever the Rust side reports a change or new activity. */

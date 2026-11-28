@@ -510,7 +510,11 @@ Bundle IDs to register (`docs/DEPLOYMENT.md` will list the steps):
      recent descriptions; phone log import, merge view (PC activity in gaps proposed as
      detected work, conflicts with phone breaks to decide), export of the corrections as a
      file. Shared log fixtures for the Swift and Rust parsers.
-   - **3b**: calendar (Copilot paste, CSV/.ics, classic Outlook); map review.
+   - **3b**: calendar (Copilot question and pasted answer, CSV/Markdown/.ics, classic
+     Outlook through PowerShell/COM); meetings count as described time for the prompt, go
+     to the phone as descriptions ("09:00–10:30 Title (Kalender)", stable `pc` ids, sent
+     once), and meetings nobody recorded are proposed for a decision; map review on
+     OpenStreetMap (move, rename, add work places; sent as `place` lines).
    - **3c**: QR codes and local Wi-Fi (both sides); VS Code Copilot bridge, label
      suggestions.
 4. **Holidays**

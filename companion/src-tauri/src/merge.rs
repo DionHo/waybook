@@ -37,9 +37,12 @@ pub struct EntryView {
 pub struct Proposal {
     pub start: NaiveDateTime,
     pub end: NaiveDateTime,
-    /// "gap": nothing on the phone; "conflict": during a phone break or private time.
+    /// "gap": PC activity, nothing on the phone; "conflict": PC activity during a phone break
+    /// or private time; "calendar": a meeting with nothing on the phone or the PC.
     pub kind: &'static str,
     pub overlaps: Option<String>,
+    /// The meeting's title for "calendar".
+    pub title: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -64,6 +67,7 @@ pub struct DayView {
     pub notes: Vec<NoteView>,
     /// The PC's activity that day (merged across short breaks).
     pub activity: Vec<Interval>,
+    pub events: Vec<crate::calendar::CalEvent>,
     pub worked_minutes: i64,
     pub pc_minutes: i64,
 }
@@ -134,7 +138,7 @@ impl<'a> Merge<'a> {
     /// The phone's entries with the changes made here, plus entries added here.
     pub fn entries(&self) -> Vec<EntryView> {
         let st = &self.store.state;
-        let places: Vec<&worklog::Place> = self.phone.iter().flat_map(|l| l.places.iter()).collect();
+        let places = self.places();
         let place_name = |id: &Option<String>| {
             id.as_ref().and_then(|id| places.iter().find(|p| &p.id == id).map(|p| p.name.clone()))
         };
@@ -173,6 +177,23 @@ impl<'a> Merge<'a> {
         out
     }
 
+    /// The phone's places with the map edits made here, plus places added here.
+    pub fn places(&self) -> Vec<worklog::Place> {
+        let edits = &self.store.state.place_edits;
+        let mut out: Vec<worklog::Place> = self
+            .phone
+            .iter()
+            .flat_map(|l| l.places.iter())
+            .map(|p| edits.get(&p.id).map(|c| c.item.clone()).unwrap_or_else(|| p.clone()))
+            .collect();
+        for c in edits.values() {
+            if !out.iter().any(|p| p.id == c.item.id) {
+                out.push(c.item.clone());
+            }
+        }
+        out
+    }
+
     /// PC activity as wall-clock intervals, short breaks closed.
     pub fn activity(&self) -> Vec<Interval> {
         let mut spans: Vec<Span> = self.store.spans.clone();
@@ -192,7 +213,9 @@ impl<'a> Merge<'a> {
             .filter(|e| e.start < to && e.end.unwrap_or(now) > from)
             .collect();
         let activity = clip(&self.activity(), from, to);
-        let proposals = self.proposals_in(&entries, &activity);
+        let events: Vec<crate::calendar::CalEvent> =
+            self.store.state.calendar.iter().filter(|e| e.start < to && e.end > from).cloned().collect();
+        let proposals = self.proposals_in(&entries, &activity, &events);
         let mut notes: Vec<NoteView> = Vec::new();
         if let Some(log) = &self.phone {
             notes.extend(log.notes.iter().filter(|n| n.at >= from && n.at < to).map(|n| note_view(n, "phone")));
@@ -208,6 +231,7 @@ impl<'a> Merge<'a> {
             proposals,
             notes,
             activity,
+            events,
         }
     }
 
@@ -218,13 +242,13 @@ impl<'a> Merge<'a> {
             worked_minutes: d.worked_minutes,
             pc_minutes: d.pc_minutes,
             proposals: d.proposals.iter().filter(|p| p.kind == "gap").count(),
-            conflicts: d.proposals.iter().filter(|p| p.kind == "conflict").count(),
+            conflicts: d.proposals.iter().filter(|p| p.kind != "gap").count(),
             detected: d.entries.iter().filter(|e| e.state == "detected").count(),
             pending: d.entries.iter().filter(|e| e.pending).count(),
         }
     }
 
-    fn proposals_in(&self, entries: &[EntryView], activity: &[Interval]) -> Vec<Proposal> {
+    fn proposals_in(&self, entries: &[EntryView], activity: &[Interval], events: &[crate::calendar::CalEvent]) -> Vec<Proposal> {
         let now = self.now_local();
         let min = Duration::minutes(self.store.state.settings.min_proposal_minutes);
         let covered = active_intervals(entries, now);
@@ -239,18 +263,29 @@ impl<'a> Merge<'a> {
                 let inside = intersect(&[(s, e)], &[soft]);
                 for (a, b) in inside {
                     if b - a >= min {
-                        out.push(Proposal { start: a, end: b, kind: "conflict", overlaps: Some(entry.id.clone()) });
+                        out.push(Proposal { start: a, end: b, kind: "conflict", overlaps: Some(entry.id.clone()), title: None });
                     }
                 }
                 gaps = subtract(&gaps, &[soft]);
             }
             for (a, b) in gaps {
                 if b - a >= min {
-                    out.push(Proposal { start: a, end: b, kind: "gap", overlaps: None });
+                    out.push(Proposal { start: a, end: b, kind: "gap", overlaps: None, title: None });
                 }
             }
         }
-        out.sort_by_key(|a| a.start);
+        // Meetings nobody recorded: not on the phone, no PC activity (a meeting room, the
+        // laptop closed). A calendar entry doesn't prove you were there, so it waits for you.
+        let busy: Vec<Interval> = covered.iter().chain(activity.iter()).copied().collect();
+        for ev in events.iter().filter(|e| e.is_meeting()) {
+            let left = subtract(&subtract(&[(ev.start, ev.end)], &busy), &self.store.state.dismissed);
+            for (a, b) in left {
+                if b - a >= min {
+                    out.push(Proposal { start: a, end: b, kind: "calendar", overlaps: None, title: Some(ev.title.clone()) });
+                }
+            }
+        }
+        out.sort_by_key(|p| p.start);
         out
     }
 
@@ -280,13 +315,37 @@ impl<'a> Merge<'a> {
         out
     }
 
+    /// Past meetings not sent to the phone yet, as descriptions with their time range.
+    pub fn calendar_notes(&self) -> Vec<Note> {
+        let st = &self.store.state;
+        if !st.settings.send_calendar {
+            return Vec::new();
+        }
+        let now = self.now_local();
+        let suffix = if crate::is_german() { "Kalender" } else { "calendar" };
+        st.calendar
+            .iter()
+            .filter(|e| e.is_meeting() && e.end <= now && e.start >= now - Duration::days(62))
+            .filter(|e| !st.calendar_sent.contains_key(&e.note_id()))
+            .map(|e| Note {
+                id: Some(e.note_id()),
+                // Written at the end: "09:00–10:30 …" then reads as that range on the phone.
+                at: e.end,
+                lang: if crate::is_german() { "de".into() } else { "en".into() },
+                text: format!("{}–{} {} ({suffix})", e.start.format("%H:%M"), e.end.format("%H:%M"), e.title.trim()),
+            })
+            .collect()
+    }
+
     /// Changes not exported yet, plus activity that would be proposed.
     pub fn pending_count(&self) -> usize {
         let st = &self.store.state;
         let changes = st.edits.values().filter(|c| c.exported_at.is_none()).count()
             + st.added.iter().filter(|c| c.exported_at.is_none()).count()
             + st.notes.iter().filter(|c| c.exported_at.is_none()).count()
-            + st.deleted.values().filter(|e| e.is_none()).count();
+            + st.deleted.values().filter(|e| e.is_none()).count()
+            + st.place_edits.values().filter(|c| c.exported_at.is_none()).count()
+            + self.calendar_notes().len();
         let gaps: usize = self.recent_days(62).into_iter().map(|d| self.summary(d).proposals).sum();
         changes + gaps
     }
@@ -389,6 +448,34 @@ impl Store {
         id
     }
 
+    /// Replaces the calendar entries of the days `range` covers with `events`.
+    pub fn import_calendar(&mut self, events: Vec<crate::calendar::CalEvent>, range: (NaiveDate, NaiveDate)) -> usize {
+        let (from, to) = (day_bounds(range.0).0, day_bounds(range.1).1);
+        self.state.calendar.retain(|e| e.end <= from || e.start >= to);
+        let n = events.len();
+        self.state.calendar.extend(events);
+        self.state.calendar.sort_by_key(|e| e.start);
+        self.save();
+        n
+    }
+
+    pub fn save_place(&mut self, place: worklog::Place) -> Result<String, String> {
+        if place.name.trim().is_empty() {
+            return Err("A place needs a name.".into());
+        }
+        if !worklog::PLACE_KINDS.contains(&place.kind.as_str()) {
+            return Err(format!("Unknown kind {}", place.kind));
+        }
+        let mut place = place;
+        if place.id.is_empty() {
+            place.id = new_id();
+        }
+        let id = place.id.clone();
+        self.state.place_edits.insert(id.clone(), Change::new(place));
+        self.save();
+        Ok(id)
+    }
+
     pub fn dismiss(&mut self, start: NaiveDateTime, end: NaiveDateTime) {
         self.state.dismissed.push((start, end));
         self.save();
@@ -412,6 +499,7 @@ impl Store {
         st.added.retain(|c| !delivered(&c.exported_at));
         st.notes.retain(|c| !delivered(&c.exported_at));
         st.deleted.retain(|_, e| !delivered(e));
+        st.place_edits.retain(|_, c| !delivered(&c.exported_at));
         // Anything the phone already has under the same id is the phone's now.
         let ids: Vec<String> = log.segments.iter().chain(std::iter::empty()).filter_map(|s| s.id.clone()).collect();
         st.added.retain(|c| !c.item.id.as_ref().is_some_and(|id| ids.contains(id)));
@@ -426,7 +514,7 @@ impl Store {
     /// The corrections for the phone: every change not yet delivered, plus PC activity in
     /// gaps as `detected` work. Returns the file text and how many lines it carries.
     pub fn export(&mut self, current: Option<Span>, now: DateTime<Utc>) -> (String, usize) {
-        let (gaps, tz, phone_made) = {
+        let (gaps, tz, phone_made, calendar_notes) = {
             let m = Merge::new(self, current, now);
             let gaps: Vec<Proposal> = m
                 .recent_days(62)
@@ -434,7 +522,7 @@ impl Store {
                 .flat_map(|d| m.day(d).proposals)
                 .filter(|p| p.kind == "gap")
                 .collect();
-            (gaps, m.tz, m.phone.as_ref().and_then(|l| l.exported_at))
+            (gaps, m.tz, m.phone.as_ref().and_then(|l| l.exported_at), m.calendar_notes())
         };
         for p in gaps {
             // Kept with an id, so exporting again doesn't add the same activity twice.
@@ -457,11 +545,12 @@ impl Store {
             ..Default::default()
         };
         log.segments = st.edits.values().map(|c| c.item.clone()).chain(st.added.iter().map(|c| c.item.clone())).collect();
-        log.notes = st.notes.iter().map(|c| c.item.clone()).collect();
+        log.notes = st.notes.iter().map(|c| c.item.clone()).chain(calendar_notes.iter().cloned()).collect();
         log.deletions = st.deleted.keys().cloned().collect();
+        log.places = st.place_edits.values().map(|c| c.item.clone()).collect();
         let dates: Vec<NaiveDate> = log.segments.iter().map(|s| s.start.date()).chain(log.notes.iter().map(|n| n.at.date())).collect();
         let range = dates.iter().min().zip(dates.iter().max()).map(|(a, b)| (*a, *b));
-        let count = log.segments.len() + log.notes.len() + log.deletions.len();
+        let count = log.segments.len() + log.notes.len() + log.deletions.len() + log.places.len();
         let text = worklog::write(&log, range);
         for c in st.edits.values_mut() {
             c.exported_at.get_or_insert(now);
@@ -474,6 +563,14 @@ impl Store {
         }
         for e in st.deleted.values_mut() {
             e.get_or_insert(now);
+        }
+        for c in st.place_edits.values_mut() {
+            c.exported_at.get_or_insert(now);
+        }
+        for n in &calendar_notes {
+            if let Some(id) = &n.id {
+                st.calendar_sent.insert(id.clone(), now);
+            }
         }
         st.last_export = Some(now);
         self.save();
@@ -659,6 +756,47 @@ place office \"Office\" work-site 52.37590,9.73200 r150\n\
         s.import_phone_log(&newer, utc("2026-12-02 08:05"));
         assert!(s.state.deleted.is_empty());
         assert!(s.state.added.is_empty());
+    }
+
+    #[test]
+    fn calendar_meetings_propose_and_travel_as_descriptions() {
+        let mut s = store();
+        let ev = |a: &str, b: &str, t: &str| crate::calendar::CalEvent { start: n(a), end: n(b), title: t.into(), all_day: false, free: false };
+        s.import_calendar(vec![
+            ev("2026-12-01 09:00", "2026-12-01 10:00", "Jour fixe"),
+            ev("2026-12-01 17:00", "2026-12-01 18:00", "Abendcall"),
+        ], (NaiveDate::from_ymd_opt(2026, 12, 1).unwrap(), NaiveDate::from_ymd_opt(2026, 12, 1).unwrap()));
+        let now = utc("2026-12-01 21:00");
+        let d = Merge::new(&s, None, now).day(NaiveDate::from_ymd_opt(2026, 12, 1).unwrap());
+        assert_eq!(d.events.len(), 2);
+        // The 09:00 meeting lies inside phone work; the evening call has nothing: proposed.
+        let cal: Vec<&Proposal> = d.proposals.iter().filter(|p| p.kind == "calendar").collect();
+        assert_eq!(cal.len(), 1);
+        assert_eq!(cal[0].title.as_deref(), Some("Abendcall"));
+
+        let (text, _) = s.export(None, now);
+        let (log, _) = worklog::parse(&text);
+        let texts: Vec<String> = log.notes.iter().map(|n| n.text.clone()).collect();
+        assert!(texts.iter().any(|t| t.starts_with("09:00–10:00 Jour fixe")), "{texts:?}");
+        // The phone reads the range back out of the description.
+        let note = log.notes.iter().find(|n| n.text.starts_with("09:00")).unwrap();
+        let pieces = crate::describe::pieces(&note.text, note.at);
+        assert_eq!(pieces[0].start, Some(n("2026-12-01 09:00")));
+        // Sent once.
+        assert!(Merge::new(&s, None, now).calendar_notes().is_empty());
+    }
+
+    #[test]
+    fn place_edits_are_exported() {
+        let mut s = store();
+        let mut office = Merge::new(&s, None, utc("2026-12-01 21:00")).places().into_iter().find(|p| p.id == "office").unwrap();
+        office.name = "Werk 2".into();
+        office.lat = Some(52.38);
+        s.save_place(office).unwrap();
+        let m = Merge::new(&s, None, utc("2026-12-01 21:00"));
+        assert_eq!(m.day(NaiveDate::from_ymd_opt(2026, 12, 1).unwrap()).entries[0].place_name.as_deref(), Some("Werk 2"));
+        let (text, _) = s.export(None, utc("2026-12-01 21:00"));
+        assert!(text.contains("place office \"Werk 2\" work-site 52.38000,9.73200 r150"), "{text}");
     }
 
     #[test]

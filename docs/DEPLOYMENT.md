@@ -163,6 +163,16 @@ Beim ersten Start trägt sich der Begleiter in den Autostart ein (abschaltbar un
 Tray-Menü. Daten: Windows `%APPDATA%\io.github.dionho.waybook.companion`, Ubuntu
 `~/.local/share/io.github.dionho.waybook.companion`.
 
+Kalender: *Kalender* › die angezeigte Frage kopieren, Microsoft 365 Copilot stellen, die
+Antwort einfügen und *Antwort übernehmen*. Mit dem klassischen Outlook unter Windows geht
+*Aus Outlook lesen* direkt (das neue Outlook lässt sich nicht lesen); sonst eine .ics- oder
+CSV-Datei. Termine gelten für die 30-Minuten-Frage als beschrieben und gehen als
+Beschreibungen mit ihren Zeiten ans iPhone (abschaltbar).
+
+Karte: *Karte* zeigt die Arbeitsorte und Kunden vom iPhone auf OpenStreetMap (nur die
+Kartenkacheln kommen aus dem Netz). Nadel ziehen verschiebt, Klick benennt um, Doppelklick
+legt einen neuen Arbeitsort an; Änderungen gehen mit der nächsten Datei ans iPhone.
+
 Austausch mit dem iPhone (vorerst per Datei): iPhone *Settings › Export work log* → Datei an
 den PC (Mail, OneDrive) → im Begleiter *Austausch › Arbeitsprotokoll wählen* oder aufs
 Fenster ziehen. Zurück: *Datei fürs iPhone erstellen* (landet in `Dokumente/Waybook`) → ans

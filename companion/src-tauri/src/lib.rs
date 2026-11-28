@@ -2,8 +2,10 @@
 //! working on, and merges the iPhone's work log with what the PC saw. Everything stays in
 //! the user's app data folder; nothing goes over the network.
 
+pub mod calendar;
 pub mod describe;
 pub mod merge;
+mod outlook;
 pub mod store;
 pub mod worklog;
 
@@ -258,6 +260,96 @@ fn prompt_later(state: tauri::State<'_, Shared>) {
     core.store.save();
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct CalendarResult {
+    count: usize,
+    from: Option<NaiveDate>,
+    to: Option<NaiveDate>,
+    issues: Vec<calendar::Issue>,
+}
+
+/// A pasted table (Copilot, CSV, Markdown) or an .ics file. With `from`/`to` (the range
+/// asked from Copilot) those days are replaced; else the days the entries cover.
+#[tauri::command]
+fn calendar_import(app: AppHandle, state: tauri::State<'_, Shared>, text: String, from: Option<NaiveDate>,
+                   to: Option<NaiveDate>) -> Result<CalendarResult, String> {
+    let mut core = state.lock();
+    let now = Utc::now();
+    let tz = Merge::new(&core.store, None, now).tz;
+    let today = merge::local(tz, now).date();
+    let window = (from.unwrap_or(today - Duration::days(62)), to.unwrap_or(today + Duration::days(14)));
+    let (events, issues) = calendar::parse(&text, tz, window);
+    if events.is_empty() {
+        return Err(if issues.is_empty() { "No calendar entries found in this text.".into() } else { format!("No calendar entries found ({} lines not readable).", issues.len()) });
+    }
+    let first = events.iter().map(|e| e.start.date()).min();
+    let last = events.iter().map(|e| e.end.date()).max();
+    let range = (from.or(first).unwrap(), to.or(last).unwrap());
+    let count = core.store.import_calendar(events, range);
+    drop(core);
+    let _ = app.emit("changed", ());
+    Ok(CalendarResult { count, from: Some(range.0), to: Some(range.1), issues })
+}
+
+/// Classic Outlook on Windows, through its COM interface (PowerShell, no admin rights).
+#[tauri::command]
+async fn calendar_outlook(app: AppHandle, state: tauri::State<'_, Shared>, from: NaiveDate, to: NaiveDate) -> Result<CalendarResult, String> {
+    let events = outlook::read(from, to)?;
+    let count = state.lock().store.import_calendar(events, (from, to));
+    let _ = app.emit("changed", ());
+    Ok(CalendarResult { count, from: Some(from), to: Some(to), issues: Vec::new() })
+}
+
+#[tauri::command]
+fn calendar_events(state: tauri::State<'_, Shared>, from: NaiveDate, to: NaiveDate) -> Vec<calendar::CalEvent> {
+    let core = state.lock();
+    let (a, b) = (merge::day_bounds(from).0, merge::day_bounds(to).1);
+    core.store.state.calendar.iter().filter(|e| e.start < b && e.end > a).cloned().collect()
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct PlaceView {
+    id: String,
+    name: String,
+    kind: String,
+    lat: Option<f64>,
+    lon: Option<f64>,
+    radius: Option<f64>,
+    /// Days with an entry there in the last 62 days.
+    days: usize,
+    pending: bool,
+}
+
+#[tauri::command]
+fn places(state: tauri::State<'_, Shared>) -> Vec<PlaceView> {
+    let core = state.lock();
+    let m = Merge::new(&core.store, None, Utc::now());
+    let entries = m.entries();
+    let since = merge::local(m.tz, Utc::now()).date() - Duration::days(62);
+    m.places()
+        .into_iter()
+        .map(|p| {
+            let mut days: Vec<NaiveDate> = entries
+                .iter()
+                .filter(|e| e.at.as_deref() == Some(p.id.as_str()) && e.start.date() >= since)
+                .map(|e| e.start.date())
+                .collect();
+            days.dedup();
+            let pending = core.store.state.place_edits.get(&p.id).is_some_and(|c| c.exported_at.is_none());
+            PlaceView { id: p.id, name: p.name, kind: p.kind, lat: p.lat, lon: p.lon, radius: p.radius, days: days.len(), pending }
+        })
+        .collect()
+}
+
+#[tauri::command]
+fn save_place(app: AppHandle, state: tauri::State<'_, Shared>, place: worklog::Place) -> Result<String, String> {
+    let id = state.lock().store.save_place(place)?;
+    let _ = app.emit("changed", ());
+    Ok(id)
+}
+
 #[tauri::command]
 fn open_main(app: AppHandle) {
     show_main(&app);
@@ -271,7 +363,7 @@ fn pause(state: &Shared, minutes: i64) {
 
 // MARK: windows and tray
 
-fn is_german() -> bool {
+pub(crate) fn is_german() -> bool {
     sys_locale::get_locale().is_some_and(|l| l.starts_with("de"))
 }
 
@@ -367,6 +459,23 @@ fn active_seconds(spans: &[Span], since: DateTime<Utc>, now: DateTime<Utc>) -> i
     spans.iter().map(|s| (s.end.min(now) - s.start.max(since)).num_seconds().max(0)).sum()
 }
 
+/// Meetings (from the calendar) as UTC spans: time in a meeting counts as described.
+fn meetings(core: &Core, since: DateTime<Utc>, now: DateTime<Utc>) -> Vec<Span> {
+    use chrono::TimeZone;
+    let tz = Merge::new(&core.store, None, now).tz;
+    core.store
+        .state
+        .calendar
+        .iter()
+        .filter(|e| e.is_meeting())
+        .filter_map(|e| {
+            let start = tz.from_local_datetime(&e.start).earliest()?.with_timezone(&Utc);
+            let end = tz.from_local_datetime(&e.end).earliest()?.with_timezone(&Utc);
+            (end > since && start < now).then_some(Span { start, end })
+        })
+        .collect()
+}
+
 fn prompt_due(core: &Core, now: DateTime<Utc>) -> bool {
     let st = &core.store.state;
     if !st.settings.prompts || st.paused_until.is_some_and(|p| p > now) {
@@ -377,7 +486,14 @@ fn prompt_due(core: &Core, now: DateTime<Utc>) -> bool {
     let since = st.prompt_covered_until.unwrap_or(now);
     let mut spans: Vec<Span> = core.store.spans.iter().rev().take(100).copied().collect();
     spans.push(current);
-    active_seconds(&spans, since, now) >= st.settings.prompt_minutes.max(5) * 60
+    let meetings = meetings(core, since, now);
+    // Activity during a meeting is described by the meeting.
+    let in_meetings: i64 = spans
+        .iter()
+        .flat_map(|s| meetings.iter().map(move |m| (s.start.max(m.start).max(since), s.end.min(m.end).min(now))))
+        .map(|(a, b)| (b - a).num_seconds().max(0))
+        .sum();
+    active_seconds(&spans, since, now) - in_meetings >= st.settings.prompt_minutes.max(5) * 60
 }
 
 fn spawn_tracker(app: AppHandle, shared: Shared) {
@@ -466,7 +582,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             overview, day, days, import_phone_log, save_entry, delete_entry, confirm_entries, accept_proposal,
             dismiss_proposal, add_note, recent_descriptions, export_log, save_export, show_in_folder, read_text_file,
-            pause_tracking, resume_tracking, save_settings, prompt_later, open_main
+            pause_tracking, resume_tracking, save_settings, prompt_later, open_main, calendar_import,
+            calendar_outlook, calendar_events, places, save_place
         ])
         .run(tauri::generate_context!())
         .expect("error while running Waybook");

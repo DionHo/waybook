@@ -6,7 +6,8 @@
 //! current.json    the span still open, so a crash or restart loses nothing
 //! ```
 
-use crate::worklog::{Note, Segment};
+use crate::calendar::CalEvent;
+use crate::worklog::{Note, Place, Segment};
 use chrono::{DateTime, NaiveDateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -25,11 +26,13 @@ pub struct Settings {
     pub idle_minutes: i64,
     /// PC activity shorter than this isn't proposed as work.
     pub min_proposal_minutes: i64,
+    /// Calendar entries go to the phone as descriptions ("09:00–10:30 Title (Kalender)").
+    pub send_calendar: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { prompt_minutes: 30, prompts: true, idle_minutes: 5, min_proposal_minutes: 10 }
+        Settings { prompt_minutes: 30, prompts: true, idle_minutes: 5, min_proposal_minutes: 10, send_calendar: true }
     }
 }
 
@@ -63,6 +66,12 @@ pub struct State {
     pub deleted: BTreeMap<String, Option<DateTime<Utc>>>,
     /// PC activity the user said wasn't work (wall-clock spans in the log's time zone).
     pub dismissed: Vec<(NaiveDateTime, NaiveDateTime)>,
+    /// Calendar entries (Outlook, Copilot, files), wall-clock.
+    pub calendar: Vec<CalEvent>,
+    /// Calendar descriptions already sent to the phone, by their stable id.
+    pub calendar_sent: BTreeMap<String, DateTime<Utc>>,
+    /// Places moved, renamed or added on the map.
+    pub place_edits: BTreeMap<String, Change<Place>>,
     pub last_export: Option<DateTime<Utc>>,
     /// Activity before this counts as described (answer, "Later", or a prompt shown).
     pub prompt_covered_until: Option<DateTime<Utc>>,

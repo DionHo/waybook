@@ -31,8 +31,9 @@ behaviour.
 - `companion/` – the PC companion (milestone 3): Tauri 2, Rust in `src-tauri/` (`worklog.rs`
   the log contract, `merge.rs` phone + PC, `store.rs`, `lib.rs` tray/tracker/commands),
   `src-tauri/activity/` (idle and lock per platform, the span tracker; its own crate so it
-  type-checks for Windows on Linux), Preact + TypeScript UI in `src/` with a browser mock
-  (`mock.ts`).
+  type-checks for Windows on Linux), `calendar.rs` (tables, .ics) and `outlook.rs`
+  (PowerShell/COM), `describe.rs` (description times). Preact + TypeScript UI in `src/`
+  (`app.tsx`, `calendar.tsx`, `map.tsx` with Leaflet) with a browser mock (`mock.ts`).
 - `fixtures/worklog/` – log files and the parse result both the Swift and the Rust tests
   must produce. `fixtures/descriptions/cases.json` – time references in descriptions
   ("die letzte halbe Stunde …"), resolved by `DescriptionTimes` (Swift) and `describe.rs`
@@ -128,9 +129,10 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   absence kinds configurable (`absence_types` in policy.yaml, `AbsenceType`). To verify: policy.yaml from the Synology folder, PDF
   layout on paper, monthly reports on the 1st (needs the app opened), German Excel opening
   the CSV.
-- Milestone 3a (companion: tracking, prompt, merge, file export) is built; not tried on the
-  work PC yet. The phone keeps `pc…` ids on import from 0.3.2 on. Next: 3b (calendar, map
-  review), 3c (QR, local Wi-Fi, VS Code bridge). Holidays (milestone 4) not built; padding
+- Milestones 3a (companion: tracking, prompt, merge, file export) and 3b (calendar from
+  Copilot/files/classic Outlook, map review) are built; not tried on the work PC yet. The
+  phone keeps `pc…` ids on import from 0.3.2 on and resolves description times from 0.3.3.
+  Next: 3c (QR, local Wi-Fi, VS Code bridge). Holidays (milestone 4) not built; padding
   breaks around calendar meetings wait for the PC calendar.
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
   confirmed in the signed watch app and widget). App Store Connect warns that uploads need
