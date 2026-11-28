@@ -147,7 +147,7 @@ jobs:
             shoot "$PHONE" "$PHONE_ID" phone-2-inbox -WaybookTab inbox
             shoot "$PHONE" "$PHONE_ID" phone-3-weeks -WaybookTab month
             shoot "$PHONE" "$PHONE_ID" phone-4-trip-day -WaybookDay 2026-11-17
-            shoot "$PHONE" "$PHONE_ID" phone-7-trip-employer -WaybookDay 2026-11-17 -WaybookEmployer
+            shoot "$PHONE" "$PHONE_ID" phone-8-trip-employer -WaybookDay 2026-11-17 -WaybookEmployer
             shoot "$PHONE" "$PHONE_ID" phone-5-settings -WaybookTab settings
             shoot "$PHONE" "$PHONE_ID" phone-7-places -WaybookPlaces
             shoot "$PHONE" "$PHONE_ID" phone-6-today-de -WaybookTab today -AppleLanguages "(de)"
