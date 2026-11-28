@@ -88,6 +88,29 @@ final class WorkLogTests: XCTestCase {
         XCTAssertEqual(pc.state, .detected)
     }
 
+    func testPCMadeEntriesArriveOnce() {
+        let pcLines = "2026-11-18 17:45-18:20 work source=pc detected #pc4f1e2d3c4b\n"
+            + "2026-11-18 18:20 note de \"Angebot geprüft\" #pc9a8b7c6d5e\n"
+            + "trip 2026-11-20 06:10-19:40 #pc0a1b2c3d4e\n"
+        let (log, issues) = WorkLogParser().parse(text() + pcLines)
+        XCTAssertEqual(issues, [])
+        var (d, tl) = tripTimeline()
+        var plan = WorkLogImporter.plan(log, timeline: tl, overrides: Overrides(), notes: [], places: allPlaces, now: now)
+        XCTAssertEqual(plan.notes.map(\.id), ["pc9a8b7c6d5e"])
+        let (o, failures) = Overrides().applying(plan.edits, derived: d, now: now)
+        XCTAssertTrue(failures.isEmpty)
+        tl = Timeline(derived: d, overrides: o)
+        XCTAssertEqual(tl.segments.filter { $0.id == "pc4f1e2d3c4b" }.count, 1)
+        XCTAssertEqual(tl.trips.filter { $0.id == "pc0a1b2c3d4e" }.count, 1)
+
+        // The same file again: nothing new.
+        plan = WorkLogImporter.plan(log, timeline: tl, overrides: o, notes: plan.notes, places: allPlaces, now: now)
+        XCTAssertEqual(plan.edits.filter { if case .add = $0 { return true }; if case .addTrip = $0 { return true }; return false }.count, 0)
+        XCTAssertEqual(plan.notes, [])
+        _ = d
+        d = DerivedTimeline()
+    }
+
     func testConflictWhenPhoneChangedAfterExport() {
         let (d, tl) = tripTimeline()
         var phoneVersion = tl.segments.first { $0.id == "sb" }!

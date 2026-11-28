@@ -1,0 +1,36 @@
+[package]
+name = "waybook-companion"
+version = "0.1.0"
+edition = "2021"
+description = "Waybook PC companion: activity, prompts, merge with the iPhone's work log"
+publish = false
+
+[lib]
+name = "waybook_companion"
+path = "src/lib.rs"
+
+[[bin]]
+name = "waybook-companion"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+tauri = { version = "2.13", features = ["tray-icon"] }
+tauri-plugin-autostart = "2.7"
+tauri-plugin-single-instance = "2.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+chrono-tz = "0.10"
+iana-time-zone = "0.1"
+uuid = { version = "1", features = ["v4"] }
+sys-locale = "0.3"
+waybook-activity = { path = "activity" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

@@ -404,7 +404,16 @@ public enum WorkLogImporter {
                 continue
             }
             guard let current = timeline.segments.first(where: { $0.id == id }) else {
-                plan.issues.append(LogIssue(line: 0, message: "#\(id) no longer exists; skipped"))
+                if isPCMade(id) {
+                    // Added on the PC and not imported yet: keep its id, so the next import of
+                    // the same file updates it instead of adding it again.
+                    plan.edits.append(.add(Segment(id: id, start: entry.start, end: entry.end, kind: entry.kind,
+                                                   placeID: entry.placeID, transport: entry.transport,
+                                                   drove: entry.drove, label: entry.label,
+                                                   state: entry.state ?? .edited, source: entry.source ?? .pc)))
+                } else {
+                    plan.issues.append(LogIssue(line: 0, message: "#\(id) no longer exists; skipped"))
+                }
                 continue
             }
             var merged = current
@@ -457,8 +466,8 @@ public enum WorkLogImporter {
                 if !sameMinute(current.start, entry.start) { merged.start = entry.start }
                 if let e = entry.end, current.end == nil || !sameMinute(current.end!, e) { merged.end = e }
                 if merged != current { plan.edits.append(.updateTrip(merged)) }
-            } else if entry.id == nil {
-                plan.edits.append(.addTrip(Trip(id: "", start: entry.start, end: entry.end, state: .edited)))
+            } else if entry.id.map(isPCMade) ?? true {
+                plan.edits.append(.addTrip(Trip(id: entry.id ?? "", start: entry.start, end: entry.end, state: .edited)))
             }
         }
 
@@ -470,9 +479,9 @@ public enum WorkLogImporter {
                     note.confirmed = true
                     plan.notes.append(note)
                 }
-            } else if entry.id == nil {
-                plan.notes.append(Note(id: WaybookID.make(), date: entry.date, language: entry.language, device: .pc,
-                                       text: entry.text, transcriptState: .done, confirmed: true))
+            } else if entry.id.map(isPCMade) ?? true {
+                plan.notes.append(Note(id: entry.id ?? WaybookID.make(), date: entry.date, language: entry.language,
+                                       device: .pc, text: entry.text, transcriptState: .done, confirmed: true))
             }
         }
 
@@ -497,6 +506,9 @@ public enum WorkLogImporter {
         }
         return plan
     }
+
+    /// Ids the PC companion gives the entries it adds ("pc" + 10 hex characters).
+    static func isPCMade(_ id: String) -> Bool { id.hasPrefix("pc") }
 
     static func sameMinute(_ a: Date, _ b: Date) -> Bool {
         Int(a.timeIntervalSince1970 / 60) == Int(b.timeIntervalSince1970 / 60)

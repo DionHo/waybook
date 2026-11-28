@@ -28,6 +28,13 @@ behaviour.
   audio recorder, WatchConnectivity keys, notification categories).
 - `tools/make_icons.py` – draws the app icons. `tools/make_catalogs.py` – writes the German
   String Catalogs from `tools/translations_de.json` (keys found by `tools/extract_strings.py`).
+- `companion/` – the PC companion (milestone 3): Tauri 2, Rust in `src-tauri/` (`worklog.rs`
+  the log contract, `merge.rs` phone + PC, `store.rs`, `lib.rs` tray/tracker/commands),
+  `src-tauri/activity/` (idle and lock per platform, the span tracker; its own crate so it
+  type-checks for Windows on Linux), Preact + TypeScript UI in `src/` with a browser mock
+  (`mock.ts`).
+- `fixtures/worklog/` – log files and the parse result both the Swift and the Rust tests
+  must produce.
 - `docs/SPEC.md` – specification; `docs/usability/` – text prototypes for walkthroughs.
 
 ## Building and checking
@@ -53,6 +60,14 @@ Nothing Apple-specific can be built locally without a Mac. GitHub Actions is the
   before the next push.
 - Before pushing app code, a free syntax check:
   `docker run --rm -v "$PWD":/src -w /src swift:6.2-noble bash -c 'for f in $(find WaybookPhone AppShared WaybookWatch WatchShared WaybookWatchWidgets -name "*.swift"); do swiftc -frontend -parse "$f"; done'`
+
+Companion (Linux session; needs `libwebkit2gtk-4.1-dev libayatana-appindicator3-dev
+librsvg2-dev libxdo-dev` from apt): `cd companion && npm ci && npm run build`,
+`cargo test --manifest-path src-tauri/Cargo.toml` and `--manifest-path src-tauri/activity/Cargo.toml`,
+`cargo check --target x86_64-pc-windows-msvc` in `src-tauri/activity` for the Win32 code,
+`npx tauri build --no-bundle` for a binary (runs under `xvfb-run dbus-run-session`).
+`npx vite` serves the UI with the mock backend for browser checks. CI:
+`.github/workflows/companion.yml` builds `Waybook.exe` and `Waybook.AppImage` as artifacts.
 
 A compile error costs a full CI round trip (~5–10 min): keep changes small, stay with APIs
 that exist on iOS 26 / watchOS 26, read the surrounding code before editing. Swift
@@ -111,8 +126,10 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   absence kinds configurable (`absence_types` in policy.yaml, `AbsenceType`). To verify: policy.yaml from the Synology folder, PDF
   layout on paper, monthly reports on the 1st (needs the app opened), German Excel opening
   the CSV.
-- Not built yet: PC companion (milestone 3), holidays (milestone 4); padding breaks
-  around calendar meetings wait for the PC calendar.
+- Milestone 3a (companion: tracking, prompt, merge, file export) is built; not tried on the
+  work PC yet. The phone keeps `pc…` ids on import from 0.3.2 on. Next: 3b (calendar, map
+  review), 3c (QR, local Wi-Fi, VS Code bridge). Holidays (milestone 4) not built; padding
+  breaks around calendar meetings wait for the PC calendar.
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
   confirmed in the signed watch app and widget). App Store Connect warns that uploads need
   the iOS 27 SDK (Xcode 27) from April 2027: move the runner image or select the newer

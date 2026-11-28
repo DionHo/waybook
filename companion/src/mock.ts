@@ -1,0 +1,75 @@
+// A stand-in for the Rust side when the UI runs in a plain browser (development and the CI
+// screenshots): one demo day that matches the Rust merge tests, kept in memory.
+
+import type { DayView, Entry, NoteView, Overview, Proposal, Settings } from "./api";
+
+const today = "2026-12-01";
+let settings: Settings = { promptMinutes: 30, prompts: true, idleMinutes: 5, minProposalMinutes: 10 };
+
+const entries: Entry[] = [
+  { id: "sa", start: `${today}T08:00:00`, end: `${today}T12:00:00`, kind: "work", at: "office", placeName: "Office",
+    transport: null, driver: null, label: null, state: "detected", source: null, origin: "phone", pending: false },
+  { id: "sb", start: `${today}T12:00:00`, end: `${today}T12:45:00`, kind: "break", at: "office", placeName: "Office",
+    transport: null, driver: null, label: null, state: "detected", source: null, origin: "phone", pending: false },
+  { id: "sc", start: `${today}T12:45:00`, end: `${today}T16:30:00`, kind: "work", at: "office", placeName: "Office",
+    transport: null, driver: null, label: "Prüfstand 3", state: "edited", source: null, origin: "phone", pending: true },
+];
+let proposals: Proposal[] = [
+  { start: `${today}T07:40:00`, end: `${today}T08:00:00`, kind: "gap", overlaps: null },
+  { start: `${today}T12:10:00`, end: `${today}T12:40:00`, kind: "conflict", overlaps: "sb" },
+  { start: `${today}T19:00:00`, end: `${today}T19:50:00`, kind: "gap", overlaps: null },
+];
+const notes: NoteView[] = [
+  { id: "na", at: `${today}T09:00:00`, lang: "de", text: "Prüfstand-Auswertung mit Lieferant", origin: "phone" },
+  { id: "pc1", at: `${today}T19:10:00`, lang: "de", text: "Angebot Kunde Wolfsburg geprüft", origin: "pc" },
+];
+const activity: [string, string][] = [
+  [`${today}T07:40:00`, `${today}T08:30:00`], [`${today}T09:05:00`, `${today}T11:50:00`],
+  [`${today}T12:10:00`, `${today}T12:40:00`], [`${today}T13:00:00`, `${today}T16:20:00`],
+  [`${today}T19:00:00`, `${today}T19:50:00`],
+];
+
+function dayView(day: string): DayView {
+  if (day !== today) return { day, entries: [], proposals: [], notes: [], activity: [], workedMinutes: 0, pcMinutes: 0 };
+  return { day, entries, proposals, notes, activity, workedMinutes: 465, pcMinutes: 425 };
+}
+
+function overview(): Overview {
+  return {
+    trackingSource: "GNOME", trackingAvailable: true, activeSince: `${today}T19:00:00`, pausedUntil: null,
+    phoneExportedAt: "2026-12-01T20:00:00+01:00", phoneImportedAt: `${today}T20:05:00`, phoneRange: ["2026-11-30", today],
+    phoneEntries: 9, pending: entries.filter((e) => e.pending).length + proposals.filter((p) => p.kind === "gap").length,
+    lastExport: "2026-11-30T17:10:00", timezone: "Europe/Berlin", today, settings,
+    dataFolder: "~/.local/share/io.github.dionho.waybook.companion",
+  };
+}
+
+export async function mock(cmd: string, a: Record<string, unknown>): Promise<unknown> {
+  switch (cmd) {
+    case "overview": return overview();
+    case "day": return dayView(a.day as string);
+    case "days": {
+      const out = [];
+      for (let i = 0; i < (a.count as number); i++) {
+        const d = new Date(`${a.last}T12:00:00Z`);
+        d.setUTCDate(d.getUTCDate() - i);
+        const day = d.toISOString().slice(0, 10);
+        const v = dayView(day);
+        const weekend = [0, 6].includes(d.getUTCDay());
+        out.push({ day, workedMinutes: v.workedMinutes || (weekend || i > 6 ? 0 : 455 - i * 7), pcMinutes: v.pcMinutes || (weekend || i > 6 ? 0 : 400 - i * 11),
+                   proposals: v.proposals.filter((p) => p.kind === "gap").length, conflicts: v.proposals.filter((p) => p.kind === "conflict").length,
+                   detected: v.entries.filter((e) => e.state === "detected").length, pending: v.entries.filter((e) => e.pending).length });
+      }
+      return out;
+    }
+    case "recent_descriptions": return ["Angebot Kunde Wolfsburg geprüft", "Prüfstand-Auswertung mit Lieferant", "Design review Prüfstand 3", "Mails"];
+    case "accept_proposal": case "dismiss_proposal":
+      proposals = proposals.filter((p) => p.start !== a.start);
+      return "pc2";
+    case "export_log": return { text: "# waybook log v1\n", count: 3, fileName: "waybook-pc-2026-12-01-2105.log" };
+    case "save_export": return `~/Documents/Waybook/${a.fileName}`;
+    case "import_phone_log": return { entries: 9, notes: 2, issues: [] };
+    case "save_settings": settings = a.settings as Settings; return null;
+    default: return null;
+  }
+}

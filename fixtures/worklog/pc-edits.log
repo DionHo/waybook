@@ -1,0 +1,15 @@
+# waybook log v1
+# exported 2026-11-23T09:15:00+01:00 by pc
+# range 2026-11-16 2026-11-22
+# timezone Europe/Berlin
+
+2026-11-17 08:31-12:00 work at=cust-wob label="Inbetriebnahme \"Prüfstand 3\"" edited #s88d0e2b7c113
+x 2026-11-17 12:15-12:45 break at=cust-wob confirmed #s1a2b3c4d5e6f
+2026-11-18 17:45-18:20 work source=pc detected #pc4f1e2d3c4b
+2026-11-18 18:20 note de "Angebot geprüft\nzweite Zeile" #pc9a8b7c6d5e
+2026-11-19 14:00-15:30 travel transport=train passenger edited
+2026-11-19 09:00-08:00 work detected
+2026-11-19 10:00-11:00 meeting
+2026-11-19 11:00 note en "unfinished
+trip 2026-11-20 06:10-19:40 #pc0a1b2c3d4e
+x #s0000000000aa

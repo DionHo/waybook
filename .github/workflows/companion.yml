@@ -1,0 +1,95 @@
+name: Companion
+
+# The PC companion (companion/): Rust and UI checks, a portable Windows .exe and an Ubuntu
+# AppImage as artifacts. Runs when the companion, the shared fixtures or this file change.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main', 'claude/**']
+    paths: ['companion/**', 'fixtures/**', '.github/workflows/companion.yml']
+  pull_request:
+    paths: ['companion/**', 'fixtures/**', '.github/workflows/companion.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: companion-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows (portable .exe)
+            os: windows-latest
+          # 22.04: an AppImage built on the older glibc also runs on 24.04.
+          - name: Ubuntu (AppImage)
+            os: ubuntu-22.04
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: companion
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Linux libraries for Tauri
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev file
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: companion/package-lock.json
+
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            companion/src-tauri/target
+            companion/src-tauri/activity/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('companion/src-tauri/Cargo.lock', 'companion/src-tauri/activity/Cargo.toml') }}
+          restore-keys: cargo-${{ runner.os }}-
+
+      - name: UI dependencies and type check
+        run: |
+          npm ci
+          npm run build
+
+      - name: Rust tests (work log contract, merge, activity)
+        run: |
+          cargo test --manifest-path src-tauri/Cargo.toml
+          cargo test --manifest-path src-tauri/activity/Cargo.toml
+          cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          npx tauri build --no-bundle
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          Copy-Item src-tauri/target/release/waybook-companion.exe out/Waybook.exe
+        shell: pwsh
+
+      - name: Build (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          npx tauri build --bundles appimage
+          mkdir -p out
+          cp src-tauri/target/release/bundle/appimage/*.AppImage out/Waybook.AppImage
+          chmod +x out/Waybook.AppImage
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waybook-companion-${{ runner.os == 'Windows' && 'windows' || 'ubuntu' }}
+          path: companion/out/*
+          retention-days: 30

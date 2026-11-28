@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "timezone": "Europe/Berlin",
+  "exportedBy": "pc",
+  "exportedAtUnix": 1795421700,
+  "places": [],
+  "trips": [
+    {"id": "pc0a1b2c3d4e", "start": "2026-11-20T06:10", "end": "2026-11-20T19:40"}
+  ],
+  "segments": [
+    {"id": "s88d0e2b7c113", "start": "2026-11-17T08:31", "end": "2026-11-17T12:00", "kind": "work", "at": "cust-wob", "label": "Inbetriebnahme \"Prüfstand 3\"", "state": "edited"},
+    {"id": "pc4f1e2d3c4b", "start": "2026-11-18T17:45", "end": "2026-11-18T18:20", "kind": "work", "state": "detected", "source": "pc"},
+    {"start": "2026-11-19T14:00", "end": "2026-11-19T15:30", "kind": "travel", "transport": "train", "driver": false, "state": "edited"}
+  ],
+  "notes": [
+    {"id": "pc9a8b7c6d5e", "at": "2026-11-18T18:20", "lang": "de", "text": "Angebot geprüft\nzweite Zeile"}
+  ],
+  "deletions": ["s1a2b3c4d5e6f", "s0000000000aa"],
+  "issueLines": [11, 12, 13]
+}

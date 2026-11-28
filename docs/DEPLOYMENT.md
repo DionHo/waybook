@@ -144,3 +144,27 @@ Kurzbefehle-App › *Automation* › **+** › *NFC* › Sticker scannen › Akt
 | `… doesn't include the com.apple.security.application-groups entitlement` | Bei der Watch-App oder den Widgets ist die App Group nicht angehakt/zugeordnet (Schritt 1–2). |
 | `No suitable application records were found` | Schritt 3 fehlt oder die Bundle-ID passt nicht. |
 | Uhr zeigt bei der Komplikation „Open Waybook once“ | App Group fehlt in der installierten App: Schritt 5 mit abgewähltem Upload ausführen und die Entitlements prüfen. |
+
+## PC-Begleiter (Arbeits-PC)
+
+Ohne Installation und ohne Adminrechte. Die Dateien entstehen bei jedem Push mit Änderungen
+unter `companion/` im Workflow **Companion** (Actions › Lauf › *Artifacts*, 30 Tage
+gespeichert):
+
+- **Windows:** `waybook-companion-windows` › `Waybook.exe` in einen eigenen Ordner legen,
+  starten. SmartScreen warnt bei unsignierten Programmen: *Weitere Informationen* › *Trotzdem
+  ausführen*. Braucht die WebView2-Laufzeit (in Windows 10/11 enthalten).
+- **Ubuntu 24.04:** `waybook-companion-ubuntu` › `Waybook.AppImage`, ausführbar machen
+  (`chmod +x`). Fehlt FUSE (libfuse2), mit `./Waybook.AppImage --appimage-extract-and-run`
+  starten.
+
+Beim ersten Start trägt sich der Begleiter in den Autostart ein (abschaltbar unter
+*Einstellungen*). Das Fenster schließen lässt ihn im Tray weiterlaufen; *Beenden* steht im
+Tray-Menü. Daten: Windows `%APPDATA%\io.github.dionho.waybook.companion`, Ubuntu
+`~/.local/share/io.github.dionho.waybook.companion`.
+
+Austausch mit dem iPhone (vorerst per Datei): iPhone *Settings › Export work log* → Datei an
+den PC (Mail, OneDrive) → im Begleiter *Austausch › Arbeitsprotokoll wählen* oder aufs
+Fenster ziehen. Zurück: *Datei fürs iPhone erstellen* (landet in `Dokumente/Waybook`) → ans
+iPhone → *Settings › Import corrections*. Ab iPhone-Version 0.3.2 schadet doppeltes
+Importieren nicht.

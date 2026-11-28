@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "timezone": "Europe/Berlin",
+  "exportedBy": "phone",
+  "exportedAtUnix": 1795885320,
+  "places": [
+    {"id": "cust-wob", "name": "Customer Wolfsburg", "kind": "customer", "lat": 52.4231, "lon": 10.7865, "radius": 200},
+    {"id": "home", "name": "Home", "kind": "home"},
+    {"id": "office", "name": "Office", "kind": "work-site", "lat": 52.3759, "lon": 9.732, "radius": 150}
+  ],
+  "trips": [
+    {"id": "t3f2a91c04b1e", "start": "2026-11-17T05:31", "end": "2026-11-17T21:04", "state": "confirmed"}
+  ],
+  "segments": [
+    {"id": "s3f2a91c04b1e", "start": "2026-11-17T05:31", "end": "2026-11-17T08:31", "kind": "travel", "transport": "car", "driver": true, "state": "confirmed"},
+    {"id": "s88d0e2b7c113", "start": "2026-11-17T08:31", "end": "2026-11-17T12:15", "kind": "work", "at": "cust-wob", "state": "confirmed"},
+    {"id": "s1a2b3c4d5e6f", "start": "2026-11-17T12:15", "end": "2026-11-17T12:45", "kind": "break", "at": "cust-wob", "state": "confirmed"},
+    {"id": "s77aa00bb11cc", "start": "2026-11-18T23:30", "end": "2026-11-19T01:15", "kind": "work", "at": "office", "state": "detected"},
+    {"id": "s99ee88dd77cc", "start": "2026-11-19T08:05", "kind": "work", "at": "office", "state": "detected"}
+  ],
+  "notes": [
+    {"id": "n0c1d2e3f4a5b", "at": "2026-11-17T10:12", "lang": "de", "text": "Vormittags Prüfstand-Auswertung"}
+  ],
+  "deletions": [],
+  "issueLines": []
+}

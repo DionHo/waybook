@@ -498,10 +498,15 @@ Bundle IDs to register (`docs/DEPLOYMENT.md` will list the steps):
      - Not in 2b: wrapping padding breaks around calendar meetings (needs the PC
        calendar, milestone 3); a side-by-side "both versions" day view (the day view
        switches between real and employer).
-3. **PC companion**
-   - activity tracking, prompts, calendar (Copilot paste, manual, classic Outlook);
-   - merge view, map review, export back (file, QR, local Wi-Fi);
-   - VS Code Copilot bridge, label suggestions.
+3. **PC companion**, in three steps:
+   - **3a**: Tauri app (portable Windows `.exe`, Ubuntu AppImage) with tray and start at
+     login; activity tracking (idle time, screen lock, sleep); the 30-minute prompt with
+     recent descriptions; phone log import, merge view (PC activity in gaps proposed as
+     detected work, conflicts with phone breaks to decide), export of the corrections as a
+     file. Shared log fixtures for the Swift and Rust parsers.
+   - **3b**: calendar (Copilot paste, CSV/.ics, classic Outlook); map review.
+   - **3c**: QR codes and local Wi-Fi (both sides); VS Code Copilot bridge, label
+     suggestions.
 4. **Holidays**
    - holiday mode, diary, Photos + Synology Photos;
    - HTML5 story and slideshow with pre-rendered maps.

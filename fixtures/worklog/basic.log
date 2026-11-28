@@ -1,0 +1,16 @@
+# waybook log v1
+# exported 2026-11-28T18:02:00+01:00 by phone
+# range 2026-11-16 2026-11-22
+# timezone Europe/Berlin
+
+place cust-wob "Customer Wolfsburg" customer 52.42310,10.78650 r200
+place home "Home" home
+place office "Office" work-site 52.37590,9.73200 r150
+
+trip 2026-11-17 05:31-21:04 confirmed #t3f2a91c04b1e
+2026-11-17 05:31-08:31 travel transport=car driver confirmed #s3f2a91c04b1e
+2026-11-17 08:31-12:15 work at=cust-wob confirmed #s88d0e2b7c113
+2026-11-17 10:12 note de "Vormittags Prüfstand-Auswertung" #n0c1d2e3f4a5b
+2026-11-17 12:15-12:45 break at=cust-wob confirmed #s1a2b3c4d5e6f
+2026-11-18 23:30-01:15+1 work at=office detected #s77aa00bb11cc
+2026-11-19 08:05-? work at=office detected #s99ee88dd77cc

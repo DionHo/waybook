@@ -1,8 +1,10 @@
 # Work log format (v1)
 
 The work log carries the timeline from the iPhone to the PC companion and the corrections
-back. It is a UTF-8 text file you can read, and edit by hand if you must. Implementation:
-`WaybookKit/Sources/WaybookKit/WorkLog.swift`.
+back. It is a UTF-8 text file you can read, and edit by hand if you must. Implementations:
+`WaybookKit/Sources/WaybookKit/WorkLog.swift` (phone) and
+`companion/src-tauri/src/worklog.rs` (PC). Both must parse every `fixtures/worklog/*.log` to
+the `.json` next to it; add a fixture for every change to the format.
 
 ## Example
 
@@ -50,6 +52,11 @@ outside the phone).
 ## Round trip rules
 
 - `#id` ties a line to an entry on the phone. A line without an id is new.
+- Ids starting with `pc` are made by the PC companion for entries it adds (`pc` + 10 hex
+  characters). The phone keeps them, so importing the same file twice doesn't add the entry
+  twice, and the phone's next log carries them back.
+- In a file from the PC, `# exported` is the time of the phone log the corrections are based
+  on (the phone compares it with its own later changes), and `by pc`.
 - Times have minute precision; a time whose minute is unchanged keeps the phone's seconds.
 - An entry missing from the file is left alone. Only `x` deletes.
 - If the phone changed an entry after the export time, the import shows both versions and
