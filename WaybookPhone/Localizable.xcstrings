@@ -201,6 +201,16 @@
         }
       }
     },
+    "1 note": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Notiz"
+          }
+        }
+      }
+    },
     "1 photo": {
       "localizations": {
         "de": {

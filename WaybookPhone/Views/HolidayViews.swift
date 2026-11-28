@@ -292,7 +292,7 @@ struct HolidayView: View {
     private func summary(_ day: DiaryDay, photos: Int) -> String {
         var parts: [String] = []
         if day.distance >= 500 { parts.append(PresentationService.text(calendar: model.calendar).distance(day.distance)) }
-        parts.append(String(localized: "\(day.notes.count) notes"))
+        parts.append(day.notes.count == 1 ? String(localized: "1 note") : String(localized: "\(day.notes.count) notes"))
         parts.append(String(localized: "\(Int(photos)) photos and videos"))
         return parts.joined(separator: " · ")
     }

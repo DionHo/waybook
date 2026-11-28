@@ -157,7 +157,7 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   `topics.tsx`). None of it has run on the work PC or with a real Copilot yet. Padding
   breaks around calendar meetings wait for the PC calendar.
 - Milestone 4 (holiday mode, diary, presentation from the Photos library; phone and watch)
-  is built, version 0.4.0; untested on the devices. To verify: the holiday track's battery
+  is built, version 0.4.0 (TestFlight upload 2026-11-28); untested on the devices. To verify: the holiday track's battery
   use, PhotoKit export of iCloud originals and 1080p video, MapKit snapshots, the
   presentation on a TV browser. Synology Photos as a source is not built yet (SPEC 9.1).
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
