@@ -110,7 +110,15 @@ anlegen, dich hinzufügen. Auf dem iPhone in **TestFlight** installieren; die Wa
 4. Beim ersten Diktat Mikrofon und Spracherkennung erlauben. Die Erkennung läuft nur auf dem
    iPhone; fehlt das Sprachpaket, steht im Notiz-Eintrag, wo man es nachlädt
    (Einstellungen › Allgemein › Tastatur › Diktiersprachen).
-5. *Choose backup folder*: in Dateien einen Ordner der Synology-Drive-App wählen.
+5. **Backup-Ordner auf dem NAS:** iOS lässt Apps nicht in Ordner der Synology-Drive- oder
+   OneDrive-App schreiben (dort ist alles ausgegraut). Stattdessen das NAS direkt verbinden:
+   Dateien › ••• (oben rechts) › *Mit Server verbinden* › `smb://<IP oder Name des NAS>`,
+   mit dem DSM-Benutzer anmelden (SMB ist in DSM unter *Systemsteuerung › Dateidienste*
+   standardmäßig an). Dann in Waybook *Settings › Choose backup folder* › den Server › z. B.
+   `home/Drive/Waybook` wählen: Dieser Ordner liegt im Synology-Drive-Bereich und landet so
+   auch auf den PCs. Das Backup läuft einmal täglich beim Öffnen der App, sobald das NAS
+   erreichbar ist (zu Hause; unterwegs nur per VPN). Für einmalige Sicherungen anderswohin
+   (OneDrive …): *Create backup file* › *Save backup file…* › *In Dateien sichern*.
    Darin legt Waybook `Waybook/backup`, `Waybook/logs` und `Waybook/reports` an.
    **Firmenregeln:** *Settings* › *Employer version* › *Put a policy.yaml template into the
    folder* legt `Waybook/config/policy.yaml` mit den Standardwerten an (35-Std.-Woche,

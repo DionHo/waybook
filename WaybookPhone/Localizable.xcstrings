@@ -721,6 +721,16 @@
         }
       }
     },
+    "Create backup file": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup-Datei erstellen"
+          }
+        }
+      }
+    },
     "Create file": {
       "localizations": {
         "de": {
@@ -737,6 +747,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Am 1. die Berichte des Vormonats erstellen"
+          }
+        }
+      }
+    },
+    "Creating…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird erstellt …"
           }
         }
       }
@@ -2071,16 +2091,6 @@
         }
       }
     },
-    "Pick a folder of the Synology Drive app in Files. Waybook copies its data there once a day when you open it.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wähle in Dateien einen Ordner der Synology-Drive-App. Waybook kopiert seine Daten einmal täglich dorthin, wenn du die App öffnest."
-          }
-        }
-      }
-    },
     "Place": {
       "localizations": {
         "de": {
@@ -2397,6 +2407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sichern"
+          }
+        }
+      }
+    },
+    "Save backup file…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup-Datei sichern …"
           }
         }
       }
@@ -2807,6 +2827,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Sicherungsordner lässt sich nicht öffnen. Wähle ihn in den Einstellungen erneut."
+          }
+        }
+      }
+    },
+    "The backup folder isn't reachable right now (a NAS away from home?). Waybook tries again the next time you open it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Backup-Ordner ist gerade nicht erreichbar (NAS außer Haus?). Waybook versucht es beim nächsten Öffnen wieder."
           }
         }
       }
@@ -3717,6 +3747,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Homeoffice"
+          }
+        }
+      }
+    },
+    "iOS doesn't let apps write into folders of storage apps like Synology Drive or OneDrive. For a daily backup to your NAS: in Files, ••• › Connect to Server (smb://your-NAS), then choose a folder there, e.g. home › Drive › Waybook, which Synology Drive also syncs to your PCs. Waybook copies its data there once a day when you open it at home. The backup file can be saved anywhere, OneDrive too.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS lässt Apps nicht in Ordner von Speicher-Apps wie Synology Drive oder OneDrive schreiben. Für ein tägliches Backup auf dein NAS: in Dateien ••• › Mit Server verbinden (smb://dein-NAS), dann dort einen Ordner wählen, z. B. home › Drive › Waybook – den synchronisiert Synology Drive auch auf deine PCs. Waybook kopiert seine Daten einmal täglich dorthin, wenn du die App zu Hause öffnest. Die Backup-Datei lässt sich überall sichern, auch in OneDrive."
           }
         }
       }

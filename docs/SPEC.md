@@ -366,7 +366,10 @@ Waybook/
 ```
 
 Backups run when the app is active; the Files provider may not allow writing in the
-background (section 12).
+background (section 12). iOS doesn't allow picking a folder inside third-party storage apps
+(Synology Drive, OneDrive): the folder is on the NAS itself, connected in Files over SMB, so
+the backup runs whenever the NAS is reachable. A one-off zip ("Create backup file") can be
+saved into any storage app.
 
 ### 8.2 Work log file
 

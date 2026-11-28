@@ -12,6 +12,8 @@ struct SettingsView: View {
     @State private var showImporter = false
     @State private var importText: String?
     @State private var confirmErase = false
+    @State private var archive: URL?
+    @State private var makingArchive = false
 
     var body: some View {
         Form {
@@ -183,10 +185,27 @@ struct SettingsView: View {
                     Text(error).foregroundStyle(.red).font(.footnote)
                 }
             }
+            Button(makingArchive ? String(localized: "Creating…") : String(localized: "Create backup file"), systemImage: "doc.zipper") {
+                makingArchive = true
+                Task {
+                    do {
+                        archive = try model.backup.makeArchive(model: model)
+                    } catch {
+                        model.message = error.localizedDescription
+                    }
+                    makingArchive = false
+                }
+            }
+            .disabled(makingArchive)
+            if let archive {
+                ShareLink(item: archive) {
+                    Label("Save backup file…", systemImage: "square.and.arrow.up")
+                }
+            }
         } header: {
             Text("Backup")
         } footer: {
-            Text("Pick a folder of the Synology Drive app in Files. Waybook copies its data there once a day when you open it.")
+            Text("iOS doesn't let apps write into folders of storage apps like Synology Drive or OneDrive. For a daily backup to your NAS: in Files, ••• › Connect to Server (smb://your-NAS), then choose a folder there, e.g. home › Drive › Waybook, which Synology Drive also syncs to your PCs. Waybook copies its data there once a day when you open it at home. The backup file can be saved anywhere, OneDrive too.")
         }
     }
 
