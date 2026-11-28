@@ -11,6 +11,7 @@ struct WaybookApp: App {
             RootView()
                 .environmentObject(AppModel.shared)
                 .environmentObject(AppModel.shared.location)
+                .environmentObject(AppModel.shared.presentations)
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }

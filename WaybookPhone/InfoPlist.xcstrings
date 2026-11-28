@@ -61,6 +61,16 @@
         }
       }
     },
+    "NSPhotoLibraryUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waybook übernimmt die Fotos und Videos eines Urlaubs in seine Präsentation. Sie werden in den Präsentationsordner auf diesem iPhone kopiert und gehen nirgendwo sonst hin."
+          }
+        }
+      }
+    },
     "NSSpeechRecognitionUsageDescription": {
       "localizations": {
         "de": {

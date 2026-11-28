@@ -6,6 +6,7 @@ import WaybookKit
 struct WatchRootView: View {
     @EnvironmentObject private var model: WatchModel
     @State private var showRunning = WatchRootView.startScreen == "running"
+    @State private var confirmHoliday = false
 
     private static var startScreen: String? {
         let args = ProcessInfo.processInfo.arguments
@@ -26,11 +27,12 @@ struct WatchRootView: View {
                     Button { model.showDictation = true } label: {
                         Label("Dictate", systemImage: "mic.fill")
                     }
+                    holidaySection
                     Section {
                         Toggle("Track without iPhone", isOn: Binding(get: { model.trackWithoutPhone },
                                                                      set: { model.trackWithoutPhone = $0 }))
                     } footer: {
-                        Text("Coarse GPS while working and the iPhone is away. Uses battery.")
+                        Text("Coarse GPS while working, travelling or on holiday and the iPhone is away. Uses battery.")
                     }
                 }
             }
@@ -38,6 +40,30 @@ struct WatchRootView: View {
             .sheet(isPresented: $showRunning) { RunningSheet() }
             .sheet(isPresented: $model.showDictation) { DictationView() }
             .sheet(isPresented: $model.showStopPrompt) { StopPromptView() }
+        }
+    }
+
+    /// Holiday mode (SPEC 9): dictations in between become the diary on the iPhone.
+    @ViewBuilder
+    private var holidaySection: some View {
+        if let since = model.status.vacationSince {
+            Section {
+                Button { confirmHoliday = true } label: {
+                    Label("End holiday", systemImage: "flag.checkered")
+                }
+            } header: {
+                Text("On holiday since \(Fmt.day(since))")
+            }
+            .confirmationDialog("End the holiday?", isPresented: $confirmHoliday) {
+                Button("End holiday") { model.record(.vacationEnd) }
+            }
+        } else {
+            Button { confirmHoliday = true } label: {
+                Label("Start holiday", systemImage: "sun.horizon")
+            }
+            .confirmationDialog("Start holiday mode?", isPresented: $confirmHoliday) {
+                Button("Start holiday") { model.record(.vacationStart) }
+            }
         }
     }
 

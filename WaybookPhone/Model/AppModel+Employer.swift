@@ -114,6 +114,12 @@ extension AppModel {
         saveDayData { $0.setAbsence(typeID, for: day) }
     }
 
+    func setAbsence(_ typeID: String?, on days: [DayKey]) {
+        saveDayData { data in
+            for day in days { data.setAbsence(typeID, for: day) }
+        }
+    }
+
     /// The configured kinds, plus the day's own if it is no longer configured.
     func absenceChoices(for day: DayKey) -> [AbsenceType] {
         var list = policies.absenceTypes

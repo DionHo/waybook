@@ -2,8 +2,8 @@ import CoreLocation
 import Foundation
 import WaybookKit
 
-/// Optional coarse track on the watch, only while working or on a trip and only while the
-/// phone is out of reach (SPEC 5.2). Off by default: GPS costs the SE 3's battery.
+/// Optional coarse track on the watch, only while working, on a trip or on holiday, and only
+/// while the phone is out of reach (SPEC 5.2, 9). Off by default: GPS costs the SE 3's battery.
 @MainActor
 final class WatchTracker: NSObject, CLLocationManagerDelegate {
     static let enabledKey = "trackWithoutPhone"

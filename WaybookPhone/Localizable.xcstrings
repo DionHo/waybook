@@ -81,6 +81,16 @@
         }
       }
     },
+    "%lld days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Tage"
+          }
+        }
+      }
+    },
     "%lld detected": {
       "localizations": {
         "de": {
@@ -97,6 +107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld km. Bist du selbst gefahren?"
+          }
+        }
+      }
+    },
+    "%lld notes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Notizen"
           }
         }
       }
@@ -131,6 +151,76 @@
         }
       }
     },
+    "%lld photos": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Fotos"
+          }
+        }
+      }
+    },
+    "%lld photos and videos": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Fotos und Videos"
+          }
+        }
+      }
+    },
+    "%lld photos or videos could not be copied.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Fotos oder Videos konnten nicht kopiert werden."
+          }
+        }
+      }
+    },
+    "%lld videos": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Videos"
+          }
+        }
+      }
+    },
+    "1 day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Tag"
+          }
+        }
+      }
+    },
+    "1 photo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Foto"
+          }
+        }
+      }
+    },
+    "1 video": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Video"
+          }
+        }
+      }
+    },
     "3 h of work without a note": {
       "localizations": {
         "de": {
@@ -147,6 +237,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bei einer Autofahrt fehlt noch, wer gefahren ist; sie zählt als selbst gefahren (niedrigere Obergrenze)."
+          }
+        }
+      }
+    },
+    "A folder with index.html that opens in any browser, also offline: a story per day and a slideshow for the TV. It is in Files › On My iPhone › Waybook › Holidays; \"Save to backup folder\" copies it to Waybook/holidays on your NAS.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Ordner mit index.html, der in jedem Browser aufgeht, auch offline: eine Geschichte pro Tag und eine Diashow für den Fernseher. Er liegt in Dateien › Auf meinem iPhone › Waybook › Holidays; „In Sicherungsordner speichern“ kopiert ihn nach Waybook/holidays auf dein NAS."
+          }
+        }
+      }
+    },
+    "A photo or video could not be read.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Foto oder Video konnte nicht gelesen werden."
           }
         }
       }
@@ -201,6 +311,16 @@
         }
       }
     },
+    "Add a past holiday": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergangenen Urlaub eintragen"
+          }
+        }
+      }
+    },
     "Add a place": {
       "localizations": {
         "de": {
@@ -237,6 +357,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erlaube Waybook die Kamera in den Einstellungen des iPhones."
+          }
+        }
+      }
+    },
+    "Allow access to photos": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugriff auf Fotos erlauben"
           }
         }
       }
@@ -631,6 +761,16 @@
         }
       }
     },
+    "Change dates": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daten ändern"
+          }
+        }
+      }
+    },
     "Changed on both sides": {
       "localizations": {
         "de": {
@@ -761,6 +901,36 @@
         }
       }
     },
+    "Copying photos and videos (%lld of %lld)…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos und Videos werden kopiert (%lld von %lld) …"
+          }
+        }
+      }
+    },
+    "Copying to your folder…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird in deinen Ordner kopiert …"
+          }
+        }
+      }
+    },
+    "Could not save: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speichern fehlgeschlagen: %@"
+          }
+        }
+      }
+    },
     "Create": {
       "localizations": {
         "de": {
@@ -777,6 +947,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "PDF und CSV erstellen"
+          }
+        }
+      }
+    },
+    "Create again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu erstellen"
           }
         }
       }
@@ -821,6 +1001,16 @@
         }
       }
     },
+    "Create presentation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Präsentation erstellen"
+          }
+        }
+      }
+    },
     "Creating…": {
       "localizations": {
         "de": {
@@ -861,12 +1051,52 @@
         }
       }
     },
+    "Dates": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daten"
+          }
+        }
+      }
+    },
     "Day": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Tag"
+          }
+        }
+      }
+    },
+    "Day %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag %lld"
+          }
+        }
+      }
+    },
+    "Day %lld · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag %lld · %@"
+          }
+        }
+      }
+    },
+    "Day {n}": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag {n}"
           }
         }
       }
@@ -971,6 +1201,16 @@
         }
       }
     },
+    "Delete holiday": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urlaub löschen"
+          }
+        }
+      }
+    },
     "Delete note": {
       "localizations": {
         "de": {
@@ -997,6 +1237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diesen Eintrag löschen?"
+          }
+        }
+      }
+    },
+    "Delete this holiday?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Urlaub löschen?"
           }
         }
       }
@@ -1071,6 +1321,36 @@
         }
       }
     },
+    "Diary": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tagebuch"
+          }
+        }
+      }
+    },
+    "Diary and presentation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tagebuch und Präsentation"
+          }
+        }
+      }
+    },
+    "Diary entry": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tagebucheintrag"
+          }
+        }
+      }
+    },
     "Dictate": {
       "localizations": {
         "de": {
@@ -1117,6 +1397,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fertig"
+          }
+        }
+      }
+    },
+    "Drawing the maps…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karten werden gezeichnet …"
           }
         }
       }
@@ -1197,6 +1487,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dienstreise beenden"
+          }
+        }
+      }
+    },
+    "End holiday": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urlaub beenden"
+          }
+        }
+      }
+    },
+    "End the holiday now?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urlaub jetzt beenden?"
           }
         }
       }
@@ -1291,6 +1601,16 @@
         }
       }
     },
+    "Favourites only": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Favoriten"
+          }
+        }
+      }
+    },
     "File": {
       "localizations": {
         "de": {
@@ -1321,6 +1641,16 @@
         }
       }
     },
+    "First day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erster Tag"
+          }
+        }
+      }
+    },
     "Folder: %@": {
       "localizations": {
         "de": {
@@ -1337,6 +1667,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Für den Arbeitgeber"
+          }
+        }
+      }
+    },
+    "For the employer version: workdays of the holiday without work and without an absence yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für die Arbeitgeberfassung: Arbeitstage im Urlaub ohne Arbeit und noch ohne Abwesenheit."
           }
         }
       }
@@ -1387,6 +1727,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deutsch"
+          }
+        }
+      }
+    },
+    "Holiday deleted": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urlaub gelöscht"
+          }
+        }
+      }
+    },
+    "Holiday mode records the route in detail, keeps business trips out and collects your notes as a diary.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Urlaubsmodus zeichnet die Strecke genau auf, hält Dienstreisen heraus und sammelt deine Notizen als Tagebuch."
+          }
+        }
+      }
+    },
+    "Holiday mode stops: the detailed track ends and trip detection starts again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Urlaubsmodus endet: Die genaue Aufzeichnung stoppt und Dienstreisen werden wieder erkannt."
+          }
+        }
+      }
+    },
+    "Holiday mode, the diary and the presentations for family and friends.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urlaubsmodus, Tagebuch und die Präsentationen für Familie und Freunde."
+          }
+        }
+      }
+    },
+    "Holiday · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urlaub · %@"
+          }
+        }
+      }
+    },
+    "Holidays": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urlaube"
           }
         }
       }
@@ -1571,6 +1971,16 @@
         }
       }
     },
+    "Last day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzter Tag"
+          }
+        }
+      }
+    },
     "Last exchange": {
       "localizations": {
         "de": {
@@ -1667,6 +2077,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Standort"
+          }
+        }
+      }
+    },
+    "Mark %lld workdays as %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Arbeitstage als %@ eintragen"
           }
         }
       }
@@ -1831,6 +2251,16 @@
         }
       }
     },
+    "No holidays yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Urlaube."
+          }
+        }
+      }
+    },
     "No prompt right after you dictated; work ending after 20:00 is asked about the next morning.": {
       "localizations": {
         "de": {
@@ -1971,6 +2401,16 @@
         }
       }
     },
+    "Notes, track and photos stay; only the holiday and its settings go.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notizen, Strecke und Fotos bleiben; nur der Urlaub und seine Einstellungen werden gelöscht."
+          }
+        }
+      }
+    },
     "Nothing recorded.": {
       "localizations": {
         "de": {
@@ -2057,6 +2497,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auf Dienstreise"
+          }
+        }
+      }
+    },
+    "On holiday %@ · day %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Urlaub %@ · Tag %lld"
+          }
+        }
+      }
+    },
+    "On the way": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterwegs"
           }
         }
       }
@@ -2171,12 +2631,32 @@
         }
       }
     },
+    "Packing the zip file…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZIP-Datei wird gepackt …"
+          }
+        }
+      }
+    },
     "Passenger": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Mitfahrer"
+          }
+        }
+      }
+    },
+    "Past holiday": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergangener Urlaub"
           }
         }
       }
@@ -2227,6 +2707,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zeitraum"
+          }
+        }
+      }
+    },
+    "Photos and videos": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos und Videos"
           }
         }
       }
@@ -2291,6 +2781,16 @@
         }
       }
     },
+    "Play": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abspielen"
+          }
+        }
+      }
+    },
     "Play recording": {
       "localizations": {
         "de": {
@@ -2307,6 +2807,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Regelpause"
+          }
+        }
+      }
+    },
+    "Precise holiday track": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genaue Urlaubsstrecke"
+          }
+        }
+      }
+    },
+    "Precise: GPS to about 10 m, for walks and hikes. Off: about 100 m, which lasts much longer on battery. The track stays on this iPhone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genau: GPS auf etwa 10 m, für Spaziergänge und Wanderungen. Aus: etwa 100 m, das schont den Akku deutlich. Die Strecke bleibt auf diesem iPhone."
+          }
+        }
+      }
+    },
+    "Presentation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Präsentation"
           }
         }
       }
@@ -2397,6 +2927,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "policy.yaml neu lesen"
+          }
+        }
+      }
+    },
+    "Reading the diary…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tagebuch wird gelesen …"
           }
         }
       }
@@ -2581,6 +3121,16 @@
         }
       }
     },
+    "Save to backup folder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Sicherungsordner speichern"
+          }
+        }
+      }
+    },
     "Saved on this iPhone.": {
       "localizations": {
         "de": {
@@ -2641,12 +3191,32 @@
         }
       }
     },
+    "Share as zip": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als ZIP teilen"
+          }
+        }
+      }
+    },
     "Share employer report": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Arbeitgeberbericht teilen"
+          }
+        }
+      }
+    },
+    "Show": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ansehen"
           }
         }
       }
@@ -2677,6 +3247,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Übersprungen"
+          }
+        }
+      }
+    },
+    "Slideshow": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diashow"
           }
         }
       }
@@ -2781,6 +3361,26 @@
         }
       }
     },
+    "Start holiday": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urlaub starten"
+          }
+        }
+      }
+    },
+    "Start holiday now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urlaub jetzt starten"
+          }
+        }
+      }
+    },
     "Start home office": {
       "localizations": {
         "de": {
@@ -2871,6 +3471,16 @@
         }
       }
     },
+    "Stops": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stationen"
+          }
+        }
+      }
+    },
     "Sum": {
       "localizations": {
         "de": {
@@ -2947,6 +3557,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tippe auf die Regelpause, um sie zu verschieben. Nur der Arbeitgeberbericht nennt sie einfach Pause."
+          }
+        }
+      }
+    },
+    "Tap to leave one out of the presentation, or to take it back in.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippen, um ein Bild aus der Präsentation zu nehmen oder wieder aufzunehmen."
           }
         }
       }
@@ -3121,6 +3741,16 @@
         }
       }
     },
+    "The end": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ende"
+          }
+        }
+      }
+    },
     "The file could not be read as text.": {
       "localizations": {
         "de": {
@@ -3147,6 +3777,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Regelpause deckt Zeit ab, in der du gearbeitet hast, damit der Tag zu den Regeln passt. Lege sie dorthin, wo eine Pause natürlich wirkt; sie liegt nie außerhalb des Tages."
+          }
+        }
+      }
+    },
+    "The presentation could not be created: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Präsentation konnte nicht erstellt werden: %@"
+          }
+        }
+      }
+    },
+    "The presentation is in Waybook/holidays/%@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Präsentation liegt in Waybook/holidays/%@."
+          }
+        }
+      }
+    },
+    "The presentation template is missing from the app.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Vorlage für die Präsentation fehlt in der App."
           }
         }
       }
@@ -3201,6 +3861,16 @@
         }
       }
     },
+    "The zip file could not be created.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die ZIP-Datei konnte nicht erstellt werden."
+          }
+        }
+      }
+    },
     "There already is a policy.yaml in Waybook/config. Waybook leaves it as it is.": {
       "localizations": {
         "de": {
@@ -3217,6 +3887,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Es gibt keinen nächsten Eintrag zum Zusammenführen."
+          }
+        }
+      }
+    },
+    "These days overlap another holiday.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Tage überschneiden sich mit einem anderen Urlaub."
           }
         }
       }
@@ -3257,6 +3937,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diese Woche"
+          }
+        }
+      }
+    },
+    "Time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uhrzeit"
+          }
+        }
+      }
+    },
+    "Title": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel"
+          }
+        }
+      }
+    },
+    "Title, e.g. Norway": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel, z. B. Norwegen"
           }
         }
       }
@@ -3491,6 +4201,16 @@
         }
       }
     },
+    "Unknown place": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbekannter Ort"
+          }
+        }
+      }
+    },
     "Unmute": {
       "localizations": {
         "de": {
@@ -3711,6 +4431,16 @@
         }
       }
     },
+    "Where to? (optional)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wohin? (optional)"
+          }
+        }
+      }
+    },
     "Which kinds of absence there are, their names and whether they count as the day's target is set in policy.yaml.": {
       "localizations": {
         "de": {
@@ -3871,12 +4601,52 @@
         }
       }
     },
+    "Write": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreiben"
+          }
+        }
+      }
+    },
+    "Write an entry": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eintrag schreiben"
+          }
+        }
+      }
+    },
+    "Writing the presentation…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Präsentation wird geschrieben …"
+          }
+        }
+      }
+    },
     "Yesterday: anything to add?": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Gestern: noch etwas zu ergänzen?"
+          }
+        }
+      }
+    },
+    "You can rename it later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst ihn später umbenennen."
           }
         }
       }
@@ -4091,6 +4861,16 @@
         }
       }
     },
+    "now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jetzt"
+          }
+        }
+      }
+    },
     "passenger": {
       "localizations": {
         "de": {
@@ -4127,6 +4907,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "läuft"
+          }
+        }
+      }
+    },
+    "since %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "seit %@"
           }
         }
       }

@@ -20,7 +20,7 @@ final class ReportService {
     func create(_ kind: ReportKind, from first: DayKey, to last: DayKey, model: AppModel, into directory: URL? = nil) throws -> [URL] {
         let labels = ReportLabels.localized
         let report = ReportBuilder.build(kind, from: first, to: last, timeline: model.timeline, engine: model.engine,
-                                         places: model.places, notes: model.notes, now: model.now)
+                                         places: model.places, notes: model.workNotes, now: model.now)
         let dir = directory ?? adHocDirectory
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let base = Self.fileName(kind, first: first, last: last, labels: labels, calendar: model.calendar)

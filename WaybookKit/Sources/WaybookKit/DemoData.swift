@@ -46,6 +46,11 @@ public enum DemoData {
             e(3, 12, 0, .exitPlace, "office"), e(3, 12, 30, .enterPlace, "office"), e(3, 16, 40, .exitPlace, "office"),
             // Friday: home office via the NFC tag, still running at 14:20.
             e(4, 7, 52, .startHomeOffice), e(4, 12, 0, .pause), e(4, 12, 30, .resume),
+            // The weekend before: a short holiday in the Harz.
+            JournalEvent(id: "demo-holiday", date: at(-9, 8, 30), kind: .vacationStart, device: .phone, value: "Harz"),
+            e(-9, 11, 40, .note, nil, .watch, note: "demo-h1"), e(-9, 15, 30, .note, nil, .watch, note: "demo-h2"),
+            e(-8, 12, 10, .note, nil, .phone, note: "demo-h3"),
+            e(-8, 17, 0, .vacationEnd),
         ]
         return all
     }
@@ -63,6 +68,12 @@ public enum DemoData {
             Note(id: "demo-n3", date: at(3, 11, 2), language: "en", device: .watch, duration: 31,
                  text: "Design review for the new test bench, then supplier quotes", transcriptState: .done,
                  confirmed: true),
+            Note(id: "demo-h1", date: at(-9, 11, 40), language: "de", device: .watch, duration: 20,
+                 text: "Altstadt Goslar, Kaffee am Marktplatz. Das Glockenspiel um zwölf abgewartet.", transcriptState: .done),
+            Note(id: "demo-h2", date: at(-9, 15, 30), language: "de", device: .watch, duration: 15,
+                 text: "Oben am Brocken, Nebel und Wind, aber kurz Sicht bis zum Torfhaus.", transcriptState: .done),
+            Note(id: "demo-h3", date: at(-8, 12, 10), language: "de", device: .phone,
+                 text: "Bad Harzburg, Baumwipfelpfad.", transcriptState: .done, confirmed: true),
         ]
     }
 }
@@ -78,25 +89,6 @@ extension DemoData {
             (52.4012, 9.7034), (52.1508, 9.9511), (52.1530, 10.3330), (52.2689, 10.5268),
             (52.4781, 10.5463), (52.4231, 10.7865),
         ]
-        func drive(_ path: [(Double, Double)], from start: Date, to end: Date) -> [TrackPoint] {
-            let lengths = zip(path, path.dropFirst()).map { Geo.distance($0.0, $0.1, $1.0, $1.1) }
-            let total = lengths.reduce(0, +)
-            let speed = total / end.timeIntervalSince(start)
-            var points: [TrackPoint] = []
-            var t = start
-            for (i, (a, b)) in zip(path, path.dropFirst()).enumerated() {
-                let steps = max(1, Int(lengths[i] / (speed * 30)))
-                for k in 0..<steps {
-                    let f = Double(k) / Double(steps)
-                    // Some variation, so it looks like traffic rather than a ruler.
-                    let v = speed * (0.75 + 0.5 * abs(sin(Double(points.count) / 7)))
-                    points.append(TrackPoint(t: t, lat: a.0 + (b.0 - a.0) * f, lon: a.1 + (b.1 - a.1) * f, acc: 8, speed: v))
-                    t = t.addingTimeInterval(lengths[i] / speed / Double(steps))
-                }
-            }
-            points.append(TrackPoint(t: end, lat: path.last!.0, lon: path.last!.1, acc: 8, speed: 0))
-            return points
-        }
         var points = drive(route, from: at(1, 5, 31), to: at(1, 8, 31))
         var t = at(1, 8, 36)
         while t < at(1, 18, 0) {
@@ -105,9 +97,53 @@ extension DemoData {
         }
         points += drive(route.reversed(), from: at(1, 18, 2), to: at(1, 21, 4))
         let peine = (52.3205, 10.2310)
-        let visits = [-11, -4, 3].map { d in
+        var visits = [-11, -4, 3].map { d in
             Visit(arrival: at(d, 18, 0), departure: at(d, 20, 0), lat: peine.0, lon: peine.1)
         }
+
+        // The Harz weekend: Goslar, a walk up the Brocken, Bad Harzburg, home.
+        let home = (52.4012, 9.7034), goslar = (51.9060, 10.4290), torfhaus = (51.8000, 10.5390)
+        let brocken = (51.7990, 10.6150), harzburg = (51.8820, 10.5620)
+        points += drive([home, (52.15, 9.95), goslar], from: at(-9, 8, 40), to: at(-9, 10, 5))
+        points += stay(goslar, from: at(-9, 10, 10), to: at(-9, 13, 0))
+        points += drive([goslar, torfhaus], from: at(-9, 13, 10), to: at(-9, 13, 45))
+        points += drive([torfhaus, (51.795, 10.58), brocken], from: at(-9, 13, 50), to: at(-9, 15, 15))
+        points += stay(brocken, from: at(-9, 15, 20), to: at(-9, 16, 0))
+        points += drive([brocken, torfhaus], from: at(-9, 16, 5), to: at(-9, 17, 15))
+        points += drive([torfhaus, goslar], from: at(-9, 17, 20), to: at(-9, 17, 55))
+        points += drive([goslar, harzburg], from: at(-8, 9, 50), to: at(-8, 10, 10))
+        points += stay(harzburg, from: at(-8, 10, 15), to: at(-8, 14, 0))
+        points += drive([harzburg, (52.15, 9.95), home], from: at(-8, 14, 30), to: at(-8, 16, 25))
+        points += stay(home, from: at(-8, 16, 30), to: at(-8, 17, 5))
+        visits.append(Visit(arrival: at(-9, 18, 0), departure: at(-8, 9, 45), lat: goslar.0, lon: goslar.1))
         return LocationData(points: points, visits: visits)
+    }
+
+    /// Fixes every 5 minutes, wandering a little around one spot.
+    private static func stay(_ p: (Double, Double), from start: Date, to end: Date) -> [TrackPoint] {
+        stride(from: start.timeIntervalSince1970, to: end.timeIntervalSince1970, by: 300).map {
+            TrackPoint(t: Date(timeIntervalSince1970: $0), lat: p.0 + 0.0003 * sin($0 / 900), lon: p.1 + 0.0004 * cos($0 / 700), acc: 15, speed: 0.5)
+        }
+    }
+
+    /// Fixes every ~30 s along a path, at the speed the times give.
+    private static func drive(_ path: [(Double, Double)], from start: Date, to end: Date) -> [TrackPoint] {
+        let lengths = zip(path, path.dropFirst()).map { Geo.distance($0.0, $0.1, $1.0, $1.1) }
+        let total = lengths.reduce(0, +)
+        let speed = total / end.timeIntervalSince(start)
+        var points: [TrackPoint] = []
+        var t = start
+        for (i, (a, b)) in zip(path, path.dropFirst()).enumerated() {
+            let steps = max(1, Int(lengths[i] / (speed * 30)))
+            for k in 0..<steps {
+                let f = Double(k) / Double(steps)
+                // Some variation, so it looks like traffic rather than a ruler.
+                let v = speed * (0.75 + 0.5 * abs(sin(Double(points.count) / 7)))
+                points.append(TrackPoint(t: t, lat: a.0 + (b.0 - a.0) * f, lon: a.1 + (b.1 - a.1) * f, acc: 8, speed: v))
+                t = t.addingTimeInterval(lengths[i] / speed / Double(steps))
+            }
+        }
+        points.append(TrackPoint(t: end, lat: path.last!.0, lon: path.last!.1, acc: 8, speed: 0))
+        return points
     }
 }

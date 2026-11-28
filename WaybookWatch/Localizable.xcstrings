@@ -61,12 +61,12 @@
         }
       }
     },
-    "Coarse GPS while working and the iPhone is away. Uses battery.": {
+    "Coarse GPS while working, travelling or on holiday and the iPhone is away. Uses battery.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grobes GPS während der Arbeit, wenn das iPhone nicht da ist. Kostet Akku."
+            "value": "Grobes GPS bei der Arbeit, unterwegs oder im Urlaub, wenn das iPhone nicht da ist. Kostet Akku."
           }
         }
       }
@@ -137,6 +137,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bearbeitet"
+          }
+        }
+      }
+    },
+    "End holiday": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urlaub beenden"
+          }
+        }
+      }
+    },
+    "End the holiday?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urlaub beenden?"
           }
         }
       }
@@ -241,6 +261,16 @@
         }
       }
     },
+    "On holiday since %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Urlaub seit %@"
+          }
+        }
+      }
+    },
     "Other": {
       "localizations": {
         "de": {
@@ -317,6 +347,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fortsetzen"
+          }
+        }
+      }
+    },
+    "Start holiday": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urlaub starten"
+          }
+        }
+      }
+    },
+    "Start holiday mode?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urlaubsmodus starten?"
           }
         }
       }

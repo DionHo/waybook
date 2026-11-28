@@ -8,6 +8,7 @@ import WaybookKit
 ///     Waybook/logs/2026-11.log     complete work log of the month (not anonymised)
 ///     Waybook/reports/             monthly reports (PDF, CSV)
 ///     Waybook/config/policy.yaml   company policy, written on the PC, read here
+///     Waybook/holidays/2026-08-norwegen/   holiday presentations (index.html + media), on request
 ///
 /// Runs when the app is active; neither File Provider folders nor a NAS are reliably there
 /// in the background.
@@ -88,7 +89,7 @@ final class BackupService {
         let lastMonth = model.calendar.monthInterval(containing: thisMonth.start.addingTimeInterval(-3600))
         for month in [lastMonth, thisMonth] {
             let text = WorkLogWriter(calendar: model.calendar, anonymizePrivate: false)
-                .write(timeline: model.timeline, places: model.places, notes: model.notes, range: month,
+                .write(timeline: model.timeline, places: model.places, notes: model.workNotes, range: month,
                        exportedAt: model.now, device: .phone)
             let key = model.calendar.dayKey(month.start)
             try await target.write(Data(text.utf8), to: String(format: "Waybook/logs/%04d-%02d.log", key.year, key.month))
@@ -146,6 +147,45 @@ final class BackupService {
                 try await target.write(Data(contentsOf: file), to: "Waybook/reports/\(file.lastPathComponent)")
             }
         }
+    }
+
+    /// Copies a holiday presentation folder to Waybook/holidays/<name>/ on every target;
+    /// files already there with the same size are skipped, so a second run only adds what
+    /// changed. Returns the number of targets written.
+    @discardableResult
+    func saveHoliday(_ folder: URL, model: AppModel, progress: (Double) -> Void = { _ in }) async throws -> Int {
+        let fm = FileManager.default
+        let base = "Waybook/holidays/\(folder.lastPathComponent)"
+        var files: [(URL, String)] = []
+        if let walker = fm.enumerator(at: folder, includingPropertiesForKeys: [.isDirectoryKey]) {
+            for case let url as URL in walker where (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) != true {
+                files.append((url, String(url.path.dropFirst(folder.path.count + 1))))
+            }
+        }
+        let targets = targets(model: model)
+        var written = 0
+        for (t, target) in targets.enumerated() {
+            try await target.open()
+            defer { target.close() }
+            try await target.makeDirectory(base)
+            var existing: [String: Int] = [:]
+            for dir in ["", "maps", "media"] {
+                for item in try await target.list(dir.isEmpty ? base : "\(base)/\(dir)") where !item.isDirectory {
+                    existing[dir.isEmpty ? item.name : "\(dir)/\(item.name)"] = item.size
+                }
+            }
+            for (i, (url, relative)) in files.enumerated() {
+                let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? -1
+                // index.html and friends are small and may change with an app update; write them every time.
+                if relative.contains("/"), existing[relative] == size { continue }
+                let dir = (relative as NSString).deletingLastPathComponent
+                if !dir.isEmpty { try await target.makeDirectory("\(base)/\(dir)") }
+                try await target.write(Data(contentsOf: url), to: "\(base)/\(relative)")
+                progress((Double(t) + Double(i + 1) / Double(max(1, files.count))) / Double(max(1, targets.count)))
+            }
+            written += 1
+        }
+        return written
     }
 
     // MARK: backup as one file

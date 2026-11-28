@@ -8,13 +8,16 @@ struct RootView: View {
     /// Screenshots pick a tab with -WaybookTab today|inbox|month|settings, or open a day
     /// with -WaybookDay 2026-11-17.
     private static var initialTab: String {
-        if demoDay != nil || showPlaces { return "month" }
+        if demoDay != nil || showPlaces || showHoliday { return "month" }
         return argument("-WaybookTab") ?? "today"
     }
 
     private static var demoDay: DayKey? { argument("-WaybookDay").flatMap { DayKey($0) } }
 
     private static var showPlaces: Bool { ProcessInfo.processInfo.arguments.contains("-WaybookPlaces") }
+
+    /// The demo's Harz weekend (-WaybookHoliday).
+    private static var showHoliday: Bool { ProcessInfo.processInfo.arguments.contains("-WaybookHoliday") }
 
     private static func argument(_ name: String) -> String? {
         let args = ProcessInfo.processInfo.arguments
@@ -36,6 +39,8 @@ struct RootView: View {
                     DayView(day: day)
                 } else if Self.showPlaces {
                     PlacesMapView()
+                } else if Self.showHoliday {
+                    HolidayView(vacationID: "vdemo-holiday")
                 } else {
                     MonthView()
                 }

@@ -22,6 +22,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var notes: [Note] = []
     /// Spots that look like places worth naming (Inbox "New place").
     @Published private(set) var spots: [Spot] = []
+    /// Private holidays (SPEC 9), with the user's edits.
+    @Published private(set) var vacations: [Vacation] = []
     // Set from AppModel+Employer.swift, hence not private(set).
     /// policy.yaml (from the backup folder, kept locally) and what was wrong with it.
     @Published var policies = PolicySet()
@@ -47,6 +49,7 @@ final class AppModel: ObservableObject {
     let motion = MotionService()
     let liveActivity = LiveActivityController()
     let reports = ReportService()
+    let presentations = PresentationService()
     let holidays = HolidayCalendar()
     private let legCache = LegCache()
     /// Railway, station, airport and town data from the bundle (loaded off the main thread).
@@ -108,6 +111,7 @@ final class AppModel: ObservableObject {
         location.monitor(places: places)
         location.startBackgroundMonitoring()
         if timeline.runningTrip != nil { location.setTripTracking(true) }
+        updateVacationTracking()
         watchLink.model = self
         watchLink.activate()
         prompts.model = self
@@ -130,11 +134,13 @@ final class AppModel: ObservableObject {
     func rebuild() {
         places = store.places
         notes = store.notes
+        vacations = Vacations.derive(store.events, data: store.vacationData)
         let store = self.store
         derived = TimelineBuilder(places: places, calendar: calendar, geodata: geodata)
             .build(store.events, now: now, location: { store.location(in: $0) }, cache: legCache)
         timeline = Timeline(derived: derived, overrides: store.overrides)
-        spots = SpotFinder.spots(visits: store.visits, places: places, dismissed: store.dismissedSpots,
+        // Hotels and restaurants of a holiday are no places worth naming.
+        spots = SpotFinder.spots(visits: vacations.outside(store.visits), places: places, dismissed: store.dismissedSpots,
                                  geodata: geodata, now: now)
         refreshEmployer()
         publish()
@@ -144,7 +150,7 @@ final class AppModel: ObservableObject {
     private func publish() {
         guard !isDemo else { return }
         watchLink.send(snapshot: WatchSnapshot.make(timeline: timeline, events: store.events, places: places,
-                                                    notes: notes, calendar: calendar, now: now))
+                                                    notes: notes, calendar: calendar, now: now, vacation: vacations.running))
         prompts.rescheduleNoteGap()
         prompts.rescheduleHomeOffice()
         let running = timeline.running
@@ -214,6 +220,12 @@ final class AppModel: ObservableObject {
                 record(.tripDetectedEnd, at: event.date)
                 finishTrip()
             }
+        case .vacationStart:
+            // Pressed when already on the way: the trip detected meanwhile was no business trip.
+            if abs(event.date.timeIntervalSince(now)) < 30 * 60 { dropDetectedTrip(at: event.date) }
+            updateVacationTracking()
+        case .vacationEnd:
+            updateVacationTracking()
         case .exitPlace:
             if event.placeID == Place.homeID, let running = timeline.running,
                running.isHomeOffice || (running.kind == .break && running.placeID == Place.homeID) {
@@ -248,6 +260,7 @@ final class AppModel: ObservableObject {
         let anchors = places.filter { $0.kind == .home || $0.kind == .workSite }
         for interval in TripDetector.trips(in: points, anchors: anchors, minDistance: settings.tripMinDistanceKm * 1000) {
             let overlaps = timeline.trips.contains { $0.start < interval.end && ($0.end ?? now) > interval.start }
+                || vacations.overlaps(interval)
             guard settings.tripDetection, !overlaps else { continue }
             record(.tripDetectedStart, at: interval.start)
             record(.tripDetectedEnd, at: interval.end)
@@ -268,7 +281,7 @@ final class AppModel: ObservableObject {
     /// Far enough from home and every work site, with no trip running: a business trip
     /// started when the last of those places was left.
     private func detectTripStart(at point: TrackPoint) {
-        guard settings.tripDetection, timeline.runningTrip == nil else { return }
+        guard settings.tripDetection, timeline.runningTrip == nil, vacations.running == nil else { return }
         let anchors = places.filter { $0.kind == .home || $0.kind == .workSite }
         guard !anchors.isEmpty else { return }
         let nearest = anchors.map { Geo.distance(point, $0) }.min() ?? 0

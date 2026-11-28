@@ -111,7 +111,9 @@ final class PromptScheduler: NSObject, UNUserNotificationCenterDelegate {
            let date = HomeOfficePlanner.morningQuestion(now: model.now, atHome: HomeOfficePlanner.isAtHome(events: model.store.events),
                                                         timeline: model.timeline, calendar: cal,
                                                         hour: model.settings.morningMinute / 60, minute: model.settings.morningMinute % 60,
-                                                        isWorkday: { !cal.isWeekend($0) }) {
+                                                        isWorkday: { day in
+                                                            !cal.isWeekend(day) && model.vacations.containing(cal.date(day, hour: 12)) == nil
+                                                        }) {
             let content = UNMutableNotificationContent()
             content.title = String(localized: "Working from home today?")
             content.body = String(localized: "You're still at home on a workday.")

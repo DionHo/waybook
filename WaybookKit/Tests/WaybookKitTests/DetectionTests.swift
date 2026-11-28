@@ -376,8 +376,10 @@ final class DemoDataTests: XCTestCase {
         XCTAssertEqual(segs[0].drove, true)
         XCTAssertNil(segs[2].drove)
         XCTAssertEqual(segs[1].placeID, "cust-wob")
-        let spots = SpotFinder.spots(visits: location.visits, places: DemoData.places, dismissed: [], geodata: .none,
-                                     now: DemoData.now(calendar: cal))
+        // The Harz hotel is no place worth naming: holiday visits are left out.
+        let vacations = Vacations.derive(DemoData.events(calendar: cal), data: VacationData())
+        let spots = SpotFinder.spots(visits: vacations.outside(location.visits), places: DemoData.places, dismissed: [],
+                                     geodata: .none, now: DemoData.now(calendar: cal))
         XCTAssertEqual(spots.count, 1)
     }
 }

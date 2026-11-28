@@ -3,7 +3,7 @@ import Foundation
 import WaybookKit
 
 /// Geofences for the user's places, visits and significant moves all day (cheap), and
-/// detailed GPS only while a business trip runs. All of these keep working while the app is
+/// detailed GPS only while a business trip or a holiday runs. All of these keep working while the app is
 /// not running: iOS relaunches it in the background. Positions are only used on the device;
 /// nothing is sent anywhere.
 @MainActor
@@ -19,6 +19,9 @@ final class LocationService: NSObject, ObservableObject {
     private var locationRequests: [CheckedContinuation<CLLocation?, Never>] = []
     private(set) var isTracking = false
     private var trackingPaused = false
+    private var tripTracking = false
+    private var vacationTracking = false
+    private var vacationPrecise = true
 
     override init() {
         authorization = manager.authorizationStatus
@@ -72,22 +75,45 @@ final class LocationService: NSObject, ObservableObject {
     /// Detailed GPS for a business trip. iOS pauses it while standing still (a day at the
     /// customer); a visit or significant move resumes it.
     func setTripTracking(_ on: Bool) {
-        guard on != isTracking else { return }
-        isTracking = on
-        trackingPaused = false
-        if on {
-            manager.allowsBackgroundLocationUpdates = true
-            manager.showsBackgroundLocationIndicator = true
-            manager.pausesLocationUpdatesAutomatically = true
-            manager.activityType = .otherNavigation
-            manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
-            manager.distanceFilter = 30
-            manager.startUpdatingLocation()
-        } else {
+        tripTracking = on
+        applyTracking()
+    }
+
+    /// The holiday track (SPEC 9): days long, so less precise than a trip's unless asked.
+    func setVacationTracking(_ on: Bool, precise: Bool) {
+        vacationTracking = on
+        vacationPrecise = precise
+        applyTracking()
+    }
+
+    /// A trip's settings win while both run.
+    private func applyTracking() {
+        guard tripTracking || vacationTracking else {
+            guard isTracking else { return }
+            isTracking = false
+            trackingPaused = false
             manager.stopUpdatingLocation()
             manager.allowsBackgroundLocationUpdates = false
             manager.distanceFilter = kCLDistanceFilterNone
+            manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
+            return
         }
+        manager.allowsBackgroundLocationUpdates = true
+        manager.showsBackgroundLocationIndicator = true
+        manager.pausesLocationUpdatesAutomatically = true
+        if tripTracking {
+            manager.activityType = .otherNavigation
+            manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
+            manager.distanceFilter = 30
+        } else {
+            manager.activityType = .other
+            manager.desiredAccuracy = vacationPrecise ? kCLLocationAccuracyNearestTenMeters : kCLLocationAccuracyHundredMeters
+            manager.distanceFilter = vacationPrecise ? 25 : 100
+        }
+        guard !isTracking else { return }
+        isTracking = true
+        trackingPaused = false
+        manager.startUpdatingLocation()
     }
 
     fileprivate func resumeTrackingIfPaused() {

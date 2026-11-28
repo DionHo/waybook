@@ -7,6 +7,11 @@ struct TodayView: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { _ in
             List {
+                if let vacation = model.runningVacation {
+                    Section {
+                        HolidayCard(vacation: vacation)
+                    }
+                }
                 Section {
                     summary
                     StatusCard()
@@ -23,6 +28,9 @@ struct TodayView: View {
                     }
                 }
                 DayEntriesSection(day: model.today)
+                if model.runningVacation == nil {
+                    HolidayStartSection()
+                }
             }
         }
         .navigationTitle("Today")

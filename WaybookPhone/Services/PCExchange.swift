@@ -68,7 +68,7 @@ enum PCExchange {
         let end = model.calendar.dayInterval(containing: model.now).end
         let range = DateInterval(start: end.addingTimeInterval(-35 * 24 * 3600), end: end)
         return WorkLogWriter(calendar: model.calendar, anonymizePrivate: true)
-            .write(timeline: model.timeline, places: model.places, notes: model.notes, range: range,
+            .write(timeline: model.timeline, places: model.places, notes: model.workNotes, range: range,
                    exportedAt: model.now, device: .phone)
     }
 }

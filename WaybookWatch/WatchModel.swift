@@ -39,7 +39,8 @@ final class WatchModel: ObservableObject {
         status = journal.status()
         phoneReachable = WatchLink.shared.isReachable
         scheduleGapPromptIfAlone()
-        tracker.update(phoneReachable: phoneReachable || journal.isDemo, busy: status.isWorking || status.tripActive)
+        tracker.update(phoneReachable: phoneReachable || journal.isDemo,
+                       busy: status.isWorking || status.tripActive || status.isOnVacation)
     }
 
     var trackWithoutPhone: Bool {

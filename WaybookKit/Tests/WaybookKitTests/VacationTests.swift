@@ -214,6 +214,23 @@ final class DiaryTests: XCTestCase {
         XCTAssertTrue(script.contains("\"file\":\"media/p.jpg\""))
     }
 
+    func testDemoHoliday() {
+        let events = DemoData.events(calendar: cal)
+        let list = Vacations.derive(events, data: VacationData())
+        XCTAssertEqual(list.map(\.title), ["Harz"])
+        let data = DemoData.location(calendar: cal)
+        let days = DiaryBuilder(places: DemoData.places, geodata: .none, calendar: cal)
+            .days(list[0], location: { i in LocationData(points: data.points(in: i), visits: data.visits) },
+                  notes: DemoData.notes(calendar: cal), now: DemoData.now(calendar: cal))
+        XCTAssertEqual(days.count, 2)
+        XCTAssertEqual(days[0].notes.count, 2)
+        XCTAssertGreaterThanOrEqual(days[0].stops.count, 3)
+        XCTAssertGreaterThan(days[0].distance, 80_000)
+        XCTAssertEqual(days[1].stops.last?.name, "Home")
+        // The holiday's notes stay out of the work log.
+        XCTAssertFalse(list.workNotes(DemoData.notes(calendar: cal)).contains { $0.id.hasPrefix("demo-h") })
+    }
+
     func testRegionHasAMinimumSize() {
         let r = PresentationBuilder.region([(60.39, 5.32)])!
         XCTAssertEqual(r.latSpan * 110_540, 2000, accuracy: 1)

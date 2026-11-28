@@ -40,6 +40,11 @@ struct AppSettings: Codable, Equatable {
     /// "2026-11": the month whose reports were created, and the one the user dealt with.
     var lastReportMonth: String?
     var reportSharedMonth: String?
+    /// Holiday track: GPS to about 10 m (true) or about 100 m, which lasts longer on battery.
+    var vacationPreciseTrack = true
+    /// Synology Photos as a source for holiday presentations; the password is in the keychain.
+    var nasPhotosURL = ""
+    var nasPhotosUser = ""
 
     private static let key = "settings"
 
@@ -86,5 +91,8 @@ extension AppSettings {
         monthlyReports = (try? c.decodeIfPresent(Bool.self, forKey: .monthlyReports)) ?? d.monthlyReports
         lastReportMonth = try? c.decodeIfPresent(String.self, forKey: .lastReportMonth)
         reportSharedMonth = try? c.decodeIfPresent(String.self, forKey: .reportSharedMonth)
+        vacationPreciseTrack = (try? c.decodeIfPresent(Bool.self, forKey: .vacationPreciseTrack)) ?? d.vacationPreciseTrack
+        nasPhotosURL = (try? c.decodeIfPresent(String.self, forKey: .nasPhotosURL)) ?? d.nasPhotosURL
+        nasPhotosUser = (try? c.decodeIfPresent(String.self, forKey: .nasPhotosUser)) ?? d.nasPhotosUser
     }
 }

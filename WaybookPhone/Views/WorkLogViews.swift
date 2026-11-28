@@ -57,7 +57,7 @@ struct ExportView: View {
     private func create() {
         let i = interval(range)
         let text = WorkLogWriter(calendar: model.calendar, anonymizePrivate: true)
-            .write(timeline: model.timeline, places: model.places, notes: model.notes, range: i,
+            .write(timeline: model.timeline, places: model.places, notes: model.workNotes, range: i,
                    exportedAt: model.now, device: .phone)
         let first = model.calendar.dayKey(i.start)
         let last = model.calendar.dayKey(i.end.addingTimeInterval(-1))

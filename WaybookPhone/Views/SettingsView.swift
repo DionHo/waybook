@@ -31,6 +31,15 @@ struct SettingsView: View {
                 Text("During a trip the GPS records the route (the blue indicator shows when). Transport is guessed on this iPhone from speed and railway lines.")
             }
             Section {
+                NavigationLink {
+                    HolidaysView()
+                } label: {
+                    Label("Holidays", systemImage: "sun.horizon")
+                }
+            } footer: {
+                Text("Holiday mode, the diary and the presentations for family and friends.")
+            }
+            Section {
                 Toggle("Ask on workday mornings at home", isOn: $model.settings.morningQuestion)
                 DatePicker("Ask at", selection: Binding(
                     get: { model.calendar.date(model.today, hour: model.settings.morningMinute / 60, minute: model.settings.morningMinute % 60) },
