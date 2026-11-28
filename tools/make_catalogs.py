@@ -26,10 +26,11 @@ INFOPLIST = {
         "NSMotionUsageDescription": "Waybook nutzt Bewegungsdaten, um auf Dienstreisen Auto, Zug und Gehen zu unterscheiden. Sie bleiben auf diesem iPhone.",
         "NSLocalNetworkUsageDescription": "Waybook sichert auf dein NAS und tauscht das Arbeitsprotokoll mit deinem PC im eigenen Netz aus.",
         "NSCameraUsageDescription": "Waybook scannt die Codes, die der PC-Begleiter zeigt, um das Arbeitsprotokoll auszutauschen. Es werden keine Bilder gespeichert.",
+        "NSPhotoLibraryUsageDescription": "Waybook übernimmt die Fotos und Videos eines Urlaubs in seine Präsentation. Sie werden in den Präsentationsordner auf diesem iPhone kopiert und gehen nirgendwo sonst hin.",
     },
     "WaybookWatch": {
         "NSMicrophoneUsageDescription": "Waybook nimmt deine diktierten Notizen auf. Die Aufnahmen bleiben auf deinen Geräten.",
-        "NSLocationWhenInUseUsageDescription": "Mit „Ohne iPhone aufzeichnen“ zeichnet die Uhr eine grobe Strecke auf, während du arbeitest und das iPhone nicht da ist. Sie geht nur an dein iPhone.",
+        "NSLocationWhenInUseUsageDescription": "Mit „Ohne iPhone aufzeichnen“ zeichnet die Uhr eine grobe Strecke auf, während du arbeitest, unterwegs oder im Urlaub bist und das iPhone nicht da ist. Sie geht nur an dein iPhone.",
     },
 }
 

@@ -41,6 +41,13 @@ targets:
     platform: iOS
     sources:
       - path: WaybookPhone
+        excludes:
+          - "Resources/Presentation"
+          - "Resources/Presentation/**"
+      # The holiday presentation template, copied as a folder (index.html, css, js).
+      - path: WaybookPhone/Resources/Presentation
+        type: folder
+        buildPhase: resources
       - path: AppShared
       - path: PhoneShared
     dependencies:
@@ -79,6 +86,7 @@ targets:
         NSMotionUsageDescription: Waybook uses motion data to tell car, train and walking apart on business trips. It stays on this iPhone.
         NSLocalNetworkUsageDescription: Waybook backs up to your NAS and exchanges the work log with your PC on your own network.
         NSCameraUsageDescription: Waybook scans the codes the PC companion shows, to exchange the work log. No pictures are kept.
+        NSPhotoLibraryUsageDescription: Waybook puts the photos and videos of a holiday into its presentation. They are copied into the presentation folder on this iPhone and go nowhere else.
         # Plain http only to the local network (a NAS without its own certificate).
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
@@ -145,7 +153,7 @@ targets:
         WKRunsIndependentlyOfCompanionApp: true
         AppGroupIdentifier: $(APP_GROUP_ID)
         NSMicrophoneUsageDescription: Waybook records the notes you dictate. The audio stays on your devices.
-        NSLocationWhenInUseUsageDescription: With "Track without iPhone" on, the watch records a coarse route while you work and the iPhone is away. It goes only to your iPhone.
+        NSLocationWhenInUseUsageDescription: With "Track without iPhone" on, the watch records a coarse route while you work, travel or are on holiday and the iPhone is away. It goes only to your iPhone.
         # Only used when "Track without iPhone" is switched on (watchOS 4+ takes the same key as iOS).
         UIBackgroundModes:
           - location
