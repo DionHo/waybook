@@ -1,7 +1,11 @@
 import Foundation
 
 public enum AbsenceKind: String, Codable, CaseIterable, Sendable {
-    case vacation, sick, other
+    /// vacation, sick and other (special leave) credit the day's target; timeOff is a day off
+    /// taken from the overtime balance, so the target stays due.
+    case vacation, sick, timeOff, other
+
+    public var creditsTarget: Bool { self != .timeOff }
 }
 
 /// What to do with work on a weekend or public holiday (SPEC 6.2 step 2).

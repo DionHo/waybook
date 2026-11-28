@@ -301,6 +301,15 @@ final class EmployerEngineTests: XCTestCase {
         XCTAssertEqual(d.overtime, 0)
     }
 
+    func testTimeOffKeepsTheTarget() {
+        var data = DayData()
+        data.setAbsence(.timeOff, for: tuesday)
+        let d = engine(data).day(tuesday, timeline: Timeline(segments: [], trips: []), now: t("2026-12-02 12:00"),
+                                 separateBefore: 0, previousEnd: nil, isPast: true)
+        XCTAssertEqual(minutes(d.overtime), -420)
+        XCTAssertFalse(d.flags.contains(.unaccounted))
+    }
+
     func testDrawDownIsProposedAndAppliedWhenAccepted() {
         // Tuesday a long office day fills the separate balance; Wednesday 5 h of home office.
         let wednesday = DayKey(year: 2026, month: 12, day: 2)

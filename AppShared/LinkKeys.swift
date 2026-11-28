@@ -39,6 +39,9 @@ enum Prompt {
     static let morningID = "prompt-ho-morning"
     static let eveningID = "prompt-ho-evening"
     static let leftHomeID = "prompt-ho-left"
+    /// Monthly report reminder (opens the app, no actions).
+    static let reportCategory = "REPORT"
+    static let reportID = "report-monthly"
 
     static func categories() -> Set<UNNotificationCategory> {
         let dictate = UNNotificationAction(identifier: dictateAction, title: String(localized: "Dictate"), options: [.foreground])

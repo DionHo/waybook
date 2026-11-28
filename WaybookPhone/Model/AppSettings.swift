@@ -6,7 +6,6 @@ struct AppSettings: Codable, Equatable {
     var prompts = PromptSettings()
     /// "de" or "en": the default for new dictations.
     var dictationLanguage = "de"
-    var weeklyTarget: TimeInterval = 35 * 3600
     /// Business trips are detected beyond this distance from home and every work site.
     var tripDetection = true
     var tripMinDistanceKm: Double = 20
@@ -24,6 +23,14 @@ struct AppSettings: Codable, Equatable {
     var backupFolderName: String?
     var lastBackup: Date?
     var lastBackupError: String?
+    /// When policy.yaml was last taken over from the folder, and why reading it failed.
+    var policyLoadedAt: Date?
+    var policyError: String?
+    /// Both reports of last month, created when the app is opened on the 1st or later.
+    var monthlyReports = true
+    /// "2026-11": the month whose reports were created, and the one the user dealt with.
+    var lastReportMonth: String?
+    var reportSharedMonth: String?
 
     private static let key = "settings"
 
@@ -48,7 +55,6 @@ extension AppSettings {
         let d = AppSettings()
         prompts = (try? c.decodeIfPresent(PromptSettings.self, forKey: .prompts)) ?? d.prompts
         dictationLanguage = (try? c.decodeIfPresent(String.self, forKey: .dictationLanguage)) ?? d.dictationLanguage
-        weeklyTarget = (try? c.decodeIfPresent(TimeInterval.self, forKey: .weeklyTarget)) ?? d.weeklyTarget
         tripDetection = (try? c.decodeIfPresent(Bool.self, forKey: .tripDetection)) ?? d.tripDetection
         tripMinDistanceKm = (try? c.decodeIfPresent(Double.self, forKey: .tripMinDistanceKm)) ?? d.tripMinDistanceKm
         morningQuestion = (try? c.decodeIfPresent(Bool.self, forKey: .morningQuestion)) ?? d.morningQuestion
@@ -60,5 +66,10 @@ extension AppSettings {
         backupFolderName = try? c.decodeIfPresent(String.self, forKey: .backupFolderName)
         lastBackup = try? c.decodeIfPresent(Date.self, forKey: .lastBackup)
         lastBackupError = try? c.decodeIfPresent(String.self, forKey: .lastBackupError)
+        policyLoadedAt = try? c.decodeIfPresent(Date.self, forKey: .policyLoadedAt)
+        policyError = try? c.decodeIfPresent(String.self, forKey: .policyError)
+        monthlyReports = (try? c.decodeIfPresent(Bool.self, forKey: .monthlyReports)) ?? d.monthlyReports
+        lastReportMonth = try? c.decodeIfPresent(String.self, forKey: .lastReportMonth)
+        reportSharedMonth = try? c.decodeIfPresent(String.self, forKey: .reportSharedMonth)
     }
 }

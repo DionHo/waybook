@@ -91,7 +91,8 @@ public struct ReportLabels: Sendable {
     public var weekend = "Weekend"
     public var vacation = "Vacation"
     public var sick = "Sick"
-    public var otherAbsence = "Day off"
+    public var timeOff = "Overtime off"
+    public var otherAbsence = "Special leave"
     public var homeOffice = "Home office"
     public var businessTrip = "Business trip"
     public var unconfirmed = "unconfirmed"
@@ -121,6 +122,7 @@ public struct ReportLabels: Sendable {
         case .holiday(let name): parts.append(name)
         case .absence(.vacation): parts.append(vacation)
         case .absence(.sick): parts.append(sick)
+        case .absence(.timeOff): parts.append(timeOff)
         case .absence(.other): parts.append(otherAbsence)
         }
         if day.trip { parts.append(businessTrip) }

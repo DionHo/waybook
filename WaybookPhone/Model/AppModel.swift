@@ -22,6 +22,15 @@ final class AppModel: ObservableObject {
     @Published private(set) var notes: [Note] = []
     /// Spots that look like places worth naming (Inbox "New place").
     @Published private(set) var spots: [Spot] = []
+    // Set from AppModel+Employer.swift, hence not private(set).
+    /// policy.yaml (from the backup folder, kept locally) and what was wrong with it.
+    @Published var policies = PolicySet()
+    @Published var policyIssues: [LogIssue] = []
+    /// Absences and employer-version decisions.
+    @Published var dayData = DayData()
+    /// The employer version from the balance start (or eight weeks back) through today.
+    @Published var employer: EmployerResult?
+    @Published var employerDays: [DayKey: EmployerDay] = [:]
     @Published var settings: AppSettings {
         didSet { if settings != oldValue { settings.save(to: defaults) } }
     }
@@ -37,6 +46,8 @@ final class AppModel: ObservableObject {
     let backup = BackupService()
     let motion = MotionService()
     let liveActivity = LiveActivityController()
+    let reports = ReportService()
+    let holidays = HolidayCalendar()
     private let legCache = LegCache()
     /// Railway, station, airport and town data from the bundle (loaded off the main thread).
     private(set) var geodata: Geodata = .none
@@ -77,6 +88,7 @@ final class AppModel: ObservableObject {
             for visit in demoLocation.visits { _ = try? store.appendVisit(visit) }
             geodata = Geodata.load(from: Bundle.main.resourceURL!)
         }
+        loadLocalPolicy()
         rebuild()
     }
 
@@ -100,6 +112,7 @@ final class AppModel: ObservableObject {
         watchLink.activate()
         prompts.model = self
         prompts.register()
+        prompts.scheduleMonthlyReport()
         transcriber.model = self
         transcriber.processPending()
         _ = try? store.pruneAudio(confirmedBefore: now.addingTimeInterval(-30 * 24 * 3600))
@@ -123,6 +136,7 @@ final class AppModel: ObservableObject {
         timeline = Timeline(derived: derived, overrides: store.overrides)
         spots = SpotFinder.spots(visits: store.visits, places: places, dismissed: store.dismissedSpots,
                                  geodata: geodata, now: now)
+        refreshEmployer()
         publish()
     }
 
@@ -402,10 +416,11 @@ final class AppModel: ObservableObject {
     var today: DayKey { calendar.dayKey(now) }
 
     /// Everything that waits for the user: trips, driver questions, new places, days with
-    /// detected entries, notes that failed.
+    /// detected entries, notes that failed, employer-version decisions, the monthly report.
     var inboxCount: Int {
         tripsToConfirm.count + carLegsToAnswer.count + spots.count + openDays.count
             + notes.filter { $0.transcriptState == .failed }.count
+            + weekendDecisions.count + drawDownProposals.count + unaccountedDays.count + (reportDue == nil ? 0 : 1)
     }
 
     var openDays: [DayKey] {
@@ -509,6 +524,8 @@ final class AppModel: ObservableObject {
 
     func eraseAll() {
         try? store.eraseAll()
+        try? FileManager.default.removeItem(at: policyURL)
+        loadLocalPolicy()
         settings = AppSettings()
         location.monitor(places: [])
         rebuild()

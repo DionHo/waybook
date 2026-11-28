@@ -11,6 +11,9 @@ struct TodayView: View {
                     summary
                     StatusCard()
                 }
+                Section {
+                    BalancesCard()
+                }
                 let track = model.track(on: model.today)
                 if track.count >= 2 {
                     Section {
@@ -45,7 +48,7 @@ struct TodayView: View {
                 TotalTile(title: "Travel", value: totals.travel, color: SegmentKind.travel.color)
                 TotalTile(title: "Break", value: totals.breaks, color: SegmentKind.break.color)
             }
-            Text("Week \(Fmt.duration(week.active)) of \(Fmt.duration(model.settings.weeklyTarget)) h")
+            Text("Week \(Fmt.duration(week.active)) of \(Fmt.duration(model.policy(on: model.today).weeklyTarget)) h")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }

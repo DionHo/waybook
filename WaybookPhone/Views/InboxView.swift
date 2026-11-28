@@ -1,8 +1,8 @@
 import SwiftUI
 import WaybookKit
 
-/// Only what needs you: detected trips, driver questions, new places, past days with
-/// detected entries, notes that failed.
+/// Only what needs you: the monthly report, employer-version decisions, detected trips,
+/// driver questions, new places, past days with detected entries, notes that failed.
 struct InboxView: View {
     @EnvironmentObject private var model: AppModel
     @State private var openNote: Note?
@@ -15,6 +15,7 @@ struct InboxView: View {
                 ContentUnavailableView("Nothing to review", systemImage: "checkmark.circle",
                                        description: Text("Detected entries from past days and notes that need you show up here."))
             }
+            EmployerInboxSections()
             if !model.tripsToConfirm.isEmpty {
                 Section("Business trips detected") {
                     ForEach(model.tripsToConfirm) { trip in

@@ -5,6 +5,8 @@ import WaybookKit
 ///
 ///     Waybook/backup/2026-11-28/   events.jsonl, overrides.json, places.json, notes.json, audio/
 ///     Waybook/logs/2026-11.log     complete work log of the month (not anonymised)
+///     Waybook/reports/             monthly reports (PDF, CSV)
+///     Waybook/config/policy.yaml   company policy, written on the PC, read here
 ///
 /// Runs when the app is active; File Provider folders often can't be written in the
 /// background.
@@ -92,6 +94,94 @@ final class BackupService {
         }
         if let coordinationError { throw coordinationError }
         if let thrown { throw thrown }
+    }
+
+    // MARK: policy and reports
+
+    /// Waybook/config/policy.yaml; nil when there is none.
+    func readPolicy(model: AppModel) throws -> String? {
+        try withRoot(model: model) { (root: URL) throws -> String? in
+            let url = root.appendingPathComponent("config", isDirectory: true).appendingPathComponent("policy.yaml")
+            var text: String?
+            var readError: Error?
+            var coordinationError: NSError?
+            // Coordinated reading makes the file provider download the file first.
+            NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordinationError) { u in
+                guard FileManager.default.fileExists(atPath: u.path) else { return }
+                do {
+                    text = try String(contentsOf: u, encoding: .utf8)
+                } catch {
+                    readError = error
+                }
+            }
+            if let coordinationError {
+                if coordinationError.domain == NSCocoaErrorDomain && coordinationError.code == NSFileReadNoSuchFileError { return nil }
+                throw coordinationError
+            }
+            if let readError { throw readError }
+            return text
+        }
+    }
+
+    /// Puts the commented defaults into Waybook/config/policy.yaml unless a file is there.
+    /// Returns whether it wrote one.
+    func writePolicyTemplate(model: AppModel) throws -> Bool {
+        try withRoot(model: model) { (root: URL) throws -> Bool in
+            let dir = root.appendingPathComponent("config", isDirectory: true)
+            let url = dir.appendingPathComponent("policy.yaml")
+            var created = false
+            var thrown: Error?
+            var coordinationError: NSError?
+            NSFileCoordinator().coordinate(writingItemAt: url, options: [], error: &coordinationError) { u in
+                do {
+                    guard !FileManager.default.fileExists(atPath: u.path) else { return }
+                    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                    try PolicySet.template.write(to: u, atomically: true, encoding: .utf8)
+                    created = true
+                } catch {
+                    thrown = error
+                }
+            }
+            if let coordinationError { throw coordinationError }
+            if let thrown { throw thrown }
+            return created
+        }
+    }
+
+    /// Copies report files into Waybook/reports.
+    func saveReports(_ files: [URL], model: AppModel) throws {
+        try withRoot(model: model) { (root: URL) throws -> Void in
+            let dir = root.appendingPathComponent("reports", isDirectory: true)
+            var thrown: Error?
+            var coordinationError: NSError?
+            NSFileCoordinator().coordinate(writingItemAt: dir, options: [], error: &coordinationError) { u in
+                do {
+                    try FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
+                    for file in files {
+                        let dest = u.appendingPathComponent(file.lastPathComponent)
+                        try? FileManager.default.removeItem(at: dest)
+                        try FileManager.default.copyItem(at: file, to: dest)
+                    }
+                } catch {
+                    thrown = error
+                }
+            }
+            if let coordinationError { throw coordinationError }
+            if let thrown { throw thrown }
+        }
+    }
+
+    /// Runs `body` with the chosen folder's Waybook directory while access is granted.
+    private func withRoot<T>(model: AppModel, _ body: (URL) throws -> T) throws -> T {
+        guard let bookmark = model.settings.backupBookmark else { throw BackupError.noFolder }
+        var stale = false
+        let folder = try URL(resolvingBookmarkData: bookmark, options: [], relativeTo: nil, bookmarkDataIsStale: &stale)
+        guard folder.startAccessingSecurityScopedResource() else { throw BackupError.noAccess }
+        defer { folder.stopAccessingSecurityScopedResource() }
+        if stale {
+            model.settings.backupBookmark = try folder.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
+        }
+        return try body(folder.appendingPathComponent("Waybook", isDirectory: true))
     }
 
     enum BackupError: LocalizedError {

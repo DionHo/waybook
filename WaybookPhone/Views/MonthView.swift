@@ -72,12 +72,29 @@ struct WeekReviewView: View {
                     }
                 }
             }
+            let employer = summary.days.map { model.employerDay($0.day) }
+            let finished = employer.filter { $0.day < model.today }
             Section {
                 LabeledContent("Worked", value: "\(Fmt.duration(summary.totals.active)) h")
-                LabeledContent("Target", value: "\(Fmt.duration(model.settings.weeklyTarget)) h")
-                let diff = summary.totals.active - model.settings.weeklyTarget
-                LabeledContent(diff >= 0 ? "Overtime" : "Below target",
-                               value: "\(diff >= 0 ? "+" : "−")\(Fmt.duration(abs(diff))) h")
+                LabeledContent("Reported", value: "\(Fmt.duration(employer.map(\.reported).reduce(0, +))) h")
+                LabeledContent("Target", value: "\(Fmt.duration(finished.map { $0.target - $0.credited }.reduce(0, +))) h")
+                LabeledContent("Overtime", value: "\(Fmt.signed(finished.map(\.overtime).reduce(0, +))) h")
+                LabeledContent("Not reported", value: "\(Fmt.signed(finished.map(\.toSeparate).reduce(0, +))) h")
+            } footer: {
+                Text("Reported is the employer version. Target and overtime count finished days; vacation and sick days are already taken off the target.")
+            }
+            let proposals = finished.filter { $0.drawDownProposed > 0 }
+            if !proposals.isEmpty {
+                Section("Take hours out of the separate balance") {
+                    ForEach(proposals, id: \.day) { e in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(Fmt.day(model.calendar.date(e.day, hour: 12)))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            DrawDownRow(day: e)
+                        }
+                    }
+                }
             }
             Section {
                 Button {
@@ -108,6 +125,10 @@ struct DaySummaryRow: View {
                 .font(.body.monospacedDigit().weight(.semibold))
             Spacer()
             HStack(spacing: 4) {
+                let e = model.employerDay(day.day)
+                if let absence = e.absence { Chip(text: absence.title, color: .teal) }
+                if e.holiday != nil { Chip(text: "holiday", color: .purple) }
+                if e.needsDecision { Chip(text: "choose", color: .purple, dashed: true) }
                 if day.isTrip { Chip(text: "trip", color: .orange) }
                 if day.isHomeOffice { Chip(text: "home office", color: .blue) }
                 if day.isWeekend && day.totals.active > 0 { Chip(text: "weekend", color: .purple) }
@@ -148,15 +169,30 @@ struct DayView: View {
     @EnvironmentObject private var model: AppModel
     @State var day: DayKey
     @State private var adding = false
+    /// Real or employer version; screenshots start with the employer one via -WaybookEmployer.
+    @AppStorage("employerView") private var employerView = ProcessInfo.processInfo.arguments.contains("-WaybookEmployer")
 
     var body: some View {
         let totals = model.totals(on: day)
+        let employer = model.employerDay(day)
         List {
             Section {
+                Picker("Version", selection: $employerView) {
+                    Text("Real").tag(false)
+                    Text("Employer").tag(true)
+                }
+                .pickerStyle(.segmented)
+                EmployerSummary(day: day)
                 HStack(spacing: 10) {
-                    TotalTile(title: "Work", value: totals.work, color: SegmentKind.work.color)
-                    TotalTile(title: "Travel", value: totals.travel, color: SegmentKind.travel.color)
-                    TotalTile(title: "Break", value: totals.breaks, color: SegmentKind.break.color)
+                    if employerView {
+                        TotalTile(title: "Work", value: employer.work, color: SegmentKind.work.color)
+                        TotalTile(title: "Travel", value: employer.travel, color: SegmentKind.travel.color)
+                        TotalTile(title: "Break", value: employer.breaks, color: SegmentKind.break.color)
+                    } else {
+                        TotalTile(title: "Work", value: totals.work, color: SegmentKind.work.color)
+                        TotalTile(title: "Travel", value: totals.travel, color: SegmentKind.travel.color)
+                        TotalTile(title: "Break", value: totals.breaks, color: SegmentKind.break.color)
+                    }
                 }
                 ForEach(model.timeline.trips.filter { trip in
                     let di = model.calendar.dayInterval(day)
@@ -181,7 +217,12 @@ struct DayView: View {
                         .listRowInsets(EdgeInsets())
                 }
             }
-            DayEntriesSection(day: day)
+            if employerView {
+                EmployerEntriesSection(day: day)
+            } else {
+                DayEntriesSection(day: day)
+            }
+            DayDecisionsSection(day: day)
             Section {
                 Button("Add entry", systemImage: "plus") { adding = true }
                 let open = model.timeline.openItems(in: model.calendar.dayInterval(day), now: model.now)

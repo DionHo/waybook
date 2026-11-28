@@ -146,6 +146,27 @@ final class PromptScheduler: NSObject, UNUserNotificationCenterDelegate {
                                          trigger: UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)))
     }
 
+    // MARK: monthly report
+
+    /// On the 1st at 08:20, a reminder to open the app; opening it creates last month's
+    /// reports (or the Inbox asks when items are open).
+    func scheduleMonthlyReport() {
+        guard let model, !model.isDemo else { return }
+        center.removePendingNotificationRequests(withIdentifiers: [Prompt.reportID])
+        guard model.settings.monthlyReports else { return }
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Monthly report")
+        content.body = String(localized: "Last month is over. Open Waybook to create its reports.")
+        content.categoryIdentifier = Prompt.reportCategory
+        content.sound = .default
+        var comps = DateComponents()
+        comps.day = 1
+        comps.hour = 8
+        comps.minute = 20
+        center.add(UNNotificationRequest(identifier: Prompt.reportID, content: content,
+                                         trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: true)))
+    }
+
     func muteForToday() {
         guard let model else { return }
         model.settings.prompts.mutedUntil = PromptPlanner.muteUntil(after: model.now, settings: model.settings.prompts,

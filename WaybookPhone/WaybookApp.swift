@@ -16,6 +16,8 @@ struct WaybookApp: App {
             guard phase == .active else { return }
             let model = AppModel.shared
             model.rebuild()
+            model.reloadPolicyFromFolder()
+            model.reports.createMonthlyIfDue(model: model)
             model.backup.backupIfDue(model: model)
             model.transcriber.processPending()
         }

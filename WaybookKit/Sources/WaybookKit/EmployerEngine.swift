@@ -165,7 +165,7 @@ public struct EmployerEngine: Sendable {
 
         if let absence = dayData.absence(day) {
             result.absence = absence
-            result.credited = result.target
+            result.credited = absence.creditsTarget ? result.target : 0
             result.flags.append(.absence(absence))
             result.toSeparate = realActive
             return result

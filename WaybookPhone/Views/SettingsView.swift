@@ -45,13 +45,8 @@ struct SettingsView: View {
                     Text("English").tag("en")
                 }
             }
-            Section("Week") {
-                Stepper("Target \(Int(model.settings.weeklyTarget / 3600)) h",
-                        value: Binding(get: { model.settings.weeklyTarget / 3600 },
-                                       set: { model.settings.weeklyTarget = $0 * 3600 }),
-                        in: 1...60)
-            }
             backupSection
+            EmployerSettingsSection()
             workLogSection
             Section {
                 Button("Delete all data", systemImage: "trash", role: .destructive) { confirmErase = true }
