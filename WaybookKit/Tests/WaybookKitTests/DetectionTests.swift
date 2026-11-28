@@ -397,3 +397,27 @@ final class TripDetectorTests: XCTestCase {
                                          anchors: [home], minDistance: 20_000).isEmpty)
     }
 }
+
+/// Checks the real offline data built by tools/build_geodata.py (skipped if it isn't there).
+final class RealGeodataTests: XCTestCase {
+    func testBundledGeodata() throws {
+        let dir = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("WaybookPhone/Resources/Geodata")
+        guard FileManager.default.fileExists(atPath: dir.appendingPathComponent("rail.bin").path) else {
+            throw XCTSkip("no geodata")
+        }
+        let g = Geodata.load(from: dir)
+        let rail = try XCTUnwrap(g.rail)
+        XCTAssertGreaterThan(rail.count, 100_000)
+        // Hannover Hbf platforms, and the Hannover–Berlin line near Lehrte.
+        XCTAssertTrue(rail.isNear(lat: 52.3768, lon: 9.7413))
+        XCTAssertTrue(rail.isNear(lat: 52.3765, lon: 9.9742))
+        // A2 motorway near Garbsen and a field near Wunstorf: not along a railway.
+        XCTAssertFalse(rail.isNear(lat: 52.4319, lon: 9.5933))
+        XCTAssertFalse(rail.isNear(lat: 52.4700, lon: 9.4200))
+        XCTAssertEqual(g.stations?.nearest(lat: 52.3768, lon: 9.7413, within: 500)?.0.name.contains("Hannover"), true)
+        XCTAssertEqual(g.airports?.nearest(lat: 52.4611, lon: 9.6851, within: 3000)?.0.name.hasPrefix("HAJ"), true)
+        XCTAssertEqual(g.townName(lat: 52.3205, lon: 10.2310), "Peine")
+    }
+}
