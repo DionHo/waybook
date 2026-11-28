@@ -11,6 +11,7 @@ import Foundation
 ///     motion/          Core Motion samples of trips, one file per UTC day
 ///     visits.jsonl     CLVisit arrivals/departures
 ///     spots.json       spots the user dismissed
+///     days.json        absences and employer-version decisions per day
 ///
 /// Plain files keep the data readable, easy to back up to the Synology folder, and testable
 /// on Linux. Everything is held in memory; the volumes are small (a few dozen events a day).
@@ -25,6 +26,7 @@ public final class Store: @unchecked Sendable {
     private var trackCache: [String: [TrackPoint]] = [:]
     private var motionCache: [String: [MotionSample]] = [:]
     private var _visits: [Visit]?
+    private var _dayData = DayData()
 
     private static let encoder: JSONEncoder = {
         let e = JSONEncoder()
@@ -55,9 +57,10 @@ public final class Store: @unchecked Sendable {
     private var motionDir: URL { directory.appendingPathComponent("motion", isDirectory: true) }
     private var visitsURL: URL { directory.appendingPathComponent("visits.jsonl") }
     private var spotsURL: URL { directory.appendingPathComponent("spots.json") }
+    private var daysURL: URL { directory.appendingPathComponent("days.json") }
 
     /// Files a backup should copy (audio, tracks and motion are folders, copied separately).
-    public var dataFiles: [URL] { [eventsURL, overridesURL, placesURL, notesURL, visitsURL, spotsURL] }
+    public var dataFiles: [URL] { [eventsURL, overridesURL, placesURL, notesURL, visitsURL, spotsURL, daysURL] }
     public var dataFolders: [URL] { [tracksDir, motionDir] }
 
     // MARK: reading
@@ -66,6 +69,7 @@ public final class Store: @unchecked Sendable {
     public var overrides: Overrides { lock.locked { _overrides } }
     public var places: [Place] { lock.locked { _places } }
     public var notes: [Note] { lock.locked { _notes } }
+    public var dayData: DayData { lock.locked { _dayData } }
 
     public func contains(eventID: String) -> Bool { lock.locked { eventIDs.contains(eventID) } }
 
@@ -105,6 +109,15 @@ public final class Store: @unchecked Sendable {
             try change(&copy)
             try write(copy, to: overridesURL)
             _overrides = copy
+        }
+    }
+
+    public func updateDayData(_ change: (inout DayData) throws -> Void) throws {
+        try lock.locked {
+            var copy = _dayData
+            try change(&copy)
+            try write(copy, to: daysURL)
+            _dayData = copy
         }
     }
 
@@ -293,7 +306,7 @@ public final class Store: @unchecked Sendable {
     /// Removes everything (Settings › Delete all data).
     public func eraseAll() throws {
         try lock.locked {
-            for url in [eventsURL, overridesURL, placesURL, notesURL, visitsURL, spotsURL, tracksDir, motionDir] {
+            for url in [eventsURL, overridesURL, placesURL, notesURL, visitsURL, spotsURL, daysURL, tracksDir, motionDir] {
                 try? FileManager.default.removeItem(at: url)
             }
             trackCache = [:]
@@ -306,6 +319,7 @@ public final class Store: @unchecked Sendable {
             _overrides = Overrides()
             _places = []
             _notes = []
+            _dayData = DayData()
         }
     }
 
@@ -324,6 +338,7 @@ public final class Store: @unchecked Sendable {
         if let o: Overrides = try read(overridesURL) { _overrides = o }
         if let p: [Place] = try read(placesURL) { _places = p }
         if let n: [Note] = try read(notesURL) { _notes = n }
+        if let d: DayData = try? read(daysURL) { _dayData = d }
     }
 
     private func read<T: Decodable>(_ url: URL) throws -> T? {
