@@ -75,6 +75,10 @@ nicht mehr da ist, einen neuen Schlüssel wie bei pokit-watch erstellen
 Standard-Branch (`main`) an – solange der Code nur im Arbeits-Branch liegt, diesen zuerst nach
 `main` mergen.
 
+Alternativ ohne Merge: ein Commit im Arbeits-Branch (`claude/…`), dessen Nachricht
+`[testflight]` enthält, startet den Workflow mit Upload; `[testflight-check]` startet ihn nur
+zur Signaturprüfung.
+
 Tipp für den ersten Lauf: „Upload“ **abwählen**. Dann prüft der Workflow nur die Signierung und
 zeigt im Schritt *Show entitlements of the exported app*, ob die App Group in der signierten App
 angekommen ist (`group.io.github.dionho.waybook` muss bei `WaybookWatch.app` und

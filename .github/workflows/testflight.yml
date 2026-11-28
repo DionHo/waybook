@@ -3,8 +3,11 @@ name: TestFlight
 # Builds the app, signs it with Apple's cloud-managed distribution certificate and uploads
 # it to App Store Connect / TestFlight. No Mac needed: everything runs on a GitHub runner.
 #
-# Start it by hand (Actions > TestFlight > Run workflow). TestFlight builds expire after
-# 90 days, so run it again before that.
+# Start it by hand (Actions > TestFlight > Run workflow), or push a commit to a claude/**
+# work branch whose message contains "[testflight]" (upload) or "[testflight-check]"
+# (signing only). The commit route exists because a manual-only workflow can't be started
+# before it is on the default branch. TestFlight builds expire after 90 days, so run it
+# again before that.
 #
 # Required repository secrets (Settings > Secrets and variables > Actions):
 #   APPLE_TEAM_ID          10-character team ID of the Apple Developer account
@@ -22,6 +25,9 @@ on:
         description: Upload to TestFlight (off = only check that signing works)
         type: boolean
         default: true
+  push:
+    # Only commits that ask for it; see the job condition.
+    branches: ['claude/**']
 
 concurrency:
   group: testflight
@@ -33,6 +39,10 @@ permissions:
 jobs:
   testflight:
     name: Archive, sign, upload
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || contains(github.event.head_commit.message, '[testflight]')
+      || contains(github.event.head_commit.message, '[testflight-check]')
     runs-on: macos-26
     timeout-minutes: 45
     env:
@@ -40,6 +50,7 @@ jobs:
       KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
       ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
       BUNDLE_ID_OVERRIDE: ${{ vars.APP_BUNDLE_ID }}
+      UPLOAD: ${{ (github.event_name == 'workflow_dispatch' && inputs.upload) || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[testflight-check]')) }}
     steps:
       - uses: actions/checkout@v5
 
@@ -108,8 +119,6 @@ jobs:
           grep -q "ARCHIVE SUCCEEDED" "$RUNNER_TEMP/archive.log"
 
       - name: Sign and export
-        env:
-          UPLOAD: ${{ inputs.upload }}
         run: |
           set -o pipefail
           DESTINATION=export
@@ -152,7 +161,7 @@ jobs:
       # Only an export without upload leaves an .ipa here; its entitlements show whether the
       # App Group survived signing.
       - name: Show entitlements of the exported app
-        if: success() && inputs.upload == false
+        if: success() && env.UPLOAD != 'true'
         run: |
           IPA="$(find "$RUNNER_TEMP/export" -name "*.ipa" | head -1)"
           [ -n "$IPA" ] || exit 0
@@ -165,8 +174,6 @@ jobs:
 
       - name: Summary
         if: success()
-        env:
-          UPLOAD: ${{ inputs.upload }}
         run: |
           {
             echo "### Waybook build $BUILD_NUMBER"

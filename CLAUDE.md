@@ -35,7 +35,10 @@ Nothing Apple-specific can be built locally without a Mac. GitHub Actions is the
   simulator build, ad-hoc signed device archive, bundle and entitlement checks.
 - `.github/workflows/testflight.yml` is started by hand and needs the Apple Developer
   secrets. It archives **ad-hoc signed** (not unsigned as in pokit-watch) so the export
-  keeps the watch targets' App Group entitlement. Start a run only when the owner asks.
+  keeps the watch targets' App Group entitlement. Besides the manual button (only once
+  the workflow is on `main`), a commit on a `claude/**` branch with `[testflight]` in its
+  message uploads, `[testflight-check]` only checks signing. The owner has allowed runs
+  whenever a build is ready (2026-11-28); the repository secrets are set.
 
 - The simulators run a demo mode: `-WaybookDemo` (the walkthrough week, clock frozen at
   Fri 2026-11-20 14:20). Phone: `-WaybookTab today|inbox|month|settings`,
@@ -76,8 +79,8 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
 - Not built yet (milestone 2+): trip/transport detection, driver question, home-office
   morning question and forgotten-stop reminder, policy engine and employer version,
   balances, reports, places map review, Live Activity, PC companion, holidays.
-- TestFlight needs the App Group and three bundle IDs registered and the secrets set in
-  this repository (`docs/DEPLOYMENT.md`); the owner has not done that yet.
+- TestFlight: secrets are set. Whether the App Group, the three bundle IDs and the App
+  Store Connect record exist is unknown until a run tries (`docs/DEPLOYMENT.md`).
 
 ## Conventions
 
