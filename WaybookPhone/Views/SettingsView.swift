@@ -1,0 +1,285 @@
+import CoreLocation
+import SwiftUI
+import UniformTypeIdentifiers
+import WaybookKit
+
+struct SettingsView: View {
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var location: LocationService
+    @State private var editingPlace: Place?
+    /// One file importer for both uses: SwiftUI presents only one per view reliably.
+    @State private var importer = ImporterMode.folder
+    @State private var showImporter = false
+    @State private var importText: String?
+    @State private var confirmErase = false
+
+    var body: some View {
+        Form {
+            placesSection
+            permissionsSection
+            promptsSection
+            Section("Dictation") {
+                Picker("Default language", selection: $model.settings.dictationLanguage) {
+                    Text("Deutsch").tag("de")
+                    Text("English").tag("en")
+                }
+            }
+            Section("Week") {
+                Stepper("Target \(Int(model.settings.weeklyTarget / 3600)) h",
+                        value: Binding(get: { model.settings.weeklyTarget / 3600 },
+                                       set: { model.settings.weeklyTarget = $0 * 3600 }),
+                        in: 1...60)
+            }
+            backupSection
+            workLogSection
+            Section {
+                Button("Delete all data", systemImage: "trash", role: .destructive) { confirmErase = true }
+            } footer: {
+                Text(versionText)
+            }
+        }
+        .navigationTitle("Settings")
+        .sheet(item: $editingPlace) { place in
+            NavigationStack { PlaceEditor(place: place) }
+        }
+        .fileImporter(isPresented: $showImporter,
+                      allowedContentTypes: importer == .folder ? [.folder] : [.plainText, .text, .data]) { result in
+            guard case .success(let url) = result else { return }
+            switch importer {
+            case .folder:
+                do {
+                    try model.backup.setFolder(url, model: model)
+                    model.backup.backupNow(model: model)
+                } catch {
+                    model.message = error.localizedDescription
+                }
+            case .log:
+                let access = url.startAccessingSecurityScopedResource()
+                defer { if access { url.stopAccessingSecurityScopedResource() } }
+                if let text = try? String(contentsOf: url, encoding: .utf8) {
+                    importText = text
+                } else {
+                    model.message = String(localized: "The file could not be read as text.")
+                }
+            }
+        }
+        .sheet(item: Binding(get: { importText.map(ImportText.init) }, set: { importText = $0?.text })) { item in
+            NavigationStack { ImportView(text: item.text) }
+        }
+        .confirmationDialog("Delete all entries, notes and places on this iPhone? Backups in your folder stay.",
+                            isPresented: $confirmErase, titleVisibility: .visible) {
+            Button("Delete everything", role: .destructive) { model.eraseAll() }
+        }
+    }
+
+    private var placesSection: some View {
+        Section {
+            ForEach(model.places) { place in
+                Button {
+                    editingPlace = place
+                } label: {
+                    Label {
+                        VStack(alignment: .leading) {
+                            Text(place.name).foregroundStyle(.primary)
+                            Text(place.kind.title).font(.caption).foregroundStyle(.secondary)
+                        }
+                    } icon: {
+                        Image(systemName: place.kind.symbol)
+                    }
+                }
+            }
+            if !model.places.contains(where: { $0.id == Place.homeID }) {
+                Button("Set up Home", systemImage: "house") {
+                    editingPlace = Place(id: Place.homeID, name: String(localized: "Home"), kind: .home, latitude: 0, longitude: 0, radius: 120)
+                }
+            }
+            if !model.places.contains(where: { $0.id == Place.officeID }) {
+                Button("Set up Office", systemImage: "building.2") {
+                    editingPlace = Place(id: Place.officeID, name: String(localized: "Office"), kind: .workSite, latitude: 0, longitude: 0)
+                }
+            }
+            Button("Add a place", systemImage: "plus") {
+                editingPlace = Place(id: WaybookID.make(), name: "", kind: .workSite, latitude: 0, longitude: 0)
+            }
+        } header: {
+            Text("Places")
+        } footer: {
+            Text("Arriving at and leaving work sites starts and stops work automatically.")
+        }
+    }
+
+    private var permissionsSection: some View {
+        Section {
+            LabeledContent("Location") {
+                Text(locationText).foregroundStyle(location.canMonitorInBackground ? .green : .orange)
+            }
+            if !location.canMonitorInBackground {
+                Button("Allow location access") { location.requestPermission() }
+            }
+        } footer: {
+            Text("\"Always\" lets Waybook notice arriving at and leaving your places while it is closed. Your location stays on this iPhone.")
+        }
+    }
+
+    private var locationText: String {
+        switch location.authorization {
+        case .authorizedAlways: return String(localized: "Always")
+        case .authorizedWhenInUse: return String(localized: "While using (geofences need Always)")
+        case .denied, .restricted: return String(localized: "Off")
+        default: return String(localized: "Not asked yet")
+        }
+    }
+
+    private var promptsSection: some View {
+        Section {
+            Toggle("Ask when work ends", isOn: $model.settings.prompts.workEndEnabled)
+            Toggle("Ask after 3 h without a note", isOn: $model.settings.prompts.noteGapEnabled)
+            Button("Allow notifications") {
+                Task { _ = await model.prompts.requestPermission() }
+            }
+            if let muted = model.settings.prompts.mutedUntil, muted > model.now {
+                LabeledContent("Muted until", value: "\(Fmt.day(muted)), \(Fmt.time(muted))")
+                Button("Unmute") { model.settings.prompts.mutedUntil = nil }
+            }
+        } header: {
+            Text("Dictation prompts")
+        } footer: {
+            Text("No prompt right after you dictated; work ending after 20:00 is asked about the next morning.")
+        }
+    }
+
+    private var backupSection: some View {
+        Section {
+            Button(model.settings.backupFolderName.map { String(localized: "Folder: \($0)") } ?? String(localized: "Choose backup folder"),
+                   systemImage: "folder") {
+                importer = .folder
+                showImporter = true
+            }
+            if model.settings.backupBookmark != nil {
+                Button("Back up now", systemImage: "arrow.up.doc") { model.backup.backupNow(model: model) }
+                if let last = model.settings.lastBackup {
+                    LabeledContent("Last backup", value: "\(Fmt.day(last)), \(Fmt.time(last))")
+                }
+                if let error = model.settings.lastBackupError {
+                    Text(error).foregroundStyle(.red).font(.footnote)
+                }
+            }
+        } header: {
+            Text("Backup")
+        } footer: {
+            Text("Pick a folder of the Synology Drive app in Files. Waybook copies its data there once a day when you open it.")
+        }
+    }
+
+    private var workLogSection: some View {
+        Section {
+            NavigationLink {
+                ExportView()
+            } label: {
+                Label("Export work log", systemImage: "square.and.arrow.up")
+            }
+            Button("Import corrections", systemImage: "square.and.arrow.down") {
+                importer = .log
+                showImporter = true
+            }
+        } header: {
+            Text("Work PC")
+        } footer: {
+            Text("The work log goes to the PC companion by email, OneDrive or any other route you like; its corrections come back the same way.")
+        }
+    }
+
+    private var versionText: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "Waybook \(short) (\(build))"
+    }
+}
+
+private enum ImporterMode {
+    case folder, log
+}
+
+private struct ImportText: Identifiable {
+    let text: String
+    var id: Int { text.hashValue }
+}
+
+/// Name, kind, position and radius of a place. "Use my location" or tap the map.
+struct PlaceEditor: View {
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var location: LocationService
+    @Environment(\.dismiss) private var dismiss
+    @State private var draft: Place
+    @State private var locating = false
+    @State private var confirmDelete = false
+
+    init(place: Place) {
+        _draft = State(initialValue: place)
+    }
+
+    private var hasPosition: Bool { draft.latitude != 0 || draft.longitude != 0 }
+    private var isFixed: Bool { draft.id == Place.homeID || draft.id == Place.officeID }
+
+    var body: some View {
+        Form {
+            Section {
+                TextField("Name", text: $draft.name)
+                if !isFixed {
+                    Picker("Kind", selection: $draft.kind) {
+                        ForEach([PlaceKind.workSite, .customer, .private], id: \.self) { kind in
+                            Label(kind.title, systemImage: kind.symbol).tag(kind)
+                        }
+                    }
+                }
+            }
+            Section {
+                PlaceMap(place: $draft)
+                    .frame(height: 260)
+                    .listRowInsets(EdgeInsets())
+                Button(locating ? "Locating…" : "Use my location", systemImage: "location.fill") {
+                    locating = true
+                    Task {
+                        if let loc = await location.currentLocation() {
+                            draft.latitude = loc.coordinate.latitude
+                            draft.longitude = loc.coordinate.longitude
+                        }
+                        locating = false
+                    }
+                }
+                .disabled(locating)
+                VStack(alignment: .leading) {
+                    Text("Radius \(Int(draft.radius)) m")
+                    Slider(value: $draft.radius, in: 100...500, step: 10)
+                }
+            } footer: {
+                Text("Tap the map to move the place. The map tiles come from Apple; your position is not sent.")
+            }
+            if model.places.contains(where: { $0.id == draft.id }) && !isFixed {
+                Section {
+                    Button("Delete place", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                }
+            }
+        }
+        .navigationTitle(draft.name.isEmpty ? String(localized: "Place") : draft.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save") {
+                    model.save(place: draft)
+                    location.requestPermission()
+                    dismiss()
+                }
+                .disabled(draft.name.trimmingCharacters(in: .whitespaces).isEmpty || !hasPosition)
+            }
+        }
+        .confirmationDialog("Delete \(draft.name)?", isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
+                model.delete(place: draft)
+                dismiss()
+            }
+        }
+    }
+}

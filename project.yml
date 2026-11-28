@@ -41,6 +41,7 @@ targets:
     platform: iOS
     sources:
       - path: WaybookPhone
+      - path: AppShared
     dependencies:
       - package: WaybookKit
       - target: WaybookWatch
@@ -82,6 +83,7 @@ targets:
     sources:
       - path: WaybookWatch
       - path: WatchShared
+      - path: AppShared
     dependencies:
       - package: WaybookKit
       - target: WaybookWatchWidgets
