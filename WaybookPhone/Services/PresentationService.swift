@@ -70,7 +70,7 @@ final class PresentationService: ObservableObject {
         return status == .authorized || status == .limited
     }
 
-    /// Photos and videos taken during the holiday; screenshots and screen recordings left out.
+    /// Photos and videos taken during the holiday; screenshots left out.
     func libraryMedia(for vacation: Vacation, now: Date) -> [LibraryMedia] {
         guard hasLibraryAccess else { return [] }
         let interval = vacation.interval(now: now)
@@ -82,8 +82,7 @@ final class PresentationService: ObservableObject {
         var out: [LibraryMedia] = []
         result.enumerateObjects { asset, _, _ in
             guard asset.mediaType == .image || asset.mediaType == .video, let date = asset.creationDate,
-                  !asset.mediaSubtypes.contains(.photoScreenshot),
-                  !asset.mediaSubtypes.contains(.videoScreenRecording) else { return }
+                  !asset.mediaSubtypes.contains(.photoScreenshot) else { return }
             let coordinate = asset.location?.coordinate
             out.append(LibraryMedia(item: MediaItem(id: asset.localIdentifier, date: date, lat: coordinate?.latitude,
                                                     lon: coordinate?.longitude, isVideo: asset.mediaType == .video,

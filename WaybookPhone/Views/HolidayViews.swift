@@ -452,7 +452,7 @@ struct HolidayDayView: View {
                 Section("Stops") {
                     ForEach(Array(day.stops.enumerated()), id: \.offset) { i, stop in
                         HStack {
-                            Text("\(i + 1)")
+                            Text(verbatim: "\(i + 1)")
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(.white)
                                 .frame(width: 22, height: 22)
@@ -499,7 +499,7 @@ struct HolidayDayView: View {
                                 }
                                 .overlay(alignment: .topTrailing) {
                                     Image(systemName: excluded ? "circle" : "checkmark.circle.fill")
-                                        .foregroundStyle(.white, excluded ? .clear : .blue)
+                                        .foregroundStyle(Color.white, excluded ? Color.clear : Color.blue)
                                         .padding(4)
                                 }
                                 .opacity(excluded ? 0.4 : 1)
@@ -551,7 +551,7 @@ struct DiaryMap: View {
                     .stroke(.orange, lineWidth: 4)
             }
             ForEach(Array(day.stops.enumerated()), id: \.offset) { i, stop in
-                Marker(stop.name ?? "\(i + 1)", monogram: Text("\(i + 1)"),
+                Marker(stop.name ?? "\(i + 1)", monogram: Text(verbatim: "\(i + 1)"),
                        coordinate: CLLocationCoordinate2D(latitude: stop.lat, longitude: stop.lon))
                     .tint(.blue)
             }
