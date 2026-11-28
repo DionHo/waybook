@@ -109,9 +109,12 @@ separate balance.
   places; they work while the app is not running.
 - **Movement**: visits and significant location changes all day (battery-friendly).
   Detailed GPS track only during detected/started business trips and in holiday mode.
-- **Transport mode**: motion activity (car, walking, cycling, stationary) plus speed
-  profile. Train vs. car from speed pattern and stops; plane from speed and gaps. Always
-  `detected` until confirmed.
+- **Transport mode**: an initial guess per leg from the movement profile: motion activity
+  (car, walking, cycling, stationary), speed and stop pattern, and how much of the track
+  runs along railway lines. Railway lines, stations and airports come from OpenStreetMap,
+  prepared at build time and bundled with the app, so the check runs on the phone and no
+  position is sent anywhere. Plane from speed and gaps between airports. Always `detected`
+  until confirmed.
 - **Driver or passenger**: after each car trip a notification asks *"Did you drive?"*
   (I drove / Passenger), answerable on the watch too. Unanswered trips go to the Inbox.
   Train and plane legs count as passenger without asking, so a trip without car legs gets
@@ -170,6 +173,9 @@ separate balance.
 | Rounding | 15 min (A2) |
 | Weekly target | 35 h, Mon–Fri (7 h per day) |
 | Public holidays | Niedersachsen, computed offline |
+| 24 and 31 December | normal workdays; a day off there counts as a full vacation day |
+| Overtime balance at the start | +14 h as of 2026-11-30 (the first week with Waybook) |
+| Separate balance at the start | 0 |
 | Weekends and public holidays | flagged; you choose per day |
 
 Policies carry a `valid_from` date, so a later rule change never rewrites past months.
@@ -247,6 +253,7 @@ policies:
       avoid: [calendar_meetings]
     separate_balance:
       draw_down: { prefer: home_office, up_to: daily_target }
+    balances_start: { date: 2026-11-30, overtime: 14h, separate: 0h }
     weekends_and_holidays: ask
 ```
 
@@ -451,12 +458,19 @@ Bundle IDs to register (`docs/DEPLOYMENT.md` will list the steps):
    - dictation (watch audio → phone transcription), prompts;
    - iPhone Today, day view with editing, Inbox, weekly review;
    - Synology folder backup and log export/import (file).
-2. **Detection, policy, reports**
-   - visits and places, transport mode, trip detection, driver question;
-   - home office: morning question, NFC Shortcut;
-   - policy engine + `policy.yaml`, employer version, both balances, draw-down proposals,
-     weekend/holiday decisions, Niedersachsen holidays;
-   - reports (PDF/CSV), monthly generation, places map on the phone.
+2. **Detection, policy, reports**, in two builds:
+   - **2a detection**:
+     - visits and new places, trip detection, transport guess per leg (speed profile and
+       bundled railway/airport data), driver question;
+     - home office: morning question and forgotten-stop reminder (the NFC action shipped
+       with milestone 1);
+     - places map on the phone, watch coarse track while the phone is away, Live
+       Activity, audio clean-up after 30 days.
+   - **2b policy and reports**:
+     - policy engine + `policy.yaml`, employer version, both balances (start values in
+       6.1), draw-down proposals, weekend/holiday decisions, Niedersachsen holidays,
+       vacation and sick days;
+     - reports (PDF/CSV), monthly generation.
 3. **PC companion**
    - activity tracking, prompts, calendar (Copilot paste, manual, classic Outlook);
    - merge view, map review, export back (file, QR, local Wi-Fi);
