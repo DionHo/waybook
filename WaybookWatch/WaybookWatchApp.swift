@@ -39,7 +39,10 @@ final class WatchAppDelegate: NSObject, WKApplicationDelegate, UNUserNotificatio
         let center = UNUserNotificationCenter.current()
         center.delegate = self
         center.setNotificationCategories(Prompt.categories())
-        center.requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        // The demo (simulator screenshots) must not be covered by the permission alert.
+        if !WatchJournal.isDemo {
+            center.requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        }
         MainActor.assumeIsolated {
             WatchLink.shared.model = WatchModel.shared
         }
