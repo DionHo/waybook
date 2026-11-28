@@ -387,6 +387,16 @@ final class EmployerEngineTests: XCTestCase {
         XCTAssertTrue(realCSV.contains("\"Workshop; Inbetriebnahme\""))
     }
 
+    func testReportIgnoresDaysBeforeTheBalanceStart() {
+        let tl = Timeline(segments: [seg("2026-11-30 08:00", "2026-11-30 16:30", .work, place: office.id)], trips: [])
+        let r = ReportBuilder.build(.employer, from: DayKey(year: 2026, month: 11, day: 1), to: DayKey(year: 2026, month: 11, day: 30),
+                                    timeline: tl, engine: engine(), places: allPlaces, notes: [], now: t("2026-12-01 09:00"))
+        XCTAssertEqual(r.days.count, 30)
+        XCTAssertEqual(minutes(r.target), 420)
+        XCTAssertEqual(minutes(r.overtime), 60)
+        XCTAssertEqual(minutes(r.overtimeAfter), 15 * 60)
+    }
+
     func testDurationFormat() {
         XCTAssertEqual(ReportFormat.duration(5 * 3600 + 3 * 60, sign: true), "+5:03")
         XCTAssertEqual(ReportFormat.duration(-45 * 60, sign: true), "-0:45")

@@ -1,8 +1,8 @@
 # Waybook
 
 Records work time, business trips and whereabouts on the iPhone and the Apple Watch,
-without any cloud service. Built for one person's needs: real hours stay on record, and
-(soon) an employer version is fitted to the company policy by configurable rules.
+without any cloud service. Built for one person's needs: real hours stay on record, and an
+employer version is fitted to the company policy by configurable rules.
 
 <p>
   <img src="docs/screenshots/phone-1-today.png" width="200" alt="Today: totals, running entry, timeline">
@@ -41,8 +41,20 @@ without any cloud service. Built for one person's needs: real hours stay on reco
   is still running after leaving home or at 20:00.
 - **Live Activity** while working; optional coarse watch track while the iPhone is away.
 
-Next: the policy engine with the employer version and both balances, reports (2b), the PC
-companion, holiday presentations. See `docs/SPEC.md`.
+## Milestone 2b
+
+- **Employer version** of every day, next to the real one: clipped to 06:00–22:00, capped
+  at 10 h (14 h on trips without driving), minimum breaks, the excess shown as
+  "Break (policy) · you worked" and movable. Rules come from `policy.yaml` in the backup
+  folder (validated, problems shown by line); German public holidays offline.
+- **Two balances**: overtime against the 35 h week, and the separate balance of hours not
+  reported yet (goal 0), with draw-down proposals on home-office days.
+- **Decisions**: weekend and holiday work (report, move to the separate balance, leave
+  out; can be remembered), vacation, sick days, overtime off, special leave.
+- **Reports** as PDF and CSV, real and employer, for any range; last month's created on
+  the 1st and saved to the backup folder.
+
+Next: the PC companion and holiday presentations. See `docs/SPEC.md`.
 
 ## Building
 

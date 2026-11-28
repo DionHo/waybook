@@ -1,7 +1,8 @@
 # Waybook – Specification
 
 Status: **agreed** (2026-11-28). Built from two rounds of questions and the choices on the
-UI sketch page; the assumptions in section 13 were confirmed. Milestone 1 is being built.
+UI sketch page; the assumptions in section 13 were confirmed. Milestones 1, 2a and 2b are
+built; nothing has been tested on the devices yet.
 
 Waybook records where you are and what you work on, from the iPhone and the Apple Watch,
 without any cloud service. Out of that it produces two versions of your working time: the
@@ -180,6 +181,10 @@ separate balance.
 
 Policies carry a `valid_from` date, so a later rule change never rewrites past months.
 
+Absences: *vacation*, *sick* and *special leave* credit the day's target; *overtime off*
+(a day off taken from the overtime balance) doesn't, it only marks the day as accounted
+for. A past workday with neither work nor an absence is listed in the Inbox.
+
 ### 6.2 Fitting a day
 
 1. Take the day's `work`, `travel` and `break` segments (real version). Private time is
@@ -189,18 +194,26 @@ Policies carry a `valid_from` date, so a later rule change never rewrites past m
    work: always move to the separate balance"), still overridable per day.
 3. Clip to the window (06:00–22:00). Clipped time goes to the separate balance.
 4. Pick the cap: 10 h, or 14 h on a trip day without own driving.
-5. Ensure the minimum breaks.
-6. If active time still exceeds the cap, turn the excess into a **padding break**. Placement:
+5. Ensure the minimum breaks. Only pauses of 15 min or more count (ArbZG § 4).
+6. If active time still exceeds the cap, turn the excess into a **padding break**. It always
+   lies inside the day (at the start or end it would only shorten the day and not count as
+   a break). Placement:
    - default **just before the return journey**;
    - never over fixed calendar meetings (imported from the PC): breaks wrap around them;
    - a real lunch break detected from location stays where it was;
-   - you can drag the padding break anywhere in the day view; the strategy order is
-     configurable.
+   - otherwise in the middle of the longest stretch of work (`longest_still`), then after
+     the longest real break;
+   - you can move the padding break in the day view; the strategy order is configurable.
    The converted minutes go to the separate balance.
 7. **Draw-down**: on proposed days (home office preferred), report up to the daily target
-   from the separate balance (A3), by extending the day within the window and cap. Proposals
-   appear in the weekly review; you can refuse any of them.
+   from the separate balance (A3), by extending the day within the window and cap; if the
+   longer day needs a break, it goes between the real end and the added time. Proposals
+   appear in the Inbox, the weekly review and the day; they count only once taken.
 8. Round to 15 min; rounding residue goes to the separate balance so the invariant holds.
+   In practice the edges between reported and unreported time (start, end, real breaks)
+   are rounded before step 4, so the padding break absorbs the residue and a capped day
+   reports exactly the cap (10:00 h in the example below). Switches between work and
+   travel inside a stretch keep their minute.
 9. Check night rest against the previous day; violations are flagged, never silently
    shifted.
 
@@ -334,7 +347,7 @@ Waybook/
   backup/    waybook-2026-11-28.wbk      (full backup, last N kept, restorable on a new phone)
   logs/      2026-11.log                  (complete log, same format as the work log)
   tracks/    2026/2026-11-17.gpx
-  reports/   2026-11-real.pdf/.csv  2026-11-employer.pdf/.csv
+  reports/   Arbeitszeit 2026-11.pdf/.csv  Arbeitszeit (echt) 2026-11.pdf/.csv
   holidays/  2026-08-norway/index.html …
 ```
 
@@ -387,7 +400,10 @@ laptop work at home) reach the phone with the next exchange, not earlier.
 - **Real report** (for you): real times, kinds of time, places, descriptions, both balances.
 - **Employer report**: employer version only (start, end, breaks, totals, kinds of time,
   trips with means of transport, overtime balance). No real times, no separate balance.
-- Formats: PDF and CSV (A5).
+- Formats: PDF (A4 landscape) and CSV (semicolon-separated with BOM, as German Excel
+  expects) (A5). Labels follow the phone's language.
+- The monthly reports are created when the app is opened on the 1st or later (iOS doesn't
+  run apps at a set time); a notification on the 1st at 08:20 is the reminder.
 
 ## 9. Holiday presentations
 
@@ -471,6 +487,9 @@ Bundle IDs to register (`docs/DEPLOYMENT.md` will list the steps):
        6.1), draw-down proposals, weekend/holiday decisions, Niedersachsen holidays,
        vacation and sick days;
      - reports (PDF/CSV), monthly generation.
+     - Not in 2b: wrapping padding breaks around calendar meetings (needs the PC
+       calendar, milestone 3); a side-by-side "both versions" day view (the day view
+       switches between real and employer).
 3. **PC companion**
    - activity tracking, prompts, calendar (Copilot paste, manual, classic Outlook);
    - merge view, map review, export back (file, QR, local Wi-Fi);

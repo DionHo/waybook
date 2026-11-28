@@ -9,7 +9,8 @@ behaviour.
 ## Where things are
 
 - `WaybookKit/` – Swift package without Apple frameworks: model, raw events, timeline
-  builder, store, watch status projection, work-log text format. Tested on Linux.
+  builder, store, watch status projection, work-log text format, policy engine
+  (`YamlLite`, `Policy`, `Holidays`, `DayData`, `EmployerEngine`, `Reports`). Tested on Linux.
 - `WaybookPhone/` – the iPhone app (main app: review, editing, detection, transcription,
   exports).
 - `WaybookWatch/` – the watch app (quick actions, totals, dictation, own journal when the
@@ -81,8 +82,17 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   `TripAnalyzer` + `TransportClassifier`, but only where no event explains the time. Driver
   answers are `driverAnswer` events matched by a time inside the car leg. The watch's
   optional track arrives later; `TripDetector` finds trips in it afterwards.
+- Employer version (milestone 2b): `EmployerEngine.compute` runs day by day from the
+  policy's `balances_start` (draw-downs depend on the balance before the day) and fits each
+  day per SPEC 6.2; `AppModel.refreshEmployer` runs it on every rebuild. Invariant: real
+  active = reported + `toSeparate` (except "leave out" days). Per-day decisions and
+  absences live in `days.json` (`DayData`), never in the journal. `policy.yaml` is read from
+  the backup folder's `Waybook/config/` when the app comes to the front and kept as a local
+  copy; parse problems are shown by line, the rest keeps defaults. Reports: `ReportBuilder`
+  + `ReportFormat` (CSV) in the Kit, `ReportPDF` on the phone; monthly ones are created on
+  opening the app from the 1st on (`ReportService.createMonthlyIfDue`).
 - Settings structs decode tolerantly (every key optional): a new field must get a line in
-  their `init(from:)`, or an update resets the owner's settings.
+  their `init(from:)`, or an update resets the owner's settings. `DayData` too.
 
 ## State of things
 
@@ -95,8 +105,13 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   sync, widget buttons (App Group in the signed build), watch dictation → phone
   transcription (German on-device model), "Dictate" on a phone notification shown on the
   watch, backup into the Synology Drive folder, the NFC Shortcut.
-- Not built yet: milestone 2b (policy engine and employer version, balances, vacation and
-  sick days, reports), PC companion, holidays.
+- Milestone 2b (policy engine, employer version, both balances, draw-down proposals,
+  weekend/holiday decisions, absences, reports, monthly generation) is built, version
+  0.3.0; untested on the devices. To verify: policy.yaml from the Synology folder, PDF
+  layout on paper, monthly reports on the 1st (needs the app opened), German Excel opening
+  the CSV.
+- Not built yet: PC companion (milestone 3), holidays (milestone 4); padding breaks
+  around calendar meetings wait for the PC calendar.
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
   confirmed in the signed watch app and widget). App Store Connect warns that uploads need
   the iOS 27 SDK (Xcode 27) from April 2027: move the runner image or select the newer

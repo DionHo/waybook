@@ -111,6 +111,12 @@ anlegen, dich hinzufügen. Auf dem iPhone in **TestFlight** installieren; die Wa
    iPhone; fehlt das Sprachpaket, steht im Notiz-Eintrag, wo man es nachlädt
    (Einstellungen › Allgemein › Tastatur › Diktiersprachen).
 5. *Choose backup folder*: in Dateien einen Ordner der Synology-Drive-App wählen.
+   Darin legt Waybook `Waybook/backup`, `Waybook/logs` und `Waybook/reports` an.
+   **Firmenregeln:** *Settings* › *Employer version* › *Put a policy.yaml template into the
+   folder* legt `Waybook/config/policy.yaml` mit den Standardwerten an (35-Std.-Woche,
+   06:00–22:00, 10/14 Std., Pausen, Niedersachsen, Konten ab 30.11.2026 mit +14 Std.). Am PC
+   bearbeiten; das iPhone liest sie beim nächsten Öffnen der App, Fehler stehen mit
+   Zeilennummer unter *Employer version*.
 6. Uhr: Waybook einmal öffnen. Smart Stack (Krone auf dem Zifferblatt drehen) › *Bearbeiten* ›
    **+** › Waybook. Als Komplikation: Zifferblatt gedrückt halten › *Bearbeiten* ›
    *Komplikationen* › Waybook.

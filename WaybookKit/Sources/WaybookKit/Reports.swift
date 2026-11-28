@@ -149,8 +149,10 @@ public enum ReportBuilder {
             } else if !e.isWorkday {
                 d.type = .weekend
             }
-            d.target = e.target
-            d.overtime = e.overtime
+            // Days before the balance start weren't recorded with Waybook: no target, no overtime.
+            let counted = e.day >= engine.policies.balancesStart
+            d.target = counted ? e.target : 0
+            d.overtime = counted ? e.overtime : 0
             d.trip = e.isTripDay
             d.homeOffice = e.isHomeOffice
             switch kind {
@@ -172,7 +174,7 @@ public enum ReportBuilder {
                 d.travel = e.real.travel
                 d.breaks = e.real.breaks
                 d.total = e.real.active
-                d.separate = e.toSeparate
+                d.separate = counted ? e.toSeparate : 0
                 d.places = unique(active.compactMap { $0.placeID.flatMap { names[$0] } })
                 d.transport = unique(active.filter { $0.kind == .travel }.compactMap(\.transport))
                 d.notes = notes.filter { di.contains($0.date) && $0.transcriptState == .done }
