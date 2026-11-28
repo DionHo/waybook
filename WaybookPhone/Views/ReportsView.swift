@@ -119,9 +119,9 @@ struct EmployerSettingsSection: View {
                     .font(.footnote)
                     .foregroundStyle(.red)
             }
-            if model.settings.backupBookmark != nil {
-                Button("Read policy.yaml again", systemImage: "arrow.clockwise") { model.reloadPolicyFromFolder() }
-                Button("Put a policy.yaml template into the folder", systemImage: "doc.badge.plus") { model.writePolicyTemplate() }
+            if !model.backup.targets(model: model).isEmpty {
+                Button("Read policy.yaml again", systemImage: "arrow.clockwise") { Task { await model.reloadPolicyFromFolder() } }
+                Button("Put a policy.yaml template into the folder", systemImage: "doc.badge.plus") { Task { await model.writePolicyTemplate() } }
             }
             Picker("Weekend and holiday work", selection: Binding(get: { model.dayData.weekendDefault },
                                                                   set: { model.setWeekendDefault($0) })) {

@@ -368,8 +368,12 @@ Waybook/
 Backups run when the app is active; the Files provider may not allow writing in the
 background (section 12). iOS doesn't allow picking a folder inside third-party storage apps
 (Synology Drive, OneDrive): the folder is on the NAS itself, connected in Files over SMB, so
-the backup runs whenever the NAS is reachable. A one-off zip ("Create backup file") can be
-saved into any storage app.
+the backup runs whenever the NAS is reachable. Or, independent of the Files app, over
+WebDAV straight to the NAS (Synology WebDAV Server), also away from home; a self-signed NAS
+certificate is pinned on first use after the user confirms its fingerprint, the password
+stays in the keychain. A one-off zip ("Create backup file") can be saved into any storage
+app. Audio, tracks and motion are kept once (`Waybook/audio`, `tracks`, `motion`) and only
+new or grown files are copied.
 
 ### 8.2 Work log file
 

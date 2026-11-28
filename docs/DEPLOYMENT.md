@@ -119,6 +119,15 @@ anlegen, dich hinzufügen. Auf dem iPhone in **TestFlight** installieren; die Wa
    auch auf den PCs. Das Backup läuft einmal täglich beim Öffnen der App, sobald das NAS
    erreichbar ist (zu Hause; unterwegs nur per VPN). Für einmalige Sicherungen anderswohin
    (OneDrive …): *Create backup file* › *Save backup file…* › *In Dateien sichern*.
+   Ein Ordner *Auf meinem iPhone* geht auch (dann ist das Backup aber nur auf dem iPhone).
+   **Oder per WebDAV (auch unterwegs):** in DSM *Paket-Zentrum › WebDAV Server* installieren,
+   HTTPS einschalten (Port 5006). Am besten einen eigenen DSM-Benutzer anlegen, der nur den
+   Zielordner sieht. In Waybook *Settings › NAS (WebDAV)*: Adresse z. B.
+   `https://192.168.1.10:5006/home/Drive` (von außen über DDNS/Portfreigabe oder VPN),
+   Benutzer, Passwort › *Save and test*. Beim ersten Mal zeigt die App den Fingerabdruck des
+   NAS-Zertifikats (DSM: *Systemsteuerung › Sicherheit › Zertifikat*); nur im eigenen Netz
+   vertrauen. Das Passwort bleibt im Schlüsselbund des iPhones. Ordner und WebDAV können
+   beide aktiv sein; `policy.yaml` und die Monatsberichte laufen über beide.
    Darin legt Waybook `Waybook/backup`, `Waybook/logs` und `Waybook/reports` an.
    **Firmenregeln:** *Settings* › *Employer version* › *Put a policy.yaml template into the
    folder* legt `Waybook/config/policy.yaml` mit den Standardwerten an (35-Std.-Woche,

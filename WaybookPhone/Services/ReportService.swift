@@ -48,9 +48,9 @@ final class ReportService {
             let files = try create(.employer, from: first, to: last, model: model, into: dir)
                 + create(.real, from: first, to: last, model: model, into: dir)
             model.settings.lastReportMonth = AppModel.monthKey(first)
-            if model.settings.backupBookmark != nil {
+            Task {
                 do {
-                    try model.backup.saveReports(files, model: model)
+                    try await model.backup.saveReports(files, model: model)
                 } catch {
                     model.message = String(localized: "The reports were created but couldn't be copied to your folder: \(error.localizedDescription)")
                 }

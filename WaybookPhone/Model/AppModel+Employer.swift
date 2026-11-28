@@ -32,11 +32,11 @@ extension AppModel {
         policyIssues = parsed.1
     }
 
-    /// Takes over policy.yaml from the backup folder when it changed there.
-    func reloadPolicyFromFolder() {
-        guard !isDemo, settings.backupBookmark != nil else { return }
+    /// Takes over policy.yaml from the backup folder or the NAS when it changed there.
+    func reloadPolicyFromFolder() async {
+        guard !isDemo, !backup.targets(model: self).isEmpty else { return }
         do {
-            let text = try backup.readPolicy(model: self)
+            let text = try await backup.readPolicy(model: self)
             settings.policyError = nil
             guard let text else { return }
             let local = try? String(contentsOf: policyURL, encoding: .utf8)
@@ -50,9 +50,9 @@ extension AppModel {
         }
     }
 
-    func writePolicyTemplate() {
+    func writePolicyTemplate() async {
         do {
-            if try backup.writePolicyTemplate(model: self) {
+            if try await backup.writePolicyTemplate(model: self) {
                 message = String(localized: "policy.yaml with the defaults is now in Waybook/config in your folder. Edit it on the PC.")
             } else {
                 message = String(localized: "There already is a policy.yaml in Waybook/config. Waybook leaves it as it is.")

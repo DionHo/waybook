@@ -70,7 +70,7 @@ struct SettingsView: View {
             case .folder:
                 do {
                     try model.backup.setFolder(url, model: model)
-                    model.backup.backupNow(model: model)
+                    Task { await model.backup.backupFolder(model: model) }
                 } catch {
                     model.message = error.localizedDescription
                 }
@@ -177,12 +177,21 @@ struct SettingsView: View {
                 showImporter = true
             }
             if model.settings.backupBookmark != nil {
-                Button("Back up now", systemImage: "arrow.up.doc") { model.backup.backupNow(model: model) }
+                Button("Back up now", systemImage: "arrow.up.doc") { Task { await model.backup.backupFolder(model: model) } }
                 if let last = model.settings.lastBackup {
                     LabeledContent("Last backup", value: "\(Fmt.day(last)), \(Fmt.time(last))")
                 }
                 if let error = model.settings.lastBackupError {
                     Text(error).foregroundStyle(.red).font(.footnote)
+                }
+            }
+            NavigationLink {
+                WebDAVSettingsView()
+            } label: {
+                LabeledContent {
+                    Text(model.settings.webdavURL.isEmpty ? String(localized: "Off") : (URL(string: model.settings.webdavURL)?.host ?? ""))
+                } label: {
+                    Label("NAS (WebDAV)", systemImage: "externaldrive.connected.to.line.below")
                 }
             }
             Button(makingArchive ? String(localized: "Creating…") : String(localized: "Create backup file"), systemImage: "doc.zipper") {
@@ -205,7 +214,7 @@ struct SettingsView: View {
         } header: {
             Text("Backup")
         } footer: {
-            Text("iOS doesn't let apps write into folders of storage apps like Synology Drive or OneDrive. For a daily backup to your NAS: in Files, ••• › Connect to Server (smb://your-NAS), then choose a folder there, e.g. home › Drive › Waybook, which Synology Drive also syncs to your PCs. Waybook copies its data there once a day when you open it at home. The backup file can be saved anywhere, OneDrive too.")
+            Text("iOS doesn't let apps write into folders of storage apps like Synology Drive or OneDrive. Choose a folder on this iPhone, one on your NAS connected in Files (••• › Connect to Server), or set up the NAS over WebDAV, which also works away from home. Waybook copies its data once a day when you open it. The backup file can be saved anywhere, OneDrive too.")
         }
     }
 

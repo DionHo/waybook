@@ -109,6 +109,10 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   copy; parse problems are shown by line, the rest keeps defaults. Reports: `ReportBuilder`
   + `ReportFormat` (CSV) in the Kit, `ReportPDF` on the phone; monthly ones are created on
   opening the app from the 1st on (`ReportService.createMonthlyIfDue`).
+- Backups (`BackupService`) go through `BackupTarget`: `FolderTarget` (a Files folder by
+  security-scoped bookmark; iOS doesn't allow folders inside third-party storage apps) and
+  `WebDAVTarget` (`WebDAV.swift`: Keychain password, certificate pinned on first use). Both
+  carry backups, logs, reports and `config/policy.yaml`.
 - Settings structs decode tolerantly (every key optional): a new field must get a line in
   their `init(from:)`, or an update resets the owner's settings. `DayData` too.
 

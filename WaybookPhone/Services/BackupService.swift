@@ -1,15 +1,16 @@
 import Foundation
 import WaybookKit
 
-/// Copies the data into the folder chosen in the Files app (meant for Synology Drive):
+/// Backups, logs, reports and policy.yaml, to a folder (Files) and/or a WebDAV server:
 ///
-///     Waybook/backup/2026-11-28/   events.jsonl, overrides.json, places.json, notes.json, audio/
+///     Waybook/backup/2026-11-28/   events.jsonl, overrides.json, places.json, notes.json, …
+///     Waybook/audio/ tracks/ motion/   shared by all days; only new or grown files are copied
 ///     Waybook/logs/2026-11.log     complete work log of the month (not anonymised)
 ///     Waybook/reports/             monthly reports (PDF, CSV)
 ///     Waybook/config/policy.yaml   company policy, written on the PC, read here
 ///
-/// Runs when the app is active; File Provider folders often can't be written in the
-/// background.
+/// Runs when the app is active; neither File Provider folders nor a NAS are reliably there
+/// in the background.
 @MainActor
 final class BackupService {
     static let keep = 14
@@ -21,16 +22,26 @@ final class BackupService {
         model.settings.backupFolderName = url.lastPathComponent
     }
 
-    /// Backs up once a day when the app comes to the front.
-    func backupIfDue(model: AppModel) {
-        guard model.settings.backupBookmark != nil, !model.isDemo else { return }
-        if let last = model.settings.lastBackup, model.now.timeIntervalSince(last) < 20 * 3600 { return }
-        backupNow(model: model)
+    /// The configured places, folder first.
+    func targets(model: AppModel) -> [BackupTarget] {
+        var list: [BackupTarget] = []
+        if let bookmark = model.settings.backupBookmark { list.append(FolderTarget(bookmark: bookmark, model: model)) }
+        if let dav = WebDAVTarget(settings: model.settings) { list.append(dav) }
+        return list
     }
 
-    func backupNow(model: AppModel) {
+    /// Backs up once a day when the app comes to the front, to each target that is due.
+    func backupIfDue(model: AppModel) async {
+        guard !model.isDemo else { return }
+        let due = { (last: Date?) in last.map { model.now.timeIntervalSince($0) >= 20 * 3600 } ?? true }
+        if model.settings.backupBookmark != nil, due(model.settings.lastBackup) { await backupFolder(model: model) }
+        if WebDAVTarget(settings: model.settings) != nil, due(model.settings.lastWebdavBackup) { await backupWebDAV(model: model) }
+    }
+
+    func backupFolder(model: AppModel) async {
+        guard let bookmark = model.settings.backupBookmark else { return }
         do {
-            try run(model: model)
+            try await backup(to: FolderTarget(bookmark: bookmark, model: model), model: model)
             model.settings.lastBackup = model.now
             model.settings.lastBackupError = nil
         } catch {
@@ -38,174 +49,103 @@ final class BackupService {
         }
     }
 
-    private func run(model: AppModel) throws {
-        let folder = try openFolder(model: model)
-        defer { folder.stopAccessingSecurityScopedResource() }
+    func backupWebDAV(model: AppModel) async {
+        guard let dav = WebDAVTarget(settings: model.settings) else { return }
+        do {
+            try await backup(to: dav, model: model)
+            model.settings.lastWebdavBackup = model.now
+            model.settings.lastWebdavError = nil
+        } catch {
+            model.settings.lastWebdavError = error.localizedDescription
+        }
+    }
 
+    private func backup(to target: BackupTarget, model: AppModel) async throws {
+        try await target.open()
+        defer { target.close() }
         let fm = FileManager.default
-        let root = folder.appendingPathComponent("Waybook", isDirectory: true)
-        let backups = root.appendingPathComponent("backup", isDirectory: true)
-        let target = backups.appendingPathComponent(model.calendar.dayKey(model.now).description, isDirectory: true)
-        let logs = root.appendingPathComponent("logs", isDirectory: true)
-
-        var coordinationError: NSError?
-        var thrown: Error?
-        NSFileCoordinator().coordinate(writingItemAt: root, options: [], error: &coordinationError) { rootURL in
-            do {
-                try fm.createDirectory(at: target, withIntermediateDirectories: true)
-                try fm.createDirectory(at: logs, withIntermediateDirectories: true)
-                for file in model.store.dataFiles where fm.fileExists(atPath: file.path) {
-                    let dest = target.appendingPathComponent(file.lastPathComponent)
-                    try? fm.removeItem(at: dest)
-                    try fm.copyItem(at: file, to: dest)
+        let day = model.calendar.dayKey(model.now).description
+        try await target.makeDirectory("Waybook/backup/\(day)")
+        for file in model.store.dataFiles where fm.fileExists(atPath: file.path) {
+            try await target.write(Data(contentsOf: file), to: "Waybook/backup/\(day)/\(file.lastPathComponent)")
+        }
+        // Audio, tracks and motion grow by whole files: copy what's new or has grown.
+        for dir in [model.store.audioDirectory] + model.store.dataFolders where fm.fileExists(atPath: dir.path) {
+            let remoteDir = "Waybook/\(dir.lastPathComponent)"
+            try await target.makeDirectory(remoteDir)
+            let items = try await target.list(remoteDir)
+            let remote = Dictionary(items.map { ($0.name, $0.size) }, uniquingKeysWith: { a, _ in a })
+            for file in (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.fileSizeKey])) ?? [] {
+                let size = (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+                if remote[file.lastPathComponent] != size {
+                    try await target.write(Data(contentsOf: file), to: "\(remoteDir)/\(file.lastPathComponent)")
                 }
-                // GPS tracks and motion, one file per day: copy what's new or has grown.
-                for dir in model.store.dataFolders where fm.fileExists(atPath: dir.path) {
-                    let dest = root.appendingPathComponent(dir.lastPathComponent, isDirectory: true)
-                    try fm.createDirectory(at: dest, withIntermediateDirectories: true)
-                    for file in (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.fileSizeKey])) ?? [] {
-                        let out = dest.appendingPathComponent(file.lastPathComponent)
-                        let size = { (u: URL) in (try? u.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? -1 }
-                        if size(file) != size(out) {
-                            try? fm.removeItem(at: out)
-                            try fm.copyItem(at: file, to: out)
-                        }
-                    }
-                }
-                let audioDest = target.appendingPathComponent("audio", isDirectory: true)
-                try fm.createDirectory(at: audioDest, withIntermediateDirectories: true)
-                for file in (try? fm.contentsOfDirectory(at: model.store.audioDirectory, includingPropertiesForKeys: nil)) ?? [] {
-                    let dest = audioDest.appendingPathComponent(file.lastPathComponent)
-                    if !fm.fileExists(atPath: dest.path) { try fm.copyItem(at: file, to: dest) }
-                }
-                // This month's and last month's log, complete.
-                let thisMonth = model.calendar.monthInterval(containing: model.now)
-                let lastMonth = model.calendar.monthInterval(containing: thisMonth.start.addingTimeInterval(-3600))
-                for month in [lastMonth, thisMonth] {
-                    let text = WorkLogWriter(calendar: model.calendar, anonymizePrivate: false)
-                        .write(timeline: model.timeline, places: model.places, notes: model.notes, range: month,
-                               exportedAt: model.now, device: .phone)
-                    let key = model.calendar.dayKey(month.start)
-                    let name = String(format: "%04d-%02d.log", key.year, key.month)
-                    try text.write(to: logs.appendingPathComponent(name), atomically: true, encoding: .utf8)
-                }
-                // Keep the newest backups only.
-                let all = ((try? fm.contentsOfDirectory(atPath: backups.path)) ?? []).filter { DayKey($0) != nil }.sorted()
-                for old in all.dropLast(Self.keep) {
-                    try? fm.removeItem(at: backups.appendingPathComponent(old))
-                }
-                _ = rootURL
-            } catch {
-                thrown = error
             }
         }
-        if let coordinationError { throw coordinationError }
-        if let thrown { throw thrown }
+        // This month's and last month's log, complete.
+        try await target.makeDirectory("Waybook/logs")
+        let thisMonth = model.calendar.monthInterval(containing: model.now)
+        let lastMonth = model.calendar.monthInterval(containing: thisMonth.start.addingTimeInterval(-3600))
+        for month in [lastMonth, thisMonth] {
+            let text = WorkLogWriter(calendar: model.calendar, anonymizePrivate: false)
+                .write(timeline: model.timeline, places: model.places, notes: model.notes, range: month,
+                       exportedAt: model.now, device: .phone)
+            let key = model.calendar.dayKey(month.start)
+            try await target.write(Data(text.utf8), to: String(format: "Waybook/logs/%04d-%02d.log", key.year, key.month))
+        }
+        // Keep the newest backups only.
+        let days = try await target.list("Waybook/backup").filter { $0.isDirectory && DayKey($0.name) != nil }.map(\.name).sorted()
+        for old in days.dropLast(Self.keep) {
+            try await target.delete("Waybook/backup/\(old)")
+        }
     }
 
     // MARK: policy and reports
 
-    /// Waybook/config/policy.yaml; nil when there is none.
-    func readPolicy(model: AppModel) throws -> String? {
-        try withRoot(model: model) { (root: URL) throws -> String? in
-            let url = root.appendingPathComponent("config", isDirectory: true).appendingPathComponent("policy.yaml")
-            var text: String?
-            var readError: Error?
-            var coordinationError: NSError?
-            // Coordinated reading makes the file provider download the file first.
-            NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordinationError) { u in
-                guard FileManager.default.fileExists(atPath: u.path) else { return }
-                do {
-                    text = try String(contentsOf: u, encoding: .utf8)
-                } catch {
-                    readError = error
+    /// Waybook/config/policy.yaml from the first target that has one.
+    func readPolicy(model: AppModel) async throws -> String? {
+        var lastError: Error?
+        for target in targets(model: model) {
+            do {
+                try await target.open()
+                defer { target.close() }
+                if let data = try await target.read("Waybook/config/policy.yaml") {
+                    return String(decoding: data, as: UTF8.self)
                 }
+            } catch {
+                lastError = error
             }
-            if let coordinationError {
-                if coordinationError.domain == NSCocoaErrorDomain && coordinationError.code == NSFileReadNoSuchFileError { return nil }
-                throw coordinationError
-            }
-            if let readError { throw readError }
-            return text
         }
+        if let lastError { throw lastError }
+        return nil
     }
 
-    /// Puts the commented defaults into Waybook/config/policy.yaml unless a file is there.
+    /// Puts the commented defaults into Waybook/config/policy.yaml wherever there is none.
     /// Returns whether it wrote one.
-    func writePolicyTemplate(model: AppModel) throws -> Bool {
-        try withRoot(model: model) { (root: URL) throws -> Bool in
-            let dir = root.appendingPathComponent("config", isDirectory: true)
-            let url = dir.appendingPathComponent("policy.yaml")
-            var created = false
-            var thrown: Error?
-            var coordinationError: NSError?
-            NSFileCoordinator().coordinate(writingItemAt: url, options: [], error: &coordinationError) { u in
-                do {
-                    guard !FileManager.default.fileExists(atPath: u.path) else { return }
-                    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-                    try PolicySet.template.write(to: u, atomically: true, encoding: .utf8)
-                    created = true
-                } catch {
-                    thrown = error
-                }
+    func writePolicyTemplate(model: AppModel) async throws -> Bool {
+        var created = false
+        for target in targets(model: model) {
+            try await target.open()
+            defer { target.close() }
+            if try await target.read("Waybook/config/policy.yaml") == nil {
+                try await target.makeDirectory("Waybook/config")
+                try await target.write(Data(PolicySet.template.utf8), to: "Waybook/config/policy.yaml")
+                created = true
             }
-            if let coordinationError { throw coordinationError }
-            if let thrown { throw thrown }
-            return created
         }
+        return created
     }
 
-    /// Copies report files into Waybook/reports.
-    func saveReports(_ files: [URL], model: AppModel) throws {
-        try withRoot(model: model) { (root: URL) throws -> Void in
-            let dir = root.appendingPathComponent("reports", isDirectory: true)
-            var thrown: Error?
-            var coordinationError: NSError?
-            NSFileCoordinator().coordinate(writingItemAt: dir, options: [], error: &coordinationError) { u in
-                do {
-                    try FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
-                    for file in files {
-                        let dest = u.appendingPathComponent(file.lastPathComponent)
-                        try? FileManager.default.removeItem(at: dest)
-                        try FileManager.default.copyItem(at: file, to: dest)
-                    }
-                } catch {
-                    thrown = error
-                }
+    /// Copies report files into Waybook/reports on every target.
+    func saveReports(_ files: [URL], model: AppModel) async throws {
+        for target in targets(model: model) {
+            try await target.open()
+            defer { target.close() }
+            try await target.makeDirectory("Waybook/reports")
+            for file in files {
+                try await target.write(Data(contentsOf: file), to: "Waybook/reports/\(file.lastPathComponent)")
             }
-            if let coordinationError { throw coordinationError }
-            if let thrown { throw thrown }
         }
-    }
-
-    /// Runs `body` with the chosen folder's Waybook directory while access is granted.
-    private func withRoot<T>(model: AppModel, _ body: (URL) throws -> T) throws -> T {
-        let folder = try openFolder(model: model)
-        defer { folder.stopAccessingSecurityScopedResource() }
-        return try body(folder.appendingPathComponent("Waybook", isDirectory: true))
-    }
-
-    /// The chosen folder with access granted; the caller stops access. A folder on a NAS
-    /// (connected in Files over SMB) is only there on the home network: that's "not
-    /// reachable", tried again next time, not a broken choice.
-    private func openFolder(model: AppModel) throws -> URL {
-        guard let bookmark = model.settings.backupBookmark else { throw BackupError.noFolder }
-        var stale = false
-        let folder: URL
-        do {
-            folder = try URL(resolvingBookmarkData: bookmark, options: [], relativeTo: nil, bookmarkDataIsStale: &stale)
-        } catch {
-            throw BackupError.unreachable
-        }
-        guard folder.startAccessingSecurityScopedResource() else { throw BackupError.noAccess }
-        guard FileManager.default.fileExists(atPath: folder.path) else {
-            folder.stopAccessingSecurityScopedResource()
-            throw BackupError.unreachable
-        }
-        if stale, let fresh = try? folder.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) {
-            model.settings.backupBookmark = fresh
-        }
-        return folder
     }
 
     // MARK: backup as one file
@@ -251,5 +191,114 @@ final class BackupService {
             case .unreachable: return String(localized: "The backup folder isn't reachable right now (a NAS away from home?). Waybook tries again the next time you open it.")
             }
         }
+    }
+}
+
+struct RemoteItem {
+    var name: String
+    var size: Int
+    var isDirectory: Bool
+}
+
+/// A place for backups. Paths are relative to its root and use "/".
+@MainActor
+protocol BackupTarget {
+    /// Before a batch of operations; throws when the target can't be reached.
+    func open() async throws
+    func close()
+    /// Creates the folder and the ones above it; existing ones are fine.
+    func makeDirectory(_ path: String) async throws
+    func write(_ data: Data, to path: String) async throws
+    /// nil when the file isn't there.
+    func read(_ path: String) async throws -> Data?
+    /// Empty when the folder isn't there.
+    func list(_ path: String) async throws -> [RemoteItem]
+    func delete(_ path: String) async throws
+}
+
+/// A folder chosen in the Files app (On My iPhone, iCloud Drive, a server connected over SMB).
+@MainActor
+final class FolderTarget: BackupTarget {
+    private let bookmark: Data
+    private weak var model: AppModel?
+    private var folder: URL?
+
+    init(bookmark: Data, model: AppModel) {
+        self.bookmark = bookmark
+        self.model = model
+    }
+
+    /// A folder on a NAS is only there on the home network: that's "not reachable", tried
+    /// again next time, not a broken choice.
+    func open() async throws {
+        var stale = false
+        let url: URL
+        do {
+            url = try URL(resolvingBookmarkData: bookmark, options: [], relativeTo: nil, bookmarkDataIsStale: &stale)
+        } catch {
+            throw BackupService.BackupError.unreachable
+        }
+        guard url.startAccessingSecurityScopedResource() else { throw BackupService.BackupError.noAccess }
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            url.stopAccessingSecurityScopedResource()
+            throw BackupService.BackupError.unreachable
+        }
+        if stale, let fresh = try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) {
+            model?.settings.backupBookmark = fresh
+        }
+        folder = url
+    }
+
+    func close() {
+        folder?.stopAccessingSecurityScopedResource()
+        folder = nil
+    }
+
+    private func url(_ path: String) throws -> URL {
+        guard let folder else { throw BackupService.BackupError.noAccess }
+        return path.split(separator: "/").reduce(folder) { $0.appendingPathComponent(String($1)) }
+    }
+
+    /// Coordinated, so a file provider fetches or uploads around our access.
+    private func coordinated<T>(_ url: URL, writing: Bool, _ body: (URL) throws -> T) throws -> T {
+        var result: Result<T, Error>?
+        var coordinationError: NSError?
+        let c = NSFileCoordinator()
+        if writing {
+            c.coordinate(writingItemAt: url, options: [], error: &coordinationError) { u in result = Result { try body(u) } }
+        } else {
+            c.coordinate(readingItemAt: url, options: [], error: &coordinationError) { u in result = Result { try body(u) } }
+        }
+        if let coordinationError { throw coordinationError }
+        return try result!.get()
+    }
+
+    func makeDirectory(_ path: String) async throws {
+        let u = try url(path)
+        try coordinated(u, writing: true) { try FileManager.default.createDirectory(at: $0, withIntermediateDirectories: true) }
+    }
+
+    func write(_ data: Data, to path: String) async throws {
+        let u = try url(path)
+        try coordinated(u, writing: true) { try data.write(to: $0, options: .atomic) }
+    }
+
+    func read(_ path: String) async throws -> Data? {
+        let u = try url(path)
+        return try coordinated(u, writing: false) { FileManager.default.fileExists(atPath: $0.path) ? try Data(contentsOf: $0) : nil }
+    }
+
+    func list(_ path: String) async throws -> [RemoteItem] {
+        let u = try url(path)
+        let items = (try? FileManager.default.contentsOfDirectory(at: u, includingPropertiesForKeys: [.fileSizeKey, .isDirectoryKey])) ?? []
+        return items.map { item in
+            let values = try? item.resourceValues(forKeys: [.fileSizeKey, .isDirectoryKey])
+            return RemoteItem(name: item.lastPathComponent, size: values?.fileSize ?? 0, isDirectory: values?.isDirectory ?? false)
+        }
+    }
+
+    func delete(_ path: String) async throws {
+        let u = try url(path)
+        try coordinated(u, writing: true) { try? FileManager.default.removeItem(at: $0) }
     }
 }

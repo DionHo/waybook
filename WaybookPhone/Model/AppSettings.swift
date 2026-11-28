@@ -23,6 +23,13 @@ struct AppSettings: Codable, Equatable {
     var backupFolderName: String?
     var lastBackup: Date?
     var lastBackupError: String?
+    /// Backups to a WebDAV server (the NAS). The password is in the keychain.
+    var webdavURL = ""
+    var webdavUser = ""
+    /// SHA-256 of the NAS's own certificate, trusted by the user.
+    var webdavPinned: String?
+    var lastWebdavBackup: Date?
+    var lastWebdavError: String?
     /// When policy.yaml was last taken over from the folder, and why reading it failed.
     var policyLoadedAt: Date?
     var policyError: String?
@@ -66,6 +73,11 @@ extension AppSettings {
         backupFolderName = try? c.decodeIfPresent(String.self, forKey: .backupFolderName)
         lastBackup = try? c.decodeIfPresent(Date.self, forKey: .lastBackup)
         lastBackupError = try? c.decodeIfPresent(String.self, forKey: .lastBackupError)
+        webdavURL = (try? c.decodeIfPresent(String.self, forKey: .webdavURL)) ?? d.webdavURL
+        webdavUser = (try? c.decodeIfPresent(String.self, forKey: .webdavUser)) ?? d.webdavUser
+        webdavPinned = try? c.decodeIfPresent(String.self, forKey: .webdavPinned)
+        lastWebdavBackup = try? c.decodeIfPresent(Date.self, forKey: .lastWebdavBackup)
+        lastWebdavError = try? c.decodeIfPresent(String.self, forKey: .lastWebdavError)
         policyLoadedAt = try? c.decodeIfPresent(Date.self, forKey: .policyLoadedAt)
         policyError = try? c.decodeIfPresent(String.self, forKey: .policyError)
         monthlyReports = (try? c.decodeIfPresent(Bool.self, forKey: .monthlyReports)) ?? d.monthlyReports

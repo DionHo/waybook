@@ -211,6 +211,16 @@
         }
       }
     },
+    "Address": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse"
+          }
+        }
+      }
+    },
     "Allow location access": {
       "localizations": {
         "de": {
@@ -367,6 +377,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jetzt sichern"
+          }
+        }
+      }
+    },
+    "Backing up…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichere …"
           }
         }
       }
@@ -601,6 +621,16 @@
         }
       }
     },
+    "Check the address: it starts with https:// (or http:// at home).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe die Adresse: Sie beginnt mit https:// (oder zu Hause http://)."
+          }
+        }
+      }
+    },
     "Check the day": {
       "localizations": {
         "de": {
@@ -687,6 +717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bestätigt"
+          }
+        }
+      }
+    },
+    "Connected. Backups go there once a day.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbunden. Die Backups gehen einmal täglich dorthin."
           }
         }
       }
@@ -1251,6 +1291,16 @@
         }
       }
     },
+    "Forget the certificate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zertifikat vergessen"
+          }
+        }
+      }
+    },
     "From": {
       "localizations": {
         "de": {
@@ -1607,6 +1657,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stumm bis"
+          }
+        }
+      }
+    },
+    "NAS (WebDAV)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS (WebDAV)"
           }
         }
       }
@@ -2301,6 +2361,16 @@
         }
       }
     },
+    "Remove NAS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS entfernen"
+          }
+        }
+      }
+    },
     "Report": {
       "localizations": {
         "de": {
@@ -2407,6 +2477,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sichern"
+          }
+        }
+      }
+    },
+    "Save and test": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichern und testen"
           }
         }
       }
@@ -2711,6 +2791,16 @@
         }
       }
     },
+    "Synology: Package Center › WebDAV Server, with HTTPS (port 5006). The address is the folder that should hold the Waybook folder, e.g. /home/Drive, which Synology Drive syncs to your PCs. A DSM user with access to just that folder is safest. The password stays in this iPhone's keychain.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synology: Paket-Zentrum › WebDAV Server, mit HTTPS (Port 5006). Die Adresse ist der Ordner, in den der Waybook-Ordner soll, z. B. /home/Drive – den synchronisiert Synology Drive auf deine PCs. Am sichersten ist ein DSM-Benutzer, der nur diesen Ordner sieht. Das Passwort bleibt im Schlüsselbund dieses iPhones."
+          }
+        }
+      }
+    },
     "Take": {
       "localizations": {
         "de": {
@@ -2781,6 +2871,16 @@
         }
       }
     },
+    "Testing…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teste …"
+          }
+        }
+      }
+    },
     "Text": {
       "localizations": {
         "de": {
@@ -2817,6 +2917,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die %@ Std., die du gearbeitet hast, gehen auf das separate Konto."
+          }
+        }
+      }
+    },
+    "The NAS answered with error %lld.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das NAS hat mit Fehler %lld geantwortet."
+          }
+        }
+      }
+    },
+    "The NAS isn't reachable right now. Waybook tries again the next time you open it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das NAS ist gerade nicht erreichbar. Waybook versucht es beim nächsten Öffnen wieder."
+          }
+        }
+      }
+    },
+    "The NAS refused the user name or password.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das NAS hat Benutzername oder Passwort abgelehnt."
+          }
+        }
+      }
+    },
+    "The NAS shows a certificate this iPhone doesn't know yet. Check and trust it under Settings › NAS (WebDAV).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das NAS zeigt ein Zertifikat, das dieses iPhone noch nicht kennt. Unter Einstellungen › NAS (WebDAV) prüfen und vertrauen."
+          }
+        }
+      }
+    },
+    "The NAS shows its own certificate, which this iPhone can't check (usual for a NAS). Trust it only on your own network.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das NAS zeigt ein eigenes Zertifikat, das dieses iPhone nicht prüfen kann (bei einem NAS üblich). Vertraue ihm nur im eigenen Netz."
           }
         }
       }
@@ -3161,6 +3311,36 @@
         }
       }
     },
+    "Trust": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertrauen"
+          }
+        }
+      }
+    },
+    "Trust this certificate?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesem Zertifikat vertrauen?"
+          }
+        }
+      }
+    },
+    "Trusted certificate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertrautes Zertifikat"
+          }
+        }
+      }
+    },
     "Try again": {
       "localizations": {
         "de": {
@@ -3257,6 +3437,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Meinen Standort verwenden"
+          }
+        }
+      }
+    },
+    "User": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benutzer"
           }
         }
       }
@@ -3751,12 +3941,12 @@
         }
       }
     },
-    "iOS doesn't let apps write into folders of storage apps like Synology Drive or OneDrive. For a daily backup to your NAS: in Files, ••• › Connect to Server (smb://your-NAS), then choose a folder there, e.g. home › Drive › Waybook, which Synology Drive also syncs to your PCs. Waybook copies its data there once a day when you open it at home. The backup file can be saved anywhere, OneDrive too.": {
+    "iOS doesn't let apps write into folders of storage apps like Synology Drive or OneDrive. Choose a folder on this iPhone, one on your NAS connected in Files (••• › Connect to Server), or set up the NAS over WebDAV, which also works away from home. Waybook copies its data once a day when you open it. The backup file can be saved anywhere, OneDrive too.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS lässt Apps nicht in Ordner von Speicher-Apps wie Synology Drive oder OneDrive schreiben. Für ein tägliches Backup auf dein NAS: in Dateien ••• › Mit Server verbinden (smb://dein-NAS), dann dort einen Ordner wählen, z. B. home › Drive › Waybook – den synchronisiert Synology Drive auch auf deine PCs. Waybook kopiert seine Daten einmal täglich dorthin, wenn du die App zu Hause öffnest. Die Backup-Datei lässt sich überall sichern, auch in OneDrive."
+            "value": "iOS lässt Apps nicht in Ordner von Speicher-Apps wie Synology Drive oder OneDrive schreiben. Wähle einen Ordner auf diesem iPhone, einen auf deinem NAS, das in Dateien verbunden ist (••• › Mit Server verbinden), oder richte das NAS per WebDAV ein – das geht auch unterwegs. Waybook kopiert seine Daten einmal täglich, wenn du die App öffnest. Die Backup-Datei lässt sich überall sichern, auch in OneDrive."
           }
         }
       }
