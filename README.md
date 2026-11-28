@@ -1,0 +1,42 @@
+# Waybook
+
+Records work time, business trips and whereabouts on the iPhone and the Apple Watch,
+without any cloud service. Built for one person's needs: real hours stay on record, and
+(soon) an employer version is fitted to the company policy by configurable rules.
+
+<p>
+  <img src="docs/screenshots/phone-1-today.png" width="200" alt="Today: totals, running entry, timeline with a dictated note">
+  <img src="docs/screenshots/phone-4-trip-day.png" width="200" alt="A business trip day">
+  <img src="docs/screenshots/watch-1-list.png" width="150" alt="Watch: totals and actions">
+</p>
+
+<sub>Screenshots are rendered by CI in the simulators, in the app's demo mode.</sub>
+
+## What works (milestone 1)
+
+- **Automatic office time**: arriving at and leaving your workplaces starts and stops work
+  (geofences; positions stay on the phone).
+- **Manual actions** on phone and watch: work at a place, home office, business trip with
+  travel/work legs, pause/resume, stop. Shortcuts actions, e.g. an NFC tag on the desk
+  that toggles home office.
+- **Watch without the phone**: the watch keeps its own journal and sends it when the phone
+  is back. Smart Stack widget with Start/Stop and Dictate; complications with today's hours.
+- **Dictation** on watch or phone (German or English per note), transcribed on the iPhone
+  only. Prompts when work ends and after 3 h without a note, with limits so they don't nag.
+- **Review and correct**: detected entries are shown dashed; confirm, edit, split, merge,
+  delete, add; confirm a whole week at once.
+- **Backup** to a folder of your choice (e.g. Synology Drive) and a plain-text **work log**
+  (`docs/LOG-FORMAT.md`) for the PC companion, with corrections imported back.
+
+Next: trip and transport detection, the policy engine with the employer version and both
+balances, reports, the PC companion, holiday presentations. See `docs/SPEC.md`.
+
+## Building
+
+No Mac needed: GitHub Actions builds and tests everything (`.github/workflows/build.yml`)
+and ships to TestFlight on request (`testflight.yml`, setup in `docs/DEPLOYMENT.md`, German).
+The logic lives in `WaybookKit`, a Swift package that tests on Linux:
+
+```bash
+swift test --package-path WaybookKit
+```

@@ -91,6 +91,9 @@ jobs:
           test -d "$WIDGETS"
           test -f "$WATCH/PrivacyInfo.xcprivacy"
           test -f "$APP/PrivacyInfo.xcprivacy"
+          test -d "$APP/de.lproj"
+          test -d "$WATCH/de.lproj"
+          test -d "$WIDGETS/de.lproj"
           /usr/libexec/PlistBuddy -c "Print" "$WATCH/Info.plist"
           /usr/libexec/PlistBuddy -c "Print" "$WIDGETS/Info.plist"
           for b in "$APP" "$WATCH" "$WIDGETS"; do

@@ -26,10 +26,10 @@ struct StatusProvider: TimelineProvider {
         completion(current())
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<StatusEntry>) -> Void) {
+    func getTimeline(in context: Context, completion: @escaping (WidgetKit.Timeline<StatusEntry>) -> Void) {
         let entry = current()
         // Timers tick by themselves; the reload is for day changes and missed updates.
-        completion(Timeline(entries: [entry], policy: .after(entry.date.addingTimeInterval(15 * 60))))
+        completion(WidgetKit.Timeline(entries: [entry], policy: .after(entry.date.addingTimeInterval(15 * 60))))
     }
 
     private func current() -> StatusEntry {

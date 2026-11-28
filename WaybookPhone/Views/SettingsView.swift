@@ -270,6 +270,7 @@ struct PlaceEditor: View {
                 Button("Save") {
                     model.save(place: draft)
                     location.requestPermission()
+                    Task { _ = await model.prompts.requestPermission() }
                     dismiss()
                 }
                 .disabled(draft.name.trimmingCharacters(in: .whitespaces).isEmpty || !hasPosition)

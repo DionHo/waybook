@@ -1,0 +1,16 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSMicrophoneUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waybook nimmt deine diktierten Notizen auf. Die Aufnahmen bleiben auf deinen Geräten."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

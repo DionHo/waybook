@@ -69,7 +69,16 @@ final class WatchModel: ObservableObject {
     private func offerDictationAfterStop() {
         let decision = PromptPlanner.workEnd(endedAt: now, lastNoteAt: status.lastNoteAt, settings: PromptSettings(),
                                              calendar: calendar, now: now)
-        if decision == .now { showStopPrompt = true }
+        if decision == .now { presentLater { $0.showStopPrompt = true } }
+    }
+
+    /// Opening a sheet while another one is closing gets dropped by SwiftUI; wait for the
+    /// dismissal animation first.
+    func presentLater(_ change: @escaping (WatchModel) -> Void) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(600))
+            change(self)
+        }
     }
 
     func saveDictation(id: String, startedAt: Date, language: String, duration: TimeInterval, fileName: String) {

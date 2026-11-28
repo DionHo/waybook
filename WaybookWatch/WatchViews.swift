@@ -142,7 +142,7 @@ struct RunningSheet: View {
                     Button(role: .destructive) { act(.stop) } label: { Label("Stop", systemImage: "stop.fill") }
                     Button {
                         dismiss()
-                        model.showDictation = true
+                        model.presentLater { $0.showDictation = true }
                     } label: {
                         Label("Dictate", systemImage: "mic.fill")
                     }
@@ -172,7 +172,7 @@ struct StopPromptView: View {
                     .multilineTextAlignment(.center)
                 Button {
                     dismiss()
-                    model.showDictation = true
+                    model.presentLater { $0.showDictation = true }
                 } label: {
                     Label("Dictate", systemImage: "mic.fill")
                 }

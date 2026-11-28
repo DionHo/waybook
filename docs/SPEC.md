@@ -1,7 +1,7 @@
 # Waybook – Specification
 
-Status: **draft for review** (2026-11-28). Built from two rounds of questions and the
-choices on the UI sketch page. Section 13 lists the assumptions still to confirm.
+Status: **agreed** (2026-11-28). Built from two rounds of questions and the choices on the
+UI sketch page; the assumptions in section 13 were confirmed. Milestone 1 is being built.
 
 Waybook records where you are and what you work on, from the iPhone and the Apple Watch,
 without any cloud service. Out of that it produces two versions of your working time: the
@@ -479,7 +479,7 @@ Bundle IDs to register (`docs/DEPLOYMENT.md` will list the steps):
 | Synology Photos API is unofficial | Isolated adapter; Photos library always works |
 | No Mac: UI only visible in simulator screenshots and on the devices | Demo mode with launch arguments; screenshots in CI; small steps |
 
-## 13. Assumptions to confirm
+## 13. Assumptions (confirmed 2026-11-28)
 
 - **A1** Daily cap: 10 h on normal days and on trip days where you drove yourself at any
   point; 14 h on trip days without own driving.

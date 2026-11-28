@@ -1,0 +1,46 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSLocationAlwaysAndWhenInUseUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damit die Arbeitszeit von selbst startet und endet, muss Waybook auch bei geschlossener App merken, wann du an deinen Orten ankommst oder sie verlässt. Dein Standort bleibt auf diesem iPhone."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waybook merkt, wann du an deinen Arbeitsorten ankommst oder sie verlässt. Dein Standort bleibt auf diesem iPhone."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waybook nimmt deine diktierten Notizen auf. Die Aufnahmen bleiben auf deinen Geräten."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waybook wandelt deine Diktate auf diesem iPhone in Text um. Die Sprache wird nicht an Apple gesendet."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
