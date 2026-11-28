@@ -149,6 +149,8 @@ main { flex: 1; overflow: auto; padding: 18px; }
 .block.kind-private { background: var(--private); }
 .block.detected { opacity: 0.55; }
 .block.pc { background: var(--pc); }
+.block.described { background: color-mix(in srgb, var(--accent) 70%, transparent); }
+.block.note-dot { width: 4px !important; background: var(--accent); }
 .block.proposal-mark { background: none; border: 2px dashed var(--warn); top: -3px; bottom: -3px; }
 .hours { position: absolute; left: calc(16px + 58px); right: 16px; bottom: 6px; height: 14px; }
 .hours span { position: absolute; transform: translateX(-50%); font-size: 11px; color: var(--muted); }
@@ -178,7 +180,10 @@ main { flex: 1; overflow: auto; padding: 18px; }
 .entry .tags { grid-area: tags; display: flex; gap: 4px; flex-wrap: wrap; }
 .entry .actions, .proposal .actions { grid-area: actions; display: flex; gap: 6px; }
 .notes li { display: flex; gap: 10px; align-items: baseline; }
-.notes .time { font-variant-numeric: tabular-nums; color: var(--muted); width: 44px; }
+.notes .time { font-variant-numeric: tabular-nums; color: var(--muted); width: 44px; flex: none; }
+.note-text { display: flex; flex-direction: column; gap: 2px; }
+.piece { font-size: 12.5px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.time-input { width: 110px; flex: none; }
 
 form.inline { display: flex; gap: 8px; }
 form.inline input { flex: 1; }

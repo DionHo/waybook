@@ -4184,6 +4184,7 @@ dependencies = [
  "chrono",
  "chrono-tz",
  "iana-time-zone",
+ "regex",
  "serde",
  "serde_json",
  "sys-locale",

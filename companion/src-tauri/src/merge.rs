@@ -46,10 +46,13 @@ pub struct Proposal {
 #[serde(rename_all = "camelCase")]
 pub struct NoteView {
     pub id: Option<String>,
+    /// When it was written (or the time chosen for a past day).
     pub at: NaiveDateTime,
     pub lang: String,
     pub text: String,
     pub origin: &'static str,
+    /// The times the text refers to ("die letzte halbe Stunde …"); empty for a plain note.
+    pub pieces: Vec<crate::describe::Piece>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -192,13 +195,9 @@ impl<'a> Merge<'a> {
         let proposals = self.proposals_in(&entries, &activity);
         let mut notes: Vec<NoteView> = Vec::new();
         if let Some(log) = &self.phone {
-            notes.extend(log.notes.iter().filter(|n| n.at >= from && n.at < to).map(|n| NoteView {
-                id: n.id.clone(), at: n.at, lang: n.lang.clone(), text: n.text.clone(), origin: "phone",
-            }));
+            notes.extend(log.notes.iter().filter(|n| n.at >= from && n.at < to).map(|n| note_view(n, "phone")));
         }
-        notes.extend(self.store.state.notes.iter().map(|c| &c.item).filter(|n| n.at >= from && n.at < to).map(|n| {
-            NoteView { id: n.id.clone(), at: n.at, lang: n.lang.clone(), text: n.text.clone(), origin: "pc" }
-        }));
+        notes.extend(self.store.state.notes.iter().map(|c| &c.item).filter(|n| n.at >= from && n.at < to).map(|n| note_view(n, "pc")));
         notes.sort_by_key(|a| a.at);
         let worked = clip(&active_intervals(&entries, now), from, to);
         DayView {
@@ -482,6 +481,13 @@ impl Store {
     }
 }
 
+fn note_view(n: &Note, origin: &'static str) -> NoteView {
+    NoteView {
+        id: n.id.clone(), at: n.at, lang: n.lang.clone(), text: n.text.clone(), origin,
+        pieces: crate::describe::pieces(&n.text, n.at),
+    }
+}
+
 // MARK: intervals
 
 pub fn day_bounds(day: NaiveDate) -> Interval {
@@ -611,6 +617,7 @@ place office \"Office\" work-site 52.37590,9.73200 r150\n\
         assert_eq!(d.proposals[1].overlaps.as_deref(), Some("sb"));
         assert_eq!(d.worked_minutes, 4 * 60 + 3 * 60 + 45);
         assert_eq!(d.notes.len(), 1);
+        assert!(d.notes[0].pieces.is_empty());
     }
 
     #[test]

@@ -185,8 +185,16 @@ public enum ReportBuilder {
                 d.separate = counted ? e.toSeparate : 0
                 d.places = unique(active.compactMap { $0.placeID.flatMap { names[$0] } })
                 d.transport = unique(active.filter { $0.kind == .travel }.compactMap(\.transport))
+                // With the time written, or the times the description refers to.
                 d.notes = notes.filter { di.contains($0.date) && $0.transcriptState == .done }
-                    .sorted { $0.date < $1.date }.compactMap(\.text)
+                    .sorted { $0.date < $1.date }
+                    .compactMap { note -> String? in
+                        guard let text = note.text else { return nil }
+                        let pieces = DescriptionTimes.pieces(text, at: note.date, calendar: cal)
+                        guard !pieces.isEmpty else { return "\(ReportFormat.time(note.date, calendar: cal)) \(text)" }
+                        return pieces.map { "\(ReportFormat.time($0.start, calendar: cal))–\(ReportFormat.time($0.end, calendar: cal)) \($0.text)" }
+                            .joined(separator: " / ")
+                    }
                 d.unconfirmed = segs.contains { $0.state == .detected && !$0.isRunning }
             }
             days.append(d)

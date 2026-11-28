@@ -88,6 +88,10 @@ const de: Record<string, string> = {
   "{0} detected": "{0} erkannt",
   "{0} not sent": "{0} nicht gesendet",
   "h": "Std.",
+  "Notes": "Notizen",
+  "Written at": "Geschrieben um",
+  "Times like “the last half hour …, before that 2 hours …” are counted back from when it was written.":
+    "Angaben wie „die letzte halbe Stunde …, davor 2 Stunden …“ zählen ab dem Zeitpunkt, zu dem sie geschrieben wurden.",
 };
 
 const german = navigator.language.toLowerCase().startsWith("de");

@@ -2,6 +2,7 @@
 //! working on, and merges the iPhone's work log with what the PC saw. Everything stays in
 //! the user's app data folder; nothing goes over the network.
 
+pub mod describe;
 pub mod merge;
 pub mod store;
 pub mod worklog;

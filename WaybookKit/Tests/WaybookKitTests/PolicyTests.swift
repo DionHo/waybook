@@ -410,7 +410,7 @@ final class EmployerEngineTests: XCTestCase {
         XCTAssertEqual(minutes(real.separateAfter), 303)
         let realCSV = ReportFormat.csv(real, labels: ReportLabels(), calendar: cal)
         XCTAssertTrue(realCSV.contains("05:31;21:04"))
-        XCTAssertTrue(realCSV.contains("\"Workshop; Inbetriebnahme\""))
+        XCTAssertTrue(realCSV.contains("\"10:00 Workshop; Inbetriebnahme\""))
     }
 
     func testReportIgnoresDaysBeforeTheBalanceStart() {

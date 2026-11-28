@@ -52,12 +52,20 @@ export interface Proposal {
   overlaps: string | null;
 }
 
+export interface Piece {
+  start: string | null;
+  end: string | null;
+  text: string;
+}
+
 export interface NoteView {
   id: string | null;
   at: string;
   lang: string;
   text: string;
   origin: "phone" | "pc";
+  /** The times the text refers to; empty for a plain note. */
+  pieces: Piece[];
 }
 
 export interface DayView {

@@ -151,6 +151,7 @@ struct SegmentRow: View {
 }
 
 struct NoteRow: View {
+    @EnvironmentObject private var model: AppModel
     let note: Note
 
     var body: some View {
@@ -169,6 +170,12 @@ struct NoteRow: View {
                 case .done:
                     Text("„\(note.text ?? "")“")
                         .font(.callout)
+                    // "Die letzte halbe Stunde X, davor …": the times it refers to.
+                    ForEach(Array(pieces.enumerated()), id: \.offset) { _, piece in
+                        Text(verbatim: "\(span(piece)) \(piece.text)")
+                            .font(.caption)
+                            .foregroundStyle(.tint)
+                    }
                 case .pending:
                     Text("Transcribing…")
                         .font(.callout)
@@ -184,5 +191,14 @@ struct NoteRow: View {
             }
         }
         .contentShape(Rectangle())
+    }
+
+    private var pieces: [DescriptionPiece] {
+        guard let text = note.text, note.transcriptState == .done else { return [] }
+        return DescriptionTimes.pieces(text, at: note.date, calendar: model.calendar)
+    }
+
+    private func span(_ p: DescriptionPiece) -> String {
+        "\(p.start.map(Fmt.time) ?? "")–\(p.end.map(Fmt.time) ?? "")"
     }
 }

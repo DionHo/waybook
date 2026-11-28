@@ -20,8 +20,13 @@ let proposals: Proposal[] = [
   { start: `${today}T19:00:00`, end: `${today}T19:50:00`, kind: "gap", overlaps: null },
 ];
 const notes: NoteView[] = [
-  { id: "na", at: `${today}T09:00:00`, lang: "de", text: "Prüfstand-Auswertung mit Lieferant", origin: "phone" },
-  { id: "pc1", at: `${today}T19:10:00`, lang: "de", text: "Angebot Kunde Wolfsburg geprüft", origin: "pc" },
+  { id: "na", at: `${today}T09:00:00`, lang: "de", text: "Prüfstand-Auswertung mit Lieferant", origin: "phone", pieces: [] },
+  { id: "nb", at: `${today}T16:30:00`, lang: "de", origin: "phone",
+    text: "Die letzte halbe Stunde Angebot geschrieben, davor 2 Stunden Prüfstand 3 kalibriert",
+    pieces: [{ start: `${today}T13:30:00`, end: `${today}T15:30:00`, text: "Prüfstand 3 kalibriert" },
+             { start: `${today}T15:30:00`, end: `${today}T16:00:00`, text: "Angebot geschrieben" }] },
+  { id: "pc1", at: `${today}T19:50:00`, lang: "de", text: "Die letzte Stunde Angebot Kunde Wolfsburg geprüft", origin: "pc",
+    pieces: [{ start: `${today}T18:50:00`, end: `${today}T19:50:00`, text: "Angebot Kunde Wolfsburg geprüft" }] },
 ];
 const activity: [string, string][] = [
   [`${today}T07:40:00`, `${today}T08:30:00`], [`${today}T09:05:00`, `${today}T11:50:00`],

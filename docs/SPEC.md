@@ -150,6 +150,12 @@ separate balance.
   is kept until the transcript is confirmed (retention configurable).
 - A dictation attaches to the segment running at that time; a dictation about "the whole
   day" attaches to the day.
+- Every description keeps the minute it was recorded or typed. Time references in it are
+  resolved from that minute: "Die letzte halbe Stunde X, davor 2 Stunden Y" at 17:00 gives
+  X 16:30–17:00 and Y 14:30–16:30; also "von 9 bis 11 Uhr", "seit 14 Uhr", "danach eine
+  Stunde", English equivalents. The day views show the resolved times, the real report lists
+  them, and the text itself stays as dictated. Phone and PC share the rules
+  (`fixtures/descriptions/cases.json`).
 - The watch asks for a dictation **when work ends** and **after 3 h of work without a
   note**, with limits so the prompts don't nag:
   - no prompt if you dictated within the last hour (work end) or the last 3 h (3 h prompt);

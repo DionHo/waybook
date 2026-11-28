@@ -70,6 +70,29 @@ final class FixtureTests: XCTestCase {
         }
     }
 
+    func testDescriptionFixtures() throws {
+        let url = Self.fixtures.deletingLastPathComponent().appendingPathComponent("descriptions/cases.json")
+        guard let data = try? Data(contentsOf: url) else { throw XCTSkip("fixtures/ not mounted") }
+        struct Piece: Decodable, Equatable { var start: String?; var end: String?; var text: String }
+        struct Case: Decodable { var at: String; var text: String; var pieces: [Piece] }
+        let berlin = WaybookCalendar(timeZone: TimeZone(identifier: "Europe/Berlin")!)
+        func date(_ s: String) -> Date {
+            let day = DayKey(String(s.prefix(10)))!
+            let hm = s.suffix(5).split(separator: ":").map { Int($0)! }
+            return berlin.date(day, hour: hm[0], minute: hm[1])
+        }
+        func text(_ d: Date?) -> String? {
+            guard let d else { return nil }
+            let m = berlin.minutesSinceMidnight(d)
+            return "\(berlin.dayKey(d))T" + String(format: "%02d:%02d", m / 60, m % 60)
+        }
+        for c in try JSONDecoder().decode([Case].self, from: data) {
+            let got = DescriptionTimes.pieces(c.text, at: date(c.at), calendar: berlin)
+                .map { Piece(start: text($0.start), end: text($0.end), text: $0.text) }
+            XCTAssertEqual(got, c.pieces, c.text)
+        }
+    }
+
     func mirror(_ log: WorkLog, issues: [LogIssue]) -> FixtureLog {
         let tz = log.timeZoneID.flatMap(TimeZone.init(identifier:)) ?? TimeZone(identifier: "UTC")!
         let cal = WaybookCalendar(timeZone: tz)

@@ -34,7 +34,9 @@ behaviour.
   type-checks for Windows on Linux), Preact + TypeScript UI in `src/` with a browser mock
   (`mock.ts`).
 - `fixtures/worklog/` – log files and the parse result both the Swift and the Rust tests
-  must produce.
+  must produce. `fixtures/descriptions/cases.json` – time references in descriptions
+  ("die letzte halbe Stunde …"), resolved by `DescriptionTimes` (Swift) and `describe.rs`
+  (Rust) alike; add a case for every rule change, in both.
 - `docs/SPEC.md` – specification; `docs/usability/` – text prototypes for walkthroughs.
 
 ## Building and checking

@@ -136,8 +136,15 @@ function DayDetail({ ov, day, version, onChange, onDay }: {
   const [view, setView] = useState<DayView | null>(null);
   const [editing, setEditing] = useState<EntryInput | null>(null);
   const [note, setNote] = useState("");
+  const [noteTime, setNoteTime] = useState("17:00");
   useEffect(() => {
-    api.day(day).then(setView);
+    api.day(day).then((v) => {
+      setView(v);
+      // A past day's descriptions default to the end of its last activity.
+      const ends = [...v.entries.map((e) => e.end), ...v.activity.map(([, e]) => e)].filter(Boolean) as string[];
+      const last = ends.filter((e) => e.slice(0, 10) === day).sort().pop();
+      setNoteTime(last ? hm(last) : "17:00");
+    });
   }, [day, version]);
   if (!view) return null;
 
@@ -216,7 +223,12 @@ function DayDetail({ ov, day, version, onChange, onDay }: {
           {view.notes.map((n) => (
             <li>
               <span class="time">{hm(n.at)}</span>
-              <span>„{n.text}“</span>
+              <span class="note-text">
+                „{n.text}“
+                {n.pieces.map((p) => (
+                  <span class="piece">{p.start ? hm(p.start) : ""}–{hm(p.end)} {p.text}</span>
+                ))}
+              </span>
               {n.origin === "pc" && <span class="pill">PC</span>}
             </li>
           ))}
@@ -224,12 +236,19 @@ function DayDetail({ ov, day, version, onChange, onDay }: {
         <form class="inline" onSubmit={(ev) => {
           ev.preventDefault();
           if (!note.trim()) return;
-          const at = day === ov.today ? null : `${day}T12:00:00`;
+          // Today: the moment of writing. A past day: the time the text speaks from, so
+          // "die letzte Stunde …" lands where it belongs.
+          const at = day === ov.today ? null : `${day}T${noteTime}:00`;
           api.addNote(note, at).then(() => { setNote(""); onChange(); });
         }}>
           <input value={note} placeholder={t("What did you work on?")} onInput={(e) => setNote((e.target as HTMLInputElement).value)} />
+          {day !== ov.today && (
+            <input type="time" class="time-input" aria-label={t("Written at")} value={noteTime}
+                   onInput={(e) => setNoteTime((e.target as HTMLInputElement).value)} />
+          )}
           <button type="submit">{t("Add")}</button>
         </form>
+        <p class="muted small">{t("Times like “the last half hour …, before that 2 hours …” are counted back from when it was written.")}</p>
       </div>
 
       {editing && <EntryEditor day={day} entry={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); onChange(); }} />}
@@ -279,6 +298,15 @@ function TimelineBar({ view }: { view: DayView }) {
         <span class="lane-label">iPhone</span>
         <div class="track">
           {view.entries.map((e) => <div class={`block kind-${e.kind} ${e.state === "detected" ? "detected" : ""}`} style={pos(e.start, e.end ?? e.start)} />)}
+        </div>
+      </div>
+      <div class="lane">
+        <span class="lane-label">{t("Notes")}</span>
+        <div class="track">
+          {view.notes.flatMap((n) => n.pieces).filter((p) => p.start && p.end).map((p) => (
+            <div class="block described" title={p.text} style={pos(p.start!, p.end!)} />
+          ))}
+          {view.notes.filter((n) => n.pieces.length === 0).map((n) => <div class="block note-dot" title={n.text} style={pos(n.at, n.at)} />)}
         </div>
       </div>
       <div class="lane">

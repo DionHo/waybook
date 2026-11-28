@@ -27,6 +27,7 @@ chrono-tz = "0.10"
 iana-time-zone = "0.1"
 uuid = { version = "1", features = ["v4"] }
 sys-locale = "0.3"
+regex = "1"
 waybook-activity = { path = "activity" }
 
 [profile.release]
