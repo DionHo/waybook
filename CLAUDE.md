@@ -34,6 +34,8 @@ behaviour.
   type-checks for Windows on Linux), `calendar.rs` (tables, .ics) and `outlook.rs`
   (PowerShell/COM), `describe.rs` (description times). Preact + TypeScript UI in `src/`
   (`app.tsx`, `calendar.tsx`, `map.tsx` with Leaflet) with a browser mock (`mock.ts`).
+- `companion-vscode/` – the VS Code extension that hands the companion's prompts to GitHub
+  Copilot (`vscode.lm`), listening on 127.0.0.1 with a token file in `~/.waybook/`.
 - `fixtures/worklog/` – log files and the parse result both the Swift and the Rust tests
   must produce. `fixtures/descriptions/cases.json` – time references in descriptions
   ("die letzte halbe Stunde …"), resolved by `DescriptionTimes` (Swift) and `describe.rs`
@@ -70,7 +72,8 @@ librsvg2-dev libxdo-dev` from apt): `cd companion && npm ci && npm run build`,
 `cargo check --target x86_64-pc-windows-msvc` in `src-tauri/activity` for the Win32 code,
 `npx tauri build --no-bundle` for a binary (runs under `xvfb-run dbus-run-session`).
 `npx vite` serves the UI with the mock backend for browser checks. CI:
-`.github/workflows/companion.yml` builds `Waybook.exe` and `Waybook.AppImage` as artifacts.
+`.github/workflows/companion.yml` builds `Waybook.exe`, `Waybook.AppImage` and the
+extension's `.vsix` (`cd companion-vscode && npm ci && npm run package`) as artifacts.
 
 A compile error costs a full CI round trip (~5–10 min): keep changes small, stay with APIs
 that exist on iOS 26 / watchOS 26, read the surrounding code before editing. Swift
@@ -136,9 +139,10 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
 - Milestones 3a (companion: tracking, prompt, merge, file export) and 3b (calendar from
   Copilot/files/classic Outlook, map review) are built; not tried on the work PC yet. The
   phone keeps `pc…` ids on import from 0.3.2 on and resolves description times from 0.3.3.
-  3c in progress: the Wi-Fi exchange (pairing QR, AES-GCM, `exchange.rs` /
-  `PCExchange.swift`) and the QR series are built (phone 0.3.6); next the VS Code bridge
-  and label suggestions. Holidays (milestone 4) not built; padding
+  3c is built: the Wi-Fi exchange (pairing QR, AES-GCM, `exchange.rs` /
+  `PCExchange.swift`), the QR series (phone 0.3.6), the VS Code bridge
+  (`companion-vscode/`, a .vsix from companion.yml) and label suggestions (`labels.rs`,
+  `topics.tsx`). None of it has run on the work PC or with a real Copilot yet. Holidays (milestone 4) not built; padding
   breaks around calendar meetings wait for the PC calendar.
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
   confirmed in the signed watch app and widget). App Store Connect warns that uploads need

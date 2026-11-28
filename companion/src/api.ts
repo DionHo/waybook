@@ -11,6 +11,7 @@ export interface Settings {
   idleMinutes: number;
   minProposalMinutes: number;
   sendCalendar: boolean;
+  llm: boolean;
 }
 
 export interface CalEvent {
@@ -175,6 +176,11 @@ export const api = {
   exchangeStart: () => call<{ code: string; url: string }>("exchange_start"),
   exchangeStop: () => call<void>("exchange_stop"),
   exportQr: () => call<string[]>("export_qr"),
+  labelsPrepare: (from: string, to: string) =>
+    call<{ prompt: string; items: { n: number; kind: string; start: string; end: string; text: string }[] }>("labels_prepare", { from, to }),
+  labelsAsk: (prompt: string) => call<{ text: string; model: string }>("labels_ask", { prompt }),
+  labelsSuggest: (from: string, to: string, answer: string) => call<unknown[]>("labels_suggest", { from, to, answer }),
+  labelsApply: (changes: { id: string; label: string }[]) => call<number>("labels_apply", { changes }),
   savePlace: (place: PlaceInput) => call<string>("save_place", { place }),
 };
 

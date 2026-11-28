@@ -408,6 +408,27 @@ impl Store {
         }
     }
 
+    /// Sets an entry's label, keeping everything else (phone entries become changes).
+    pub fn set_label(&mut self, id: &str, label: &str) -> Result<(), String> {
+        let label = Some(label.trim().to_string()).filter(|l| !l.is_empty());
+        if let Some(c) = self.state.added.iter_mut().find(|c| c.item.id.as_deref() == Some(id)) {
+            c.item.label = label;
+            c.exported_at = None;
+        } else {
+            let mut seg = self.state.edits.get(id).map(|c| c.item.clone()).or_else(|| self.phone_segment(id)).ok_or("Entry not found")?;
+            if seg.end.is_none() {
+                return Err("A running entry can't be changed.".into());
+            }
+            seg.label = label;
+            if seg.state.as_deref() == Some("detected") {
+                seg.state = Some("edited".into());
+            }
+            self.state.edits.insert(id.to_string(), Change::new(seg));
+        }
+        self.save();
+        Ok(())
+    }
+
     pub fn delete_entry(&mut self, id: &str) {
         if id.starts_with("pc") {
             self.state.added.retain(|c| c.item.id.as_deref() != Some(id));

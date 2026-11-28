@@ -223,6 +223,7 @@ label.check { display: flex; align-items: center; gap: 8px; }
 .steps { margin: 0; padding-left: 20px; }
 .question { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 0; font: 13px/1.4 ui-monospace, Consolas, monospace; }
 textarea { font: 13px/1.4 ui-monospace, Consolas, monospace; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; resize: vertical; }
+.question.tall { max-height: 260px; overflow: auto; }
 .cal-day { display: flex; flex-direction: column; gap: 2px; }
 .cal-day ul { list-style: none; margin: 0 0 6px; padding: 0; }
 .cal-day .time { font-variant-numeric: tabular-nums; color: var(--muted); display: inline-block; width: 100px; }

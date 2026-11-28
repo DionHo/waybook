@@ -5,6 +5,7 @@
 pub mod calendar;
 pub mod describe;
 pub mod exchange;
+pub mod labels;
 pub mod merge;
 mod outlook;
 pub mod store;
@@ -412,7 +413,44 @@ fn export_qr(app: AppHandle, state: tauri::State<'_, Shared>) -> Vec<String> {
     let (text, _) = core.store.export(current, Utc::now());
     drop(core);
     let _ = app.emit("changed", ());
-    exchange::qr_chunks(&text, 600)
+    exchange::qr_chunks(&text, 420)
+}
+
+#[tauri::command]
+fn labels_prepare(state: tauri::State<'_, Shared>, from: NaiveDate, to: NaiveDate) -> labels::Prepared {
+    let core = state.lock();
+    labels::prepare(&Merge::new(&core.store, None, Utc::now()), from, to, is_german())
+}
+
+/// Sends the previewed text to Copilot through VS Code; runs off the UI thread.
+#[tauri::command]
+async fn labels_ask(prompt: String) -> Result<labels::BridgeAnswer, String> {
+    tauri::async_runtime::spawn_blocking(move || labels::ask_vscode(&prompt)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+fn labels_suggest(state: tauri::State<'_, Shared>, from: NaiveDate, to: NaiveDate, answer: String) -> Result<Vec<labels::Suggestion>, String> {
+    let core = state.lock();
+    let m = Merge::new(&core.store, None, Utc::now());
+    let items = labels::items(&m, from, to);
+    labels::suggest(&m.entries(), &items, &answer)
+}
+
+#[derive(serde::Deserialize)]
+struct LabelChange {
+    id: String,
+    label: String,
+}
+
+#[tauri::command]
+fn labels_apply(app: AppHandle, state: tauri::State<'_, Shared>, changes: Vec<LabelChange>) -> Result<usize, String> {
+    let mut core = state.lock();
+    for c in &changes {
+        core.store.set_label(&c.id, &c.label)?;
+    }
+    drop(core);
+    let _ = app.emit("changed", ());
+    Ok(changes.len())
 }
 
 #[tauri::command]
@@ -648,7 +686,8 @@ pub fn run() {
             overview, day, days, import_phone_log, save_entry, delete_entry, confirm_entries, accept_proposal,
             dismiss_proposal, add_note, recent_descriptions, export_log, save_export, show_in_folder, read_text_file,
             pause_tracking, resume_tracking, save_settings, prompt_later, open_main, calendar_import,
-            calendar_outlook, calendar_events, places, save_place, exchange_start, exchange_stop, export_qr
+            calendar_outlook, calendar_events, places, save_place, exchange_start, exchange_stop, export_qr, labels_prepare, labels_ask, labels_suggest,
+            labels_apply
         ])
         .run(tauri::generate_context!())
         .expect("error while running Waybook");

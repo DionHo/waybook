@@ -28,11 +28,13 @@ pub struct Settings {
     pub min_proposal_minutes: i64,
     /// Calendar entries go to the phone as descriptions ("09:00–10:30 Title (Kalender)").
     pub send_calendar: bool,
+    /// Topic suggestions through Copilot (VS Code or M365); off hides them.
+    pub llm: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { prompt_minutes: 30, prompts: true, idle_minutes: 5, min_proposal_minutes: 10, send_calendar: true }
+        Settings { prompt_minutes: 30, prompts: true, idle_minutes: 5, min_proposal_minutes: 10, send_calendar: true, llm: true }
     }
 }
 

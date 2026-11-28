@@ -530,8 +530,13 @@ Bundle IDs to register (`docs/DEPLOYMENT.md` will list the steps):
      to the phone as descriptions ("09:00–10:30 Title (Kalender)", stable `pc` ids, sent
      once), and meetings nobody recorded are proposed for a decision; map review on
      OpenStreetMap (move, rename, add work places; sent as `place` lines).
-   - **3c**: QR codes and local Wi-Fi (both sides); VS Code Copilot bridge, label
-     suggestions.
+   - **3c**: QR codes and local Wi-Fi (both sides, see 8.3); VS Code Copilot bridge
+     (`companion-vscode/`: a server on 127.0.0.1 that only the companion can call, with a
+     token in `~/.waybook/vscode-bridge.json`) and label suggestions: the companion shows
+     the exact text (numbered descriptions and meeting titles with day and time, no places),
+     asks Copilot through VS Code or offers it for M365 Copilot, and turns the answer into
+     a label per work entry (the label covering most of its time), reviewed before it is
+     applied and sent to the phone like any other change.
 4. **Holidays**
    - holiday mode, diary, Photos + Synology Photos;
    - HTML5 story and slideshow with pre-rendered maps.

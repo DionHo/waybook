@@ -6,10 +6,11 @@ import { addDays, combine, dayLabel, duration, hm, minutesBetween, stamp } from 
 import { t } from "./i18n";
 import { MapPane } from "./map";
 import { QrSequence, WifiExchange } from "./qr";
+import { TopicsPane } from "./topics";
 
-type Tab = "days" | "calendar" | "map" | "exchange" | "settings";
-const tabs: Tab[] = ["days", "calendar", "map", "exchange", "settings"];
-const tabName: Record<Tab, string> = { days: "Days", calendar: "Calendar", map: "Map", exchange: "Exchange", settings: "Settings" };
+type Tab = "days" | "calendar" | "topics" | "map" | "exchange" | "settings";
+const tabs: Tab[] = ["days", "calendar", "topics", "map", "exchange", "settings"];
+const tabName: Record<Tab, string> = { days: "Days", calendar: "Calendar", topics: "Topics", map: "Map", exchange: "Exchange", settings: "Settings" };
 
 const kindName: Record<Kind, string> = { work: "Work", travel: "Travel", break: "Break", private: "Private" };
 
@@ -70,6 +71,7 @@ export function App() {
         {tab === "days" && <Days ov={ov} version={version} onChange={refresh} />}
         {tab === "calendar" && <CalendarPane ov={ov} version={version} onChange={refresh} />}
         {tab === "map" && <MapPane version={version} onChange={refresh} />}
+        {tab === "topics" && <TopicsPane ov={ov} onChange={refresh} />}
         {tab === "exchange" && <Exchange ov={ov} onChange={refresh} dropped={dropped} onDroppedUsed={() => setDropped(null)} />}
         {tab === "settings" && <SettingsPane ov={ov} onChange={refresh} />}
       </main>
@@ -534,6 +536,10 @@ function SettingsPane({ ov, onChange }: { ov: Overview; onChange: () => void }) 
       <label class="check">
         <input type="checkbox" checked={s.sendCalendar} onChange={(e) => update({ sendCalendar: (e.target as HTMLInputElement).checked })} />
         {t("Send meetings to the iPhone as descriptions")}
+      </label>
+      <label class="check">
+        <input type="checkbox" checked={s.llm} onChange={(e) => update({ llm: (e.target as HTMLInputElement).checked })} />
+        {t("Topic suggestions through Copilot (VS Code or M365)")}
       </label>
       {autostart !== null && (
         <label class="check">

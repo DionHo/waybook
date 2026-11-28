@@ -4,7 +4,7 @@
 import type { CalEvent, DayView, Entry, NoteView, Overview, PlaceView, Proposal, Settings } from "./api";
 
 const today = "2026-12-01";
-let settings: Settings = { promptMinutes: 30, prompts: true, idleMinutes: 5, minProposalMinutes: 10, sendCalendar: true };
+let settings: Settings = { promptMinutes: 30, prompts: true, idleMinutes: 5, minProposalMinutes: 10, sendCalendar: true, llm: true };
 
 const entries: Entry[] = [
   { id: "sa", start: `${today}T08:00:00`, end: `${today}T12:00:00`, kind: "work", at: "office", placeName: "Office",
@@ -91,6 +91,14 @@ export async function mock(cmd: string, a: Record<string, unknown>): Promise<unk
     case "calendar_import": return { count: 3, from: a.from, to: a.to, issues: [] };
     case "calendar_outlook": throw "Reading Outlook works only on Windows with classic Outlook.";
     case "places": return places;
+    case "labels_prepare": return {
+      prompt: "Ordne Arbeitszeit Themen zu. Unten stehen nummerierte Beschreibungen und Termine.\nFasse sie zu wenigen kurzen Themen zusammen (2–4 Wörter, z. B. Projekt, Kunde oder Tätigkeit).\nAntworte nur mit JSON in dieser Form: {\"labels\":[{\"label\":\"Thema\",\"items\":[1,2]}]}\nJede Nummer höchstens einmal; Nummern ohne erkennbares Thema weglassen.\nBisher verwendete Themen (gern wiederverwenden): Prüfstand 3\n\n1. [Tue 01.12. 08:30–09:00] Prüfstand-Auswertung mit Lieferant\n2. [Tue 01.12. 09:00–10:00, Termin] Jour fixe Prüfstand\n3. [Tue 01.12. 14:00–16:00] Prüfstand 3 kalibriert\n4. [Tue 01.12. 16:00–16:30] Angebot geschrieben\n5. [Tue 01.12. 18:50–19:50] Angebot Kunde Wolfsburg geprüft",
+      items: [1, 2, 3, 4, 5].map((n) => ({ n, kind: "note", start: "", end: "", text: "" })) };
+    case "labels_suggest": return [
+      { entryId: "sa", start: `${today}T08:00:00`, end: `${today}T12:00:00`, kind: "work", current: null, label: "Prüfstand 3", minutes: 90 },
+      { entryId: "pc2", start: `${today}T19:00:00`, end: `${today}T19:50:00`, kind: "work", current: null, label: "Angebot Wolfsburg", minutes: 50 },
+    ];
+    case "labels_ask": throw "VS Code with the Waybook extension isn't running. Start VS Code, or copy the text for M365 Copilot.";
     case "exchange_start": return { code: "WBX1 http://192.168.178.24:51734 DFRRQDavAFTF_Sevz4PsK_rYQmbMxIrjAZZpyEJy3wE 0123456789abcdef0123456789abcdef", url: "http://192.168.178.24:51734" };
     case "export_qr": return Array.from({ length: 4 }, (_, i) => `WB1:a1b2c3:${i + 1}:4:${"IyB3YXlib29rIGxvZyB2MQo".repeat(25)}`);
     case "save_place": return "pc1";

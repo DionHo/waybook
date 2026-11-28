@@ -1,0 +1,39 @@
+{
+  "name": "waybook-copilot-bridge",
+  "displayName": "Waybook Copilot Bridge",
+  "description": "Lets the Waybook PC companion ask GitHub Copilot for topic suggestions, on this computer only.",
+  "version": "0.1.0",
+  "publisher": "dionho",
+  "license": "UNLICENSED",
+  "private": true,
+  "repository": { "type": "git", "url": "https://github.com/DionHo/waybook" },
+  "engines": { "vscode": "^1.95.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "waybook.bridge.status", "title": "Waybook: Bridge status" }
+    ],
+    "configuration": {
+      "title": "Waybook",
+      "properties": {
+        "waybook.bridge.port": {
+          "type": "number",
+          "default": 47619,
+          "description": "Port on 127.0.0.1 the Waybook companion connects to."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "package": "tsc -p . && vsce package --no-dependencies --allow-missing-repository -o waybook-copilot-bridge.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.0",
+    "@types/vscode": "1.95.0",
+    "@vscode/vsce": "3.2.1",
+    "typescript": "5.9.3"
+  }
+}

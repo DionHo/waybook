@@ -1,14 +1,15 @@
 name: Companion
 
 # The PC companion (companion/): Rust and UI checks, a portable Windows .exe and an Ubuntu
-# AppImage as artifacts. Runs when the companion, the shared fixtures or this file change.
+# AppImage as artifacts; the VS Code extension (companion-vscode/) as a .vsix. Runs when
+# they, the shared fixtures or this file change.
 on:
   workflow_dispatch:
   push:
     branches: ['main', 'claude/**']
-    paths: ['companion/**', 'fixtures/**', '.github/workflows/companion.yml']
+    paths: ['companion/**', 'companion-vscode/**', 'fixtures/**', '.github/workflows/companion.yml']
   pull_request:
-    paths: ['companion/**', 'fixtures/**', '.github/workflows/companion.yml']
+    paths: ['companion/**', 'companion-vscode/**', 'fixtures/**', '.github/workflows/companion.yml']
 
 permissions:
   contents: read
@@ -18,6 +19,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  vscode:
+    name: VS Code extension (.vsix)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: companion-vscode
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: companion-vscode/package-lock.json
+      - run: npm ci
+      - run: npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waybook-copilot-bridge
+          path: companion-vscode/waybook-copilot-bridge.vsix
+          retention-days: 30
+
   build:
     name: ${{ matrix.name }}
     strategy:

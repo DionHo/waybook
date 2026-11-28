@@ -70,7 +70,7 @@ export function QrSequence({ onChange }: { onChange: () => void }) {
   const [chunks, setChunks] = useState<string[]>([]);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const qr = useQr(chunks.length ? chunks[index] : null, 320);
+  const qr = useQr(chunks.length ? chunks[index] : null, 360);
 
   useEffect(() => {
     if (chunks.length < 2 || paused) return;
@@ -84,7 +84,7 @@ export function QrSequence({ onChange }: { onChange: () => void }) {
       <p class="muted small">{t("No shared network: the corrections run as a series of codes; hold the iPhone's scanner (Settings › Exchange with PC) in front of the screen until all are collected.")}</p>
       {chunks.length > 0 ? (
         <div class="pairing">
-          {qr && <img src={qr} width={320} height={320} alt={t("Code {0} of {1}", index + 1, chunks.length)} />}
+          {qr && <img src={qr} width={360} height={360} alt={t("Code {0} of {1}", index + 1, chunks.length)} />}
           <p class="muted small">{t("Code {0} of {1}", index + 1, chunks.length)}</p>
           <div class="row">
             <button class="small" onClick={() => setIndex((index + chunks.length - 1) % chunks.length)}>‹</button>

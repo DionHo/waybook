@@ -190,6 +190,15 @@ Karte: *Karte* zeigt die Arbeitsorte und Kunden vom iPhone auf OpenStreetMap (nu
 Kartenkacheln kommen aus dem Netz). Nadel ziehen verschiebt, Klick benennt um, Doppelklick
 legt einen neuen Arbeitsort an; Änderungen gehen mit der nächsten Datei ans iPhone.
 
+Themen (optional, GitHub Copilot über VS Code): aus demselben Workflow-Lauf das Artefakt
+`waybook-copilot-bridge` laden, in VS Code *Erweiterungen › … › Aus VSIX installieren* und
+`waybook-copilot-bridge.vsix` wählen. VS Code fragt beim ersten Mal, ob die Erweiterung
+Copilot-Modelle nutzen darf. Im Begleiter *Themen*: Zeitraum wählen, prüfen, was gesendet
+würde (nur Beschreibungen und Termintitel mit Zeiten), *Copilot in VS Code fragen* – oder
+*Für M365 Copilot kopieren* und die Antwort einfügen. Die Vorschläge pro Eintrag lassen sich
+ändern oder abwählen; übernommene Themen gehen mit dem nächsten Austausch ans iPhone. In
+den Einstellungen abschaltbar.
+
 Austausch mit dem iPhone über WLAN: im Begleiter *Austausch › Kopplungscode zeigen*, auf
 dem iPhone *Settings › Exchange with PC* und den Code scannen. Das Protokoll des iPhones
 kommt zum PC, die Korrekturen gehen zurück (verschlüsselt, ein Schritt), danach zeigt das
