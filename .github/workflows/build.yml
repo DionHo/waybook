@@ -100,6 +100,75 @@ jobs:
           codesign -d --entitlements - "$WATCH" 2>&1 | grep -q "group.io.github.dionho.waybook"
           codesign -d --entitlements - "$WIDGETS" 2>&1 | grep -q "group.io.github.dionho.waybook"
 
+      # The simulators have no GPS, microphone or watch pairing; the demo mode (-WaybookDemo)
+      # shows the walkthrough week with a frozen clock. This is the only place the UI gets
+      # rendered without a device.
+      - name: Screenshots from the simulators
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          OUT="$RUNNER_TEMP/screenshots"
+          mkdir -p "$OUT"
+          PRODUCTS="$RUNNER_TEMP/dd/Build/Products"
+          PHONE_APP="$PRODUCTS/Debug-iphonesimulator/Waybook.app"
+          WATCH_APP="$PRODUCTS/Debug-watchsimulator/WaybookWatch.app"
+          PHONE_ID=io.github.dionho.waybook
+          WATCH_ID=io.github.dionho.waybook.watchkitapp
+          xcrun simctl list devices available | grep -iE "iPhone|Apple Watch" || true
+
+          pick() {
+            for pattern in "$@"; do
+              udid=$(xcrun simctl list devices available | grep -E "$pattern" | head -1 \
+                | grep -oE "[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}" || true)
+              if [ -n "$udid" ]; then echo "$udid"; return; fi
+            done
+          }
+          shoot() {
+            local udid="$1" bundle="$2" name="$3"
+            shift 3
+            xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
+            xcrun simctl launch "$udid" "$bundle" -WaybookDemo "$@"
+            sleep 6
+            xcrun simctl io "$udid" screenshot "$OUT/$name.png"
+          }
+
+          PHONE=$(pick "iPhone 17 Pro \(" "iPhone 17 \(" "iPhone 16 Pro \(" "iPhone")
+          if [ -n "$PHONE" ]; then
+            xcrun simctl boot "$PHONE"
+            xcrun simctl bootstatus "$PHONE" -b
+            xcrun simctl status_bar "$PHONE" override --time "14:20" --batteryState charged --batteryLevel 100 || true
+            xcrun simctl install "$PHONE" "$PHONE_APP"
+            shoot "$PHONE" "$PHONE_ID" phone-1-today -WaybookTab today
+            shoot "$PHONE" "$PHONE_ID" phone-2-inbox -WaybookTab inbox
+            shoot "$PHONE" "$PHONE_ID" phone-3-weeks -WaybookTab month
+            shoot "$PHONE" "$PHONE_ID" phone-4-trip-day -WaybookDay 2026-11-17
+            shoot "$PHONE" "$PHONE_ID" phone-5-settings -WaybookTab settings
+            shoot "$PHONE" "$PHONE_ID" phone-6-today-de -WaybookTab today -AppleLanguages "(de)"
+            xcrun simctl shutdown "$PHONE"
+          fi
+
+          WATCH=$(pick "Apple Watch SE.*\(4[04]mm\)" "Apple Watch SE" "Apple Watch Series.*\(4[0-2]mm\)" "Apple Watch")
+          if [ -n "$WATCH" ]; then
+            xcrun simctl boot "$WATCH"
+            xcrun simctl bootstatus "$WATCH" -b
+            xcrun simctl install "$WATCH" "$WATCH_APP"
+            shoot "$WATCH" "$WATCH_ID" watch-1-list
+            shoot "$WATCH" "$WATCH_ID" watch-2-running -WaybookScreen running
+            shoot "$WATCH" "$WATCH_ID" watch-3-dictate -WaybookScreen dictate
+            shoot "$WATCH" "$WATCH_ID" watch-4-prompt -WaybookScreen prompt
+            shoot "$WATCH" "$WATCH_ID" watch-5-list-de -AppleLanguages "(de)"
+            xcrun simctl shutdown "$WATCH"
+          fi
+          ls -la "$OUT"
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: ignore
+
       - name: Keep build logs
         if: failure()
         uses: actions/upload-artifact@v5
@@ -109,3 +178,30 @@ jobs:
             ${{ runner.temp }}/build.log
             ${{ runner.temp }}/archive.log
           if-no-files-found: ignore
+
+  # Opt-in: a push whose commit message contains "[screenshots]" gets the fresh simulator
+  # screenshots committed back to the same branch.
+  publish-screenshots:
+    name: Commit screenshots
+    needs: apple-build
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[screenshots]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: screenshots
+          path: docs/screenshots
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          if git diff --cached --quiet; then
+            echo "Screenshots unchanged."
+            exit 0
+          fi
+          git commit -m "Update simulator screenshots [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

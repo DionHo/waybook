@@ -1,0 +1,128 @@
+# Installation ohne Mac (GitHub Actions + TestFlight)
+
+Diese Anleitung bringt Waybook auf iPhone und Apple Watch – nur mit Windows-PC (oder
+Handy-Browser), iPhone und Apple Watch. Gebaut und signiert wird auf einem macOS-Runner von
+GitHub Actions, verteilt wird über TestFlight. Der Ablauf ist derselbe wie bei
+pokit-watch; neu sind die App Group und eine dritte Bundle-ID.
+
+## Was du brauchst
+
+| | |
+|---|---|
+| Apple Developer Program | hast du schon (pokit-watch). |
+| iPhone mit gekoppelter Apple Watch | iOS 26 / watchOS 26 oder neuer. |
+| Dieses Repository auf GitHub | öffentlich, daher kostenlose macOS-Runner. |
+
+## Einmalige Einrichtung
+
+### 1. App Group anlegen
+
+<https://developer.apple.com/account/resources/identifiers/list/applicationGroup> › **+** ›
+*App Groups*:
+
+- Description `Waybook`, Identifier `group.io.github.dionho.waybook`
+
+Die Watch-App und ihre Komplikationen teilen darüber ihre Daten.
+
+### 2. Bundle-IDs registrieren
+
+<https://developer.apple.com/account/resources/identifiers/list> › **+** › *App IDs* › *App*:
+
+1. Description `Waybook`, Bundle ID *Explicit*: `io.github.dionho.waybook`
+   (keine Capabilities nötig)
+2. Description `Waybook Watch App`, Bundle ID `io.github.dionho.waybook.watchkitapp`
+   – Capability **App Groups** anhaken, dann *Configure* › `group.io.github.dionho.waybook` auswählen
+3. Description `Waybook Widgets`, Bundle ID `io.github.dionho.waybook.watchkitapp.widgets`
+   – ebenfalls **App Groups** mit `group.io.github.dionho.waybook`
+
+Fehlt die App Group bei 2. oder 3., bricht der Export im Workflow mit einer Meldung zu
+`com.apple.security.application-groups` ab.
+
+### 3. App in App Store Connect anlegen
+
+<https://appstoreconnect.apple.com/apps> › **+** › *Neue App*:
+
+- Plattform: **iOS**
+- Name: `Waybook` (muss im ganzen App Store eindeutig sein; falls belegt z. B. `Waybook DH`)
+- Primäre Sprache: Deutsch
+- Bundle-ID: `io.github.dionho.waybook`
+- SKU: z. B. `waybook`
+- Benutzerzugriff: Uneingeschränkt
+
+Die App wird nie veröffentlicht; der Eintrag ist nur nötig, damit TestFlight die Builds annimmt.
+
+### 4. Secrets in diesem Repository hinterlegen
+
+Secrets gelten pro Repository – die von pokit-watch müssen hier noch einmal eingetragen
+werden. Den API-Schlüssel kannst du wiederverwenden (die `.p8`-Datei von damals); falls sie
+nicht mehr da ist, einen neuen Schlüssel wie bei pokit-watch erstellen
+(App Store Connect › Benutzer und Zugriff › Integrationen › App Store Connect API, Rolle **Admin**).
+
+*Settings › Secrets and variables › Actions › New repository secret*:
+
+| Name | Inhalt |
+|---|---|
+| `APPLE_TEAM_ID` | Team-ID (developer.apple.com › Account › Mitgliedschaftsdetails) |
+| `APPSTORE_KEY_ID` | Schlüssel-ID |
+| `APPSTORE_ISSUER_ID` | Issuer-ID |
+| `APPSTORE_PRIVATE_KEY` | Kompletter Inhalt der `.p8`-Datei inklusive `-----BEGIN PRIVATE KEY-----`/`-----END PRIVATE KEY-----` |
+
+## Build auf iPhone und Uhr bringen
+
+### 5. Workflow starten
+
+*Actions › TestFlight › Run workflow*. GitHub zeigt „Run workflow“ nur für Workflows im
+Standard-Branch (`main`) an – solange der Code nur im Arbeits-Branch liegt, diesen zuerst nach
+`main` mergen.
+
+Tipp für den ersten Lauf: „Upload“ **abwählen**. Dann prüft der Workflow nur die Signierung und
+zeigt im Schritt *Show entitlements of the exported app*, ob die App Group in der signierten App
+angekommen ist (`group.io.github.dionho.waybook` muss bei `WaybookWatch.app` und
+`WaybookWatchWidgets.appex` stehen). Danach mit „Upload“ noch einmal starten.
+
+Unterschied zu pokit-watch: Das Archiv wird **ad-hoc signiert** statt unsigniert. Nur so bleiben
+die Entitlements (App Group) beim Export erhalten. Ad-hoc-Signieren braucht kein Zertifikat; im
+Developer-Account wird dadurch nichts angelegt.
+
+### 6. Tester eintragen und installieren
+
+Wie bei pokit-watch: App Store Connect › Waybook › **TestFlight** › *Interne Tests* › Gruppe
+anlegen, dich hinzufügen. Auf dem iPhone in **TestFlight** installieren; die Watch-App kommt mit
+(sonst iPhone-App *Watch* › *Verfügbare Apps* › Waybook).
+
+### 7. Erster Start
+
+1. iPhone: Waybook öffnen › *Settings* › **Set up Office** und **Set up Home**: jeweils vor Ort
+   „Use my location“ oder auf der Karte tippen, sichern.
+2. Standortzugriff: zuerst „Beim Verwenden“, dann **„Immer“** erlauben. Ohne „Immer“ startet und
+   stoppt die Arbeitszeit nicht automatisch.
+3. *Allow notifications* antippen (Diktier-Erinnerungen).
+4. Beim ersten Diktat Mikrofon und Spracherkennung erlauben. Die Erkennung läuft nur auf dem
+   iPhone; fehlt das Sprachpaket, steht im Notiz-Eintrag, wo man es nachlädt
+   (Einstellungen › Allgemein › Tastatur › Diktiersprachen).
+5. *Choose backup folder*: in Dateien einen Ordner der Synology-Drive-App wählen.
+6. Uhr: Waybook einmal öffnen. Smart Stack (Krone auf dem Zifferblatt drehen) › *Bearbeiten* ›
+   **+** › Waybook. Als Komplikation: Zifferblatt gedrückt halten › *Bearbeiten* ›
+   *Komplikationen* › Waybook.
+
+### 8. NFC-Sticker für Home-Office
+
+Kurzbefehle-App › *Automation* › **+** › *NFC* › Sticker scannen › Aktion **Toggle Home Office**
+(Waybook) › *Sofort ausführen*. Einmal antippen startet Home-Office, nochmal antippen beendet es.
+
+## Danach
+
+- **Neue Version:** pushen, nach `main` mergen, Workflow starten. Build-Nummer = UTC-Zeitstempel
+  des Laufs (`yymmddHHMM`).
+- **Ablauf nach 90 Tagen:** TestFlight-Builds laufen ab; vorher den Workflow erneut starten.
+- **Versionsnummer:** `MARKETING_VERSION` in `project.yml`.
+
+## Wenn etwas schiefgeht
+
+| Meldung | Ursache / Lösung |
+|---|---|
+| `Repository secret for … is missing` | Secret aus Schritt 4 fehlt in *diesem* Repository. |
+| `No profiles for '…' were found` | Eine der drei Bundle-IDs aus Schritt 2 fehlt, oder der API-Schlüssel hat nicht die Rolle Admin. |
+| `… doesn't include the com.apple.security.application-groups entitlement` | Bei der Watch-App oder den Widgets ist die App Group nicht angehakt/zugeordnet (Schritt 1–2). |
+| `No suitable application records were found` | Schritt 3 fehlt oder die Bundle-ID passt nicht. |
+| Uhr zeigt bei der Komplikation „Open Waybook once“ | App Group fehlt in der installierten App: Schritt 5 mit abgewähltem Upload ausführen und die Entitlements prüfen. |

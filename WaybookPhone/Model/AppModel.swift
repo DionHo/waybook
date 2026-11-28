@@ -60,9 +60,9 @@ final class AppModel: ObservableObject {
             message = "Waybook could not open its data folder: \(error.localizedDescription)"
         }
         if isDemo {
-            try? store.setPlaces(DemoData.places)
-            try? store.append(DemoData.events(calendar: calendar))
-            for note in DemoData.notes(calendar: calendar) { try? store.upsert(note: note) }
+            _ = try? store.setPlaces(DemoData.places)
+            _ = try? store.append(DemoData.events(calendar: calendar))
+            for note in DemoData.notes(calendar: calendar) { _ = try? store.upsert(note: note) }
         }
         rebuild()
     }

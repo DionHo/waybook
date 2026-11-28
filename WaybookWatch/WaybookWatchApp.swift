@@ -1,11 +1,59 @@
 import SwiftUI
+import UserNotifications
+import WatchConnectivity
+import WatchKit
 import WaybookKit
+import WidgetKit
 
 @main
 struct WaybookWatchApp: App {
+    @WKApplicationDelegateAdaptor(WatchAppDelegate.self) private var delegate
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some Scene {
         WindowGroup {
-            Text(SharedContainer.isAvailable ? "Waybook" : "Waybook (no App Group)")
+            WatchRootView()
+                .environmentObject(WatchModel.shared)
+                .onOpenURL { url in
+                    if url.host == "dictate" { WatchModel.shared.showDictation = true }
+                }
         }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { WatchModel.shared.becameActive() }
+        }
+        // Woken in the background for a phone transfer: stay up until it is delivered.
+        .backgroundTask(.watchConnectivity) {
+            while WCSession.default.hasContentPending {
+                try? await Task.sleep(for: .milliseconds(300))
+            }
+            await MainActor.run {
+                WatchModel.shared.refresh()
+                WidgetCenter.shared.reloadAllTimelines()
+            }
+        }
+    }
+}
+
+final class WatchAppDelegate: NSObject, WKApplicationDelegate, UNUserNotificationCenterDelegate {
+    func applicationDidFinishLaunching() {
+        let center = UNUserNotificationCenter.current()
+        center.delegate = self
+        center.setNotificationCategories(Prompt.categories())
+        center.requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        MainActor.assumeIsolated {
+            WatchLink.shared.model = WatchModel.shared
+        }
+        WatchLink.shared.activate()
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
+    }
+
+    /// "Dictate" on a prompt (the watch's own or the phone's shown on the wrist).
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        guard response.actionIdentifier == Prompt.dictateAction
+                || response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
+        await MainActor.run { WatchModel.shared.showDictation = true }
     }
 }

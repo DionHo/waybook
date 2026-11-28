@@ -120,6 +120,7 @@ targets:
     sources:
       - path: WaybookWatchWidgets
       - path: WatchShared
+      - path: AppShared
     dependencies:
       - package: WaybookKit
     entitlements:

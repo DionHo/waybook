@@ -5,11 +5,19 @@ struct RootView: View {
     @EnvironmentObject private var model: AppModel
     @State private var tab = RootView.initialTab
 
-    /// Screenshots pick a tab with -WaybookTab today|inbox|month|settings.
+    /// Screenshots pick a tab with -WaybookTab today|inbox|month|settings, or open a day
+    /// with -WaybookDay 2026-11-17.
     private static var initialTab: String {
+        if demoDay != nil { return "month" }
+        return argument("-WaybookTab") ?? "today"
+    }
+
+    private static var demoDay: DayKey? { argument("-WaybookDay").flatMap { DayKey($0) } }
+
+    private static func argument(_ name: String) -> String? {
         let args = ProcessInfo.processInfo.arguments
-        if let i = args.firstIndex(of: "-WaybookTab"), i + 1 < args.count { return args[i + 1] }
-        return "today"
+        guard let i = args.firstIndex(of: name), i + 1 < args.count else { return nil }
+        return args[i + 1]
     }
 
     var body: some View {
@@ -21,7 +29,13 @@ struct RootView: View {
                 .tabItem { Label("Inbox", systemImage: "tray.fill") }
                 .badge(model.inboxCount)
                 .tag("inbox")
-            NavigationStack { MonthView() }
+            NavigationStack {
+                if let day = Self.demoDay {
+                    DayView(day: day)
+                } else {
+                    MonthView()
+                }
+            }
                 .tabItem { Label("Month", systemImage: "calendar") }
                 .tag("month")
             NavigationStack { SettingsView() }
