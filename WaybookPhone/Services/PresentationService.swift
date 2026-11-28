@@ -110,7 +110,7 @@ final class PresentationService: ObservableObject {
         defer { isBuilding = false }
 
         let fm = FileManager.default
-        let folder = folder(for: vacation, model: model)
+        let folder = self.folder(for: vacation, model: model)
         try? fm.removeItem(at: folder)
         try fm.createDirectory(at: folder.appendingPathComponent("maps"), withIntermediateDirectories: true)
         try fm.createDirectory(at: folder.appendingPathComponent("media"), withIntermediateDirectories: true)
@@ -122,9 +122,9 @@ final class PresentationService: ObservableObject {
         let diary = model.diary(vacation)
         var library: [LibraryMedia] = []
         if await requestLibraryAccess() {
-            let all = libraryMedia(for: vacation, now: model.now)
-            let chosen = Set(MediaMatcher.selected(all.map(\.item), options: vacation.options).map(\.id))
-            library = all.filter { chosen.contains($0.id) }
+            let found = libraryMedia(for: vacation, now: model.now)
+            let chosen = Set(MediaMatcher.selected(found.map(\.item), options: vacation.options).map(\.id))
+            library = found.filter { chosen.contains($0.id) }
         }
         let steps = Double(diary.count + 1 + library.count)
         var done = 0.0
@@ -183,7 +183,7 @@ final class PresentationService: ObservableObject {
         try data.script().write(to: folder.appendingPathComponent("data.js"), atomically: true, encoding: .utf8)
 
         status = String(localized: "Packing the zip file…")
-        try makeZip(of: folder, to: zip(for: vacation, model: model))
+        try makeZip(of: folder, to: self.zip(for: vacation, model: model))
         progress = 1
         status = failed == 0 ? "" : String(localized: "\(Int(failed)) photos or videos could not be copied.")
         model.updateVacation(vacation.id) { $0.presentationBuiltAt = model.now }
@@ -280,7 +280,7 @@ final class PresentationService: ObservableObject {
         let longer = CGFloat(max(asset.pixelWidth, asset.pixelHeight))
         let scale = longer > 0 ? min(1, side / longer) : 1
         let target = CGSize(width: (CGFloat(asset.pixelWidth) * scale).rounded(), height: (CGFloat(asset.pixelHeight) * scale).rounded())
-        let image = try await image(asset, size: target, mode: .aspectFit, options: options)
+        let image = try await self.image(asset, size: target, mode: .aspectFit, options: options)
         guard let data = image.jpegData(compressionQuality: 0.82) else { throw PresentationError.media }
         try data.write(to: url)
         return (Int(image.size.width * image.scale), Int(image.size.height * image.scale))

@@ -162,7 +162,7 @@ final class BackupService {
                 files.append((url, String(url.path.dropFirst(folder.path.count + 1))))
             }
         }
-        let targets = targets(model: model)
+        let targets = self.targets(model: model)
         var written = 0
         for (t, target) in targets.enumerated() {
             try await target.open()

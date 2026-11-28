@@ -53,7 +53,8 @@ extension AppModel {
         let legs = timeline.segments(overlapping: interval, now: now)
             .filter { $0.source == .track && $0.state == .detected && !$0.isRunning }
             .map(\.id)
-        apply([.deleteTrip(trip.id)] + legs.map { .delete($0) })
+        let edits: [TimelineEdit] = [TimelineEdit.deleteTrip(trip.id)] + legs.map { TimelineEdit.delete($0) }
+        apply(edits)
     }
 
     // MARK: - Diary
