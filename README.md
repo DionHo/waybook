@@ -5,8 +5,9 @@ without any cloud service. Built for one person's needs: real hours stay on reco
 (soon) an employer version is fitted to the company policy by configurable rules.
 
 <p>
-  <img src="docs/screenshots/phone-1-today.png" width="200" alt="Today: totals, running entry, timeline with a dictated note">
-  <img src="docs/screenshots/phone-4-trip-day.png" width="200" alt="A business trip day">
+  <img src="docs/screenshots/phone-1-today.png" width="200" alt="Today: totals, running entry, timeline">
+  <img src="docs/screenshots/phone-2-inbox.png" width="200" alt="Inbox: detected trip, driver question, new place">
+  <img src="docs/screenshots/phone-4-trip-day.png" width="200" alt="A detected business trip with its route">
   <img src="docs/screenshots/watch-1-list.png" width="150" alt="Watch: totals and actions">
 </p>
 
@@ -28,8 +29,20 @@ without any cloud service. Built for one person's needs: real hours stay on reco
 - **Backup** to a folder of your choice (e.g. Synology Drive) and a plain-text **work log**
   (`docs/LOG-FORMAT.md`) for the PC companion, with corrections imported back.
 
-Next: trip and transport detection, the policy engine with the employer version and both
-balances, reports, the PC companion, holiday presentations. See `docs/SPEC.md`.
+## Milestone 2a
+
+- **Business trips detected** beyond a set distance from home and work sites; detailed GPS
+  only during the trip. Each leg gets a transport guess (car, train, plane, bike, walk) from
+  speed, stops and offline OpenStreetMap railway data, all on the phone.
+- **"Did you drive?"** after car legs (it decides 10 h vs. 14 h later); train and plane
+  count as passenger.
+- **New places** proposed from repeated stays, a places map, maps of each day's route.
+- **Home office**: morning question when still at home on a workday, reminders when it
+  is still running after leaving home or at 20:00.
+- **Live Activity** while working; optional coarse watch track while the iPhone is away.
+
+Next: the policy engine with the employer version and both balances, reports (2b), the PC
+companion, holiday presentations. See `docs/SPEC.md`.
 
 ## Building
 

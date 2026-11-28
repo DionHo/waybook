@@ -88,7 +88,7 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
 
 - Milestone 2a (trips, transport, driver question, new places, places map, home-office
   morning question and reminders, watch track, Live Activity, audio clean-up) is built,
-  version 0.2.0; untested on the devices. Transport rules are first guesses
+  version 0.2.0 (TestFlight build 2611281600, 2026-11-28); untested on the devices. Transport rules are first guesses
   (`TransportClassifier.classify`); expect to tune them with real trips.
 - Milestone 1 (SPEC section 11) is built; nothing has run on a real device yet. To verify
   on the devices: geofence start/stop, watch recording without the phone and the later
