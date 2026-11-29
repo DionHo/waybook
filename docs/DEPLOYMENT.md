@@ -197,6 +197,13 @@ anlegen, dich hinzufügen. Auf dem iPhone in **TestFlight** installieren; die Wa
 - **Hinterher zum Urlaub machen:** *Settings › Holidays › Trips away* zeigt Ausflüge an freien
   Tagen der letzten 60 Tage; *Make holiday* macht daraus einen Urlaub mit Tagebuch, die
   Präsentation erst auf Wunsch. Wischen blendet einen Ausflug aus.
+- **Fotos vom NAS** (z. B. Kamerabilder): *Settings › Holidays › Photos on the NAS* › Adresse
+  des Fotoordners über WebDAV, z. B. `https://<NAS>:5006/photo` (freigegebener Ordner
+  *photo*) oder `…/homes/<Name>/Photos` (persönlicher Bereich von Synology Photos). Ohne
+  eigenen Benutzer gilt das Login der Sicherung: dann dem Benutzer `waybook` unter
+  *Systemsteuerung › Freigegebener Ordner › photo › Bearbeiten › Berechtigungen*
+  **Schreibgeschützt** geben (nie Lesen/Schreiben). Auf der Seite eines Urlaubs › *Photos on
+  the NAS* › *Add folder* die Ordner wählen; Fotos und Videos aus der Urlaubszeit kommen dazu.
 - Beim ersten *Create presentation* fragt iOS nach dem Zugriff auf Fotos: „Vollen Zugriff“
   oder ausgewählte Fotos. Fotos aus iCloud-Fotos werden dabei geladen; das dauert beim ersten
   Mal.

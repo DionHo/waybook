@@ -13,14 +13,23 @@ final class WebDAVTarget: BackupTarget {
     private let session: URLSession
     private var made = Set<String>()
 
-    /// nil while no server is set up.
-    init?(settings: AppSettings) {
-        let text = settings.webdavURL.trimmingCharacters(in: .whitespaces)
-        guard let base = URL(string: text), let scheme = base.scheme?.lowercased(), scheme == "https" || scheme == "http",
-              base.host != nil, !settings.webdavUser.isEmpty else { return nil }
+    init(base: URL, user: String, password: String, pinned: String?) {
         self.base = base
-        auth = WebDAVAuth(user: settings.webdavUser, password: Keychain.get(Self.passwordKey) ?? "", pinned: settings.webdavPinned)
+        auth = WebDAVAuth(user: user, password: password, pinned: pinned)
         session = URLSession(configuration: .ephemeral, delegate: auth, delegateQueue: nil)
+    }
+
+    /// The backup server; nil while none is set up.
+    convenience init?(settings: AppSettings) {
+        guard let base = Self.address(settings.webdavURL), !settings.webdavUser.isEmpty else { return nil }
+        self.init(base: base, user: settings.webdavUser, password: Keychain.get(Self.passwordKey) ?? "", pinned: settings.webdavPinned)
+    }
+
+    /// An http(s) address with a host.
+    static func address(_ text: String) -> URL? {
+        guard let base = URL(string: text.trimmingCharacters(in: .whitespaces)), let scheme = base.scheme?.lowercased(),
+              scheme == "https" || scheme == "http", base.host != nil else { return nil }
+        return base
     }
 
     deinit {
@@ -92,6 +101,38 @@ final class WebDAVTarget: BackupTarget {
         return data
     }
 
+    /// The first `bytes` of a file, for its metadata; nil if it doesn't exist.
+    func read(_ path: String, bytes: Int) async throws -> Data? {
+        let (data, r) = try await send("GET", url(path), headers: ["Range": "bytes=0-\(bytes - 1)"])
+        if r.statusCode == 404 { return nil }
+        guard r.statusCode == 206 || r.statusCode == 200 else { throw WebDAVError.status(r.statusCode) }
+        return data.count > bytes ? data.prefix(bytes) : data
+    }
+
+    /// A whole file into a temporary file of its own (videos are too big for memory).
+    func download(_ path: String) async throws -> URL {
+        var request = URLRequest(url: url(path), timeoutInterval: 120)
+        request.setValue(auth.basicAuthorization, forHTTPHeaderField: "Authorization")
+        do {
+            let (file, response) = try await session.download(for: request)
+            guard let http = response as? HTTPURLResponse else { throw WebDAVError.status(0) }
+            if http.statusCode == 401 { throw WebDAVError.unauthorized }
+            guard http.statusCode == 200 else { throw WebDAVError.status(http.statusCode) }
+            let out = FileManager.default.temporaryDirectory
+                .appendingPathComponent(UUID().uuidString + "." + (path as NSString).pathExtension)
+            try FileManager.default.moveItem(at: file, to: out)
+            return out
+        } catch let error as URLError {
+            if let fingerprint = auth.seen { throw WebDAVError.untrusted(fingerprint) }
+            switch error.code {
+            case .cannotFindHost, .cannotConnectToHost, .timedOut, .notConnectedToInternet, .networkConnectionLost, .dnsLookupFailed:
+                throw WebDAVError.unreachable
+            default:
+                throw error
+            }
+        }
+    }
+
     func list(_ path: String) async throws -> [RemoteItem] {
         let dir = url(path, directory: true)
         let (data, r) = try await send("PROPFIND", dir, headers: ["Depth": "1", "Content-Type": "application/xml"])
@@ -107,7 +148,7 @@ final class WebDAVTarget: BackupTarget {
             guard let u = URL(string: item.href, relativeTo: base) else { return nil }
             let p = u.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
             guard p != own, !u.lastPathComponent.isEmpty else { return nil }
-            return RemoteItem(name: u.lastPathComponent, size: item.size, isDirectory: item.collection)
+            return RemoteItem(name: u.lastPathComponent, size: item.size, isDirectory: item.collection, modified: item.modified)
         }
     }
 
@@ -208,7 +249,17 @@ final class MultistatusParser: NSObject, XMLParserDelegate {
         var href = ""
         var size = 0
         var collection = false
+        var modified: Date?
     }
+
+    /// "Sun, 29 Nov 2026 04:01:58 GMT" (RFC 1123).
+    private static let httpDate: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "GMT")
+        f.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
+        return f
+    }()
 
     private(set) var items: [Item] = []
     private var current: Item?
@@ -230,6 +281,7 @@ final class MultistatusParser: NSObject, XMLParserDelegate {
         switch elementName {
         case "href": current?.href = value
         case "getcontentlength": current?.size = Int(value) ?? 0
+        case "getlastmodified": current?.modified = Self.httpDate.date(from: value)
         case "response":
             if let current { items.append(current) }
             current = nil

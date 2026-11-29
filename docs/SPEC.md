@@ -440,9 +440,8 @@ laptop work at home) reach the phone with the next exchange, not earlier.
   without the phone, the coarse track if enabled.
 - **Diary**: one entry per day, more when you visit several places; text (typed or
   dictated, also on the watch), photos, videos, map of the movement.
-- **Media sources**: Photos library; **Synology Photos** over home Wi-Fi with a separate
-  read-only NAS user (stored in the Keychain). Media are matched to the track by time and
-  location.
+- **Media sources**: Photos library; photo folders on the NAS, read over WebDAV (9.1).
+  Media are matched to the track by time and location.
 - **Output**: a folder (`index.html` + media) and a zip, viewable in any browser offline:
   - scrolling story per day (map, route, photos, text);
   - fullscreen slideshow for the TV, with the route animated between stops.
@@ -488,8 +487,16 @@ laptop work at home) reach the phone with the next exchange, not earlier.
   the route animated to each stop, the stop's photos (slow zoom), videos (to their end) and
   notes as quotes. Arrow keys / space / tap, P pause, F fullscreen, Esc back; the screen is
   kept awake.
-- **Photos on the NAS** as a second source, read as files over WebDAV (not the Synology
-  Photos API), is the next step (4c).
+- **Photos on the NAS** (0.4.3) as a second source, read as plain files over WebDAV (not
+  the Synology Photos API): an address in the settings (e.g. the shared folder `photo`),
+  with the backup's login by default (it then needs read access there) or a user of its
+  own. Per holiday you choose folders; their photos and videos (JPEG, HEIC, PNG, common RAW,
+  MOV/MP4; also in subfolders, `@eaDir` and `#recycle` skipped) taken during the holiday
+  count. The first 256 KB of each file give the time (EXIF with its offset, else the movie
+  header) and position, and the embedded preview; else the file name ("IMG_20260807_…"),
+  else the server's file date. Synology's own small preview (`@eaDir`) is used when WebDAV
+  shows it. What was read is cached by path, size and date. NAS files count as favourites
+  and can be left out one by one; the whole file is fetched only when building.
 
 ### 9.2 Time off and trips away (0.4.2)
 

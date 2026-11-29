@@ -23,7 +23,7 @@ PATTERNS = [
     re.compile(r'shortTitle:\s*"((?:[^"\\]|\\.)*)"'),
     re.compile(r'\?\s*"((?:[^"\\]|\\.)*)"\s*:\s*"((?:[^"\\]|\\.)*)"'),
 ]
-SYMBOL_WORDS = {"airplane", "bicycle", "briefcase", "waveform", "tablecells", "circle", "eye"}
+SYMBOL_WORDS = {"airplane", "bicycle", "briefcase", "waveform", "tablecells", "circle", "eye", "photo", "video"}
 INT_PATTERN = re.compile(r"\.count\b|\bInt\(|\.week\b(?!\s*\()|openItems|\.line\b|\.unchanged\b")
 
 

@@ -77,7 +77,11 @@ employer version is fitted to the company policy by configurable rules.
   off and during holidays the route is recorded only while you are far from home, and
   **trips away** can be made a holiday afterwards.
 
-Next: photos on the NAS (read over WebDAV) as a second photo source. See `docs/SPEC.md`.
+- **Photos on the NAS**, read as files over WebDAV, join the Photos library: choose folders
+  per holiday, and their pictures and videos from the holiday's days go into the
+  presentation.
+
+See `docs/SPEC.md`.
 
 ## Building
 

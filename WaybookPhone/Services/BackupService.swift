@@ -238,6 +238,7 @@ struct RemoteItem {
     var name: String
     var size: Int
     var isDirectory: Bool
+    var modified: Date? = nil
 }
 
 /// A place for backups. Paths are relative to its root and use "/".

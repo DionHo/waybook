@@ -137,6 +137,15 @@ struct HolidaysView: View {
                 }
             }
             Section {
+                NavigationLink {
+                    NASPhotosSettingsView()
+                } label: {
+                    Label("Photos on the NAS", systemImage: "externaldrive")
+                }
+            } footer: {
+                Text("For presentations, besides the Photos library: e.g. a camera's pictures in a NAS folder. You choose the folders on each holiday's screen.")
+            }
+            Section {
                 Stepper(value: $model.settings.awayRadiusKm, in: 10...150, step: 5) {
                     LabeledContent("Away from", value: "\(Int(model.settings.awayRadiusKm)) km")
                 }
@@ -254,6 +263,7 @@ struct HolidayView: View {
     @State private var preview: PreviewTarget?
     @State private var saving: Double?
     @State private var lastError: String?
+    @State private var nasLoading = false
 
     var body: some View {
         if let v = model.vacation(vacationID) {
@@ -290,7 +300,7 @@ struct HolidayView: View {
         .onDisappear {
             if title != (v.title ?? "") { model.updateVacation(v.id) { $0.title = title } }
         }
-        .task(id: refreshKey(v)) { reload(v) }
+        .task(id: refreshKey(v)) { await reload(v) }
         .sheet(isPresented: $editingDates) {
             NavigationStack { HolidayDatesSheet(vacation: v) }
         }
@@ -314,12 +324,18 @@ struct HolidayView: View {
     }
 
     private func refreshKey(_ v: Vacation) -> String {
-        "\(v.start.timeIntervalSince1970)|\(v.end?.timeIntervalSince1970 ?? 0)|\(model.notes.count)|\(Int(model.now.timeIntervalSince1970 / 600))"
+        "\(v.start.timeIntervalSince1970)|\(v.end?.timeIntervalSince1970 ?? 0)|\(model.notes.count)|\(Int(model.now.timeIntervalSince1970 / 600))|\(v.options.nasFolders.joined(separator: "|"))"
     }
 
-    private func reload(_ v: Vacation) {
+    private func reload(_ v: Vacation) async {
         days = model.diary(v)
-        media = presentations.libraryMedia(for: v, now: model.now)
+        let library = presentations.libraryMedia(for: v, now: model.now)
+        media = library
+        guard !v.options.nasFolders.isEmpty else { return }
+        nasLoading = true
+        let nas = await presentations.nasMedia(for: v, model: model)
+        nasLoading = false
+        media = (library + nas).sorted { $0.item.date < $1.item.date }
     }
 
     private func daysSection(_ v: Vacation) -> some View {
@@ -376,13 +392,35 @@ struct HolidayView: View {
                 Button("Allow access to photos", systemImage: "photo.on.rectangle") {
                     Task {
                         _ = await presentations.requestLibraryAccess()
-                        reload(v)
+                        await reload(v)
                     }
                 }
-            } else {
+            }
+            if presentations.hasLibraryAccess || !v.options.nasFolders.isEmpty {
                 LabeledContent("Photos and videos", value: "\(chosen.count) / \(media.count)")
+            }
+            if presentations.hasLibraryAccess {
                 Toggle("Favourites only", isOn: Binding(get: { v.options.favoritesOnly },
                                                         set: { on in model.updateVacation(v.id) { $0.favoritesOnly = on } }))
+            }
+            NavigationLink {
+                NASFoldersView(vacationID: v.id)
+            } label: {
+                HStack {
+                    Label("Photos on the NAS", systemImage: "externaldrive")
+                    Spacer()
+                    if nasLoading {
+                        ProgressView()
+                    } else if !v.options.nasFolders.isEmpty {
+                        Text(verbatim: "\(v.options.nasFolders.count)")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            if let nasError = presentations.nasError, !v.options.nasFolders.isEmpty {
+                Text(nasError)
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
             }
             if presentations.isBuilding {
                 ProgressView(value: presentations.progress) {
@@ -544,7 +582,7 @@ struct HolidayDayView: View {
                     LazyVGrid(columns: columns, spacing: 4) {
                         ForEach(media) { m in
                             let excluded = v.options.excludedMedia.contains(m.id) || (v.options.favoritesOnly && !m.item.favorite)
-                            AssetThumbnail(asset: m.asset)
+                            MediaThumbnail(media: m)
                                 .aspectRatio(1, contentMode: .fill)
                                 .overlay(alignment: .bottomLeading) {
                                     if m.item.isVideo {
@@ -614,6 +652,47 @@ struct DiaryMap: View {
             }
         }
         .mapStyle(.standard(pointsOfInterest: .excludingAll))
+    }
+}
+
+/// A photo or video of the library or the NAS.
+struct MediaThumbnail: View {
+    let media: LibraryMedia
+
+    var body: some View {
+        switch media.source {
+        case .library(let asset):
+            AssetThumbnail(asset: asset)
+        case .nas(let file):
+            NASThumbnail(file: file)
+        }
+    }
+}
+
+/// The cached preview of a NAS file, or a symbol when there is none.
+struct NASThumbnail: View {
+    let file: NASFile
+
+    var body: some View {
+        Color.secondary.opacity(0.15)
+            .overlay {
+                if let url = file.thumbnail, let image = UIImage(contentsOfFile: url.path) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    Image(systemName: file.item.isVideo ? "video" : "photo")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .clipped()
+            .overlay(alignment: .bottomTrailing) {
+                Image(systemName: "externaldrive.fill")
+                    .font(.caption2)
+                    .foregroundStyle(.white)
+                    .shadow(radius: 2)
+                    .padding(4)
+            }
     }
 }
 

@@ -132,6 +132,10 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   (`isDayOff`: weekend/public holiday by policy, absence, holiday), only while farther than
   `awayRadiusKm` from home (SPEC 9.2). Planned time off is plain `DayData` absences
   (`AppModel+TimeOff`, `AbsenceRange`); `AwayDetector` finds trips away for "Make holiday".
+  NAS photos (`NASPhotoSource`, `NASMedia` in the Kit): folders per holiday
+  (`VacationEdit.nasFolders`), read over a second `WebDAVTarget` (photo address, own or the
+  backup's login), header bytes for EXIF/movie dates, an index cache in Caches/NASPhotos;
+  `LibraryMedia.source` is `.library(PHAsset)` or `.nas(NASFile)`.
 - Settings structs decode tolerantly (every key optional): a new field must get a line in
   their `init(from:)`, or an update resets the owner's settings. `DayData` too.
 
@@ -169,8 +173,10 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   to be the NAS refusing a password with some special character (curl got 401 too); a
   letters/digits password works. WebDAV backup to the owner's Synology is set up.
   0.4.2 (2026-11-29): planned time off, route recording only far from home on days off and
-  holidays, "Trips away" to make a holiday afterwards (SPEC 9.2). Next: NAS photos over
-  WebDAV as a presentation source (4c; the owner chose WebDAV over the Photos API).
+  holidays, "Trips away" to make a holiday afterwards (SPEC 9.2). 0.4.3: photos on the NAS
+  over WebDAV as a presentation source (4c; the owner chose WebDAV over the Photos API).
+  To verify: EXIF from partial HEIC headers, @eaDir thumbnails over Synology WebDAV, RAW
+  export, the time-off flow and away recording on real days off.
 - `main` was fast-forwarded to the branch on 2026-11-29 (at the owner's request), so the
   TestFlight workflow's manual button works now. Keep developing on the `claude/…` branch;
   merge to `main` only when asked.

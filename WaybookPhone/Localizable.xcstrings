@@ -371,6 +371,16 @@
         }
       }
     },
+    "Add folder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner hinzufügen"
+          }
+        }
+      }
+    },
     "Add time off": {
       "localizations": {
         "de": {
@@ -947,6 +957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verbunden. Die Backups gehen einmal täglich dorthin."
+          }
+        }
+      }
+    },
+    "Connected. Choose folders on a holiday's screen.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbunden. Ordner wählst du auf der Seite eines Urlaubs."
           }
         }
       }
@@ -1741,6 +1761,16 @@
         }
       }
     },
+    "For presentations, besides the Photos library: e.g. a camera's pictures in a NAS folder. You choose the folders on each holiday's screen.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für Präsentationen, zusätzlich zur Fotos-Mediathek: z. B. die Bilder einer Kamera in einem NAS-Ordner. Die Ordner wählst du auf der Seite des jeweiligen Urlaubs."
+          }
+        }
+      }
+    },
     "For the employer": {
       "localizations": {
         "de": {
@@ -2261,6 +2291,16 @@
         }
       }
     },
+    "NAS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        }
+      }
+    },
     "NAS (WebDAV)": {
       "localizations": {
         "de": {
@@ -2351,6 +2391,16 @@
         }
       }
     },
+    "No folders yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Ordner."
+          }
+        }
+      }
+    },
     "No holidays yet.": {
       "localizations": {
         "de": {
@@ -2367,6 +2417,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keine Erinnerung direkt nach einem Diktat; nach 20:00 endende Arbeit wird am nächsten Morgen erfragt."
+          }
+        }
+      }
+    },
+    "No subfolders.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Unterordner."
           }
         }
       }
@@ -2851,6 +2911,36 @@
         }
       }
     },
+    "Photos and videos in these folders and their subfolders that were taken during the holiday. Waybook reads the start of each file for its date and place, and the whole file only for the presentation.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos und Videos in diesen Ordnern und ihren Unterordnern, die während des Urlaubs entstanden sind. Waybook liest für Datum und Ort nur den Anfang jeder Datei, die ganze Datei erst für die Präsentation."
+          }
+        }
+      }
+    },
+    "Photos on the NAS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos auf dem NAS"
+          }
+        }
+      }
+    },
+    "Photos on the NAS: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos auf dem NAS: %@"
+          }
+        }
+      }
+    },
     "Place": {
       "localizations": {
         "de": {
@@ -3061,6 +3151,16 @@
         }
       }
     },
+    "Reading photos on the NAS…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lese Fotos auf dem NAS …"
+          }
+        }
+      }
+    },
     "Reading the diary…": {
       "localizations": {
         "de": {
@@ -3117,6 +3217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bemerkung"
+          }
+        }
+      }
+    },
+    "Remove": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entfernen"
           }
         }
       }
@@ -3231,6 +3341,16 @@
         }
       }
     },
+    "Same as the backup": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie bei der Sicherung"
+          }
+        }
+      }
+    },
     "Save": {
       "localizations": {
         "de": {
@@ -3307,6 +3427,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Büro einrichten"
+          }
+        }
+      }
+    },
+    "Set up photos on the NAS": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos auf dem NAS einrichten"
+          }
+        }
+      }
+    },
+    "Set up the NAS backup first, or enter a user here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richte zuerst die NAS-Sicherung ein oder gib hier einen Benutzer an."
           }
         }
       }
@@ -3857,6 +3997,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der PC ist nicht erreichbar. Gleiches WLAN? Vielleicht blockiert eine Firewall auf dem Arbeits-PC; dann die QR-Codes oder eine Datei nehmen."
+          }
+        }
+      }
+    },
+    "The WebDAV address of the folder with your photos, e.g. the shared folder photo, or homes/<name>/Photos for Synology Photos' personal space.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die WebDAV-Adresse des Ordners mit deinen Fotos, z. B. der freigegebene Ordner photo, oder homes/<Name>/Photos für den persönlichen Bereich von Synology Photos."
           }
         }
       }
@@ -4451,6 +4601,16 @@
         }
       }
     },
+    "Use this folder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Ordner nehmen"
+          }
+        }
+      }
+    },
     "User": {
       "localizations": {
         "de": {
@@ -4517,6 +4677,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Waybook %@ (%@)"
+          }
+        }
+      }
+    },
+    "Waybook only reads here. The backup user needs read access to the photo folder (DSM: Control Panel › Shared Folder › Edit › Permissions: Read only), or use a separate user that may only read.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waybook liest hier nur. Der Sicherungs-Benutzer braucht Lesezugriff auf den Fotoordner (DSM: Systemsteuerung › Freigegebener Ordner › Bearbeiten › Berechtigungen: Schreibgeschützt), oder nimm einen eigenen Benutzer, der nur lesen darf."
           }
         }
       }

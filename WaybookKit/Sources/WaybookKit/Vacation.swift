@@ -78,13 +78,16 @@ public struct VacationEdit: Codable, Equatable, Hashable, Sendable {
     public var favoritesOnly: Bool
     /// Media left out of the presentation, by their library id.
     public var excludedMedia: [String]
-    /// Media from Synology Photos too (SPEC 9).
+    /// Unused: from the first plan for Synology Photos; kept so stored files still decode.
     public var useNAS: Bool
+    /// Folders on the NAS whose photos and videos of the holiday's time count too, relative to
+    /// the photo address in the settings (SPEC 9.1).
+    public var nasFolders: [String]
     public var presentationBuiltAt: Date?
 
     public init(title: String? = nil, start: Date? = nil, end: Date? = nil, deleted: Bool = false,
                 favoritesOnly: Bool = false, excludedMedia: [String] = [], useNAS: Bool = false,
-                presentationBuiltAt: Date? = nil) {
+                nasFolders: [String] = [], presentationBuiltAt: Date? = nil) {
         self.title = title
         self.start = start
         self.end = end
@@ -92,6 +95,7 @@ public struct VacationEdit: Codable, Equatable, Hashable, Sendable {
         self.favoritesOnly = favoritesOnly
         self.excludedMedia = excludedMedia
         self.useNAS = useNAS
+        self.nasFolders = nasFolders
         self.presentationBuiltAt = presentationBuiltAt
     }
 
@@ -105,6 +109,7 @@ public struct VacationEdit: Codable, Equatable, Hashable, Sendable {
         favoritesOnly = (try? c.decodeIfPresent(Bool.self, forKey: .favoritesOnly)) ?? false
         excludedMedia = (try? c.decodeIfPresent([String].self, forKey: .excludedMedia)) ?? []
         useNAS = (try? c.decodeIfPresent(Bool.self, forKey: .useNAS)) ?? false
+        nasFolders = (try? c.decodeIfPresent([String].self, forKey: .nasFolders)) ?? []
         presentationBuiltAt = try? c.decodeIfPresent(Date.self, forKey: .presentationBuiltAt)
     }
 }

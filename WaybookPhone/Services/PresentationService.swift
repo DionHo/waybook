@@ -6,10 +6,15 @@ import Photos
 import UIKit
 import WaybookKit
 
-/// A photo or video of the Photos library, matched to a holiday.
+/// A photo or video for a holiday: from the Photos library or a folder on the NAS.
 struct LibraryMedia: Identifiable {
+    enum Source {
+        case library(PHAsset)
+        case nas(NASFile)
+    }
+
     let item: MediaItem
-    let asset: PHAsset
+    let source: Source
     var id: String { item.id }
 }
 
@@ -36,6 +41,10 @@ final class PresentationService: ObservableObject {
     @Published private(set) var isBuilding = false
     @Published private(set) var progress: Double = 0
     @Published private(set) var status = ""
+
+    /// Why the NAS photos couldn't be read the last time, if they couldn't.
+    @Published private(set) var nasError: String?
+    let nas = NASPhotoSource()
 
     private let photoSide: CGFloat = 2048
     private let mapSize = CGSize(width: 1920, height: 1080)
@@ -87,9 +96,27 @@ final class PresentationService: ObservableObject {
             out.append(LibraryMedia(item: MediaItem(id: asset.localIdentifier, date: date, lat: coordinate?.latitude,
                                                     lon: coordinate?.longitude, isVideo: asset.mediaType == .video,
                                                     favorite: asset.isFavorite),
-                                    asset: asset))
+                                    source: .library(asset)))
         }
         return out
+    }
+
+    /// Photos and videos of the holiday's time in its NAS folders (SPEC 9.1).
+    func nasMedia(for vacation: Vacation, model: AppModel) async -> [LibraryMedia] {
+        let folders = vacation.options.nasFolders
+        guard !folders.isEmpty, NASPhotoSource.isSetUp(model.settings) else {
+            nasError = nil
+            return []
+        }
+        do {
+            let files = try await nas.media(in: folders, interval: vacation.interval(now: model.now), settings: model.settings,
+                                            timeZone: model.calendar.calendar.timeZone)
+            nasError = nil
+            return files.map { LibraryMedia(item: $0.item, source: .nas($0)) }
+        } catch {
+            nasError = String(localized: "Photos on the NAS: \(error.localizedDescription)")
+            return []
+        }
     }
 
     func thumbnail(_ asset: PHAsset, side: CGFloat) async -> UIImage? {
@@ -120,12 +147,15 @@ final class PresentationService: ObservableObject {
 
         status = String(localized: "Reading the diary…")
         let diary = model.diary(vacation)
-        var library: [LibraryMedia] = []
-        if await requestLibraryAccess() {
-            let found = libraryMedia(for: vacation, now: model.now)
-            let chosen = Set(MediaMatcher.selected(found.map(\.item), options: vacation.options).map(\.id))
-            library = found.filter { chosen.contains($0.id) }
+        var found: [LibraryMedia] = []
+        if await requestLibraryAccess() { found = libraryMedia(for: vacation, now: model.now) }
+        if !vacation.options.nasFolders.isEmpty {
+            status = String(localized: "Reading photos on the NAS…")
+            found += await nasMedia(for: vacation, model: model)
+            found.sort { $0.item.date < $1.item.date }
         }
+        let chosen = Set(MediaMatcher.selected(found.map(\.item), options: vacation.options).map(\.id))
+        let library = found.filter { chosen.contains($0.id) }
         let steps = Double(diary.count + 1 + library.count)
         var done = 0.0
         func advance() {
@@ -154,14 +184,28 @@ final class PresentationService: ObservableObject {
             status = String(localized: "Copying photos and videos (\(Int(i + 1)) of \(library.count))…")
             let base = String(format: "media/%04d", i + 1)
             do {
-                if m.item.isVideo {
-                    let size = try await exportVideo(m.asset, to: folder.appendingPathComponent(base + ".mp4"))
-                    let poster = try? await exportPhoto(m.asset, to: folder.appendingPathComponent(base + ".jpg"), side: 1280)
-                    exported.append(PresentationMedia(item: m.item, file: base + ".mp4", poster: poster == nil ? nil : base + ".jpg",
-                                                      width: size.width, height: size.height, duration: m.asset.duration))
-                } else {
-                    let size = try await exportPhoto(m.asset, to: folder.appendingPathComponent(base + ".jpg"), side: photoSide)
-                    exported.append(PresentationMedia(item: m.item, file: base + ".jpg", width: size.width, height: size.height))
+                switch m.source {
+                case .library(let asset):
+                    if m.item.isVideo {
+                        let size = try await exportVideo(asset, to: folder.appendingPathComponent(base + ".mp4"))
+                        let poster = try? await exportPhoto(asset, to: folder.appendingPathComponent(base + ".jpg"), side: 1280)
+                        exported.append(PresentationMedia(item: m.item, file: base + ".mp4", poster: poster == nil ? nil : base + ".jpg",
+                                                          width: size.width, height: size.height, duration: asset.duration))
+                    } else {
+                        let size = try await exportPhoto(asset, to: folder.appendingPathComponent(base + ".jpg"), side: photoSide)
+                        exported.append(PresentationMedia(item: m.item, file: base + ".jpg", width: size.width, height: size.height))
+                    }
+                case .nas(let file):
+                    if m.item.isVideo {
+                        let r = try await nas.exportVideo(file, to: folder.appendingPathComponent(base + ".mp4"),
+                                                          poster: folder.appendingPathComponent(base + ".jpg"), settings: model.settings)
+                        exported.append(PresentationMedia(item: m.item, file: base + ".mp4", poster: r.poster ? base + ".jpg" : nil,
+                                                          width: r.width, height: r.height, duration: r.duration))
+                    } else {
+                        let size = try await nas.exportPhoto(file, to: folder.appendingPathComponent(base + ".jpg"), side: photoSide,
+                                                             settings: model.settings)
+                        exported.append(PresentationMedia(item: m.item, file: base + ".jpg", width: size.width, height: size.height))
+                    }
                 }
             } catch {
                 failed += 1
