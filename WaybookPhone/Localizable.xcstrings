@@ -1741,6 +1741,16 @@
         }
       }
     },
+    "Hide password": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort verbergen"
+          }
+        }
+      }
+    },
     "Holiday deleted": {
       "localizations": {
         "de": {
@@ -2661,6 +2671,16 @@
         }
       }
     },
+    "Password": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort"
+          }
+        }
+      }
+    },
     "Past holiday": {
       "localizations": {
         "de": {
@@ -3231,6 +3251,16 @@
         }
       }
     },
+    "Show password": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwort zeigen"
+          }
+        }
+      }
+    },
     "Sick": {
       "localizations": {
         "de": {
@@ -3501,12 +3531,12 @@
         }
       }
     },
-    "Synology: Package Center › WebDAV Server, with HTTPS (port 5006). The address is the folder that should hold the Waybook folder, e.g. /home/Drive, which Synology Drive syncs to your PCs. A DSM user with access to just that folder is safest. The password stays in this iPhone's keychain.": {
+    "Synology: Package Center › WebDAV Server, with HTTPS (port 5006). The address is the shared folder for Waybook, e.g. https://192.168.1.10:5006/waybook. Safest is a DSM user that may use only WebDAV and only this folder. The password stays in this iPhone's keychain.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Synology: Paket-Zentrum › WebDAV Server, mit HTTPS (Port 5006). Die Adresse ist der Ordner, in den der Waybook-Ordner soll, z. B. /home/Drive – den synchronisiert Synology Drive auf deine PCs. Am sichersten ist ein DSM-Benutzer, der nur diesen Ordner sieht. Das Passwort bleibt im Schlüsselbund dieses iPhones."
+            "value": "Synology: Paket-Zentrum › WebDAV Server, mit HTTPS (Port 5006). Die Adresse ist der freigegebene Ordner für Waybook, z. B. https://192.168.1.10:5006/waybook. Am sichersten ist ein DSM-Benutzer, der nur WebDAV und nur diesen Ordner nutzen darf. Das Passwort bleibt im Schlüsselbund dieses iPhones."
           }
         }
       }

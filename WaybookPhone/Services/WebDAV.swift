@@ -49,6 +49,9 @@ final class WebDAVTarget: BackupTarget {
         request.httpMethod = method
         request.httpBody = body
         for (k, v) in headers { request.setValue(v, forHTTPHeaderField: k) }
+        // Sent up front as UTF-8 (what DSM compares against): URLSession's own Basic sign-in
+        // doesn't promise an encoding for umlauts, ß or € in a password.
+        request.setValue(auth.basicAuthorization, forHTTPHeaderField: "Authorization")
         do {
             let (data, response) = try await session.data(for: request)
             guard let http = response as? HTTPURLResponse else { throw WebDAVError.status(0) }
@@ -150,17 +153,21 @@ final class WebDAVAuth: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         self.pinned = pinned
     }
 
+    var basicAuthorization: String {
+        "Basic " + Data("\(user):\(password)".utf8).base64EncodedString()
+    }
+
     func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
                     completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
-        handle(challenge, completionHandler)
+        handle(challenge, task: nil, completionHandler)
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didReceive challenge: URLAuthenticationChallenge,
                     completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
-        handle(challenge, completionHandler)
+        handle(challenge, task: task, completionHandler)
     }
 
-    private func handle(_ challenge: URLAuthenticationChallenge,
+    private func handle(_ challenge: URLAuthenticationChallenge, task: URLSessionTask?,
                         _ completion: (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
         let space = challenge.protectionSpace
         switch space.authenticationMethod {
@@ -174,8 +181,14 @@ final class WebDAVAuth: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
             lock.unlock()
             completion(.cancelAuthenticationChallenge, nil)
         case NSURLAuthenticationMethodHTTPBasic, NSURLAuthenticationMethodHTTPDigest, NSURLAuthenticationMethodDefault:
-            // A second challenge means the password was wrong: let the 401 through.
+            // A second challenge means the password was wrong: let the 401 through. So does a
+            // Basic challenge to the header sent up front, so a wrong password costs one failed
+            // attempt (DSM's auto block counts them), not two.
             if challenge.previousFailureCount > 0 { return completion(.performDefaultHandling, nil) }
+            if space.authenticationMethod == NSURLAuthenticationMethodHTTPBasic,
+               task?.currentRequest?.value(forHTTPHeaderField: "Authorization") != nil {
+                return completion(.performDefaultHandling, nil)
+            }
             completion(.useCredential, URLCredential(user: user, password: password, persistence: .forSession))
         default:
             completion(.performDefaultHandling, nil)

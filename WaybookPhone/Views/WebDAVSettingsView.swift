@@ -6,6 +6,7 @@ struct WebDAVSettingsView: View {
     @State private var address = ""
     @State private var user = ""
     @State private var password = ""
+    @State private var showPassword = false
     @State private var testing = false
     @State private var status: String?
     @State private var untrusted: String?
@@ -14,16 +15,37 @@ struct WebDAVSettingsView: View {
     var body: some View {
         Form {
             Section {
-                TextField("Address", text: $address, prompt: Text(verbatim: "https://192.168.1.10:5006/home/Drive"))
+                TextField("Address", text: $address, prompt: Text(verbatim: "https://192.168.1.10:5006/waybook"))
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                 TextField("User", text: $user)
+                    .textContentType(.username)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                SecureField("Password", text: $password)
+                HStack {
+                    // Without these, iOS capitalizes the first letter of a typed password
+                    // behind the dots.
+                    Group {
+                        if showPassword {
+                            TextField("Password", text: $password)
+                        } else {
+                            SecureField("Password", text: $password)
+                        }
+                    }
+                    .textContentType(.password)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    Button {
+                        showPassword.toggle()
+                    } label: {
+                        Image(systemName: showPassword ? "eye.slash" : "eye")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(showPassword ? Text("Hide password") : Text("Show password"))
+                }
             } footer: {
-                Text("Synology: Package Center › WebDAV Server, with HTTPS (port 5006). The address is the folder that should hold the Waybook folder, e.g. /home/Drive, which Synology Drive syncs to your PCs. A DSM user with access to just that folder is safest. The password stays in this iPhone's keychain.")
+                Text("Synology: Package Center › WebDAV Server, with HTTPS (port 5006). The address is the shared folder for Waybook, e.g. https://192.168.1.10:5006/waybook. Safest is a DSM user that may use only WebDAV and only this folder. The password stays in this iPhone's keychain.")
             }
             Section {
                 Button(testing ? String(localized: "Testing…") : String(localized: "Save and test"), systemImage: "checkmark.circle") { save() }
@@ -91,6 +113,8 @@ struct WebDAVSettingsView: View {
     private func save() {
         model.settings.webdavURL = address.trimmingCharacters(in: .whitespaces)
         model.settings.webdavUser = user.trimmingCharacters(in: .whitespaces)
+        // A pasted password can bring a line break along.
+        password = password.trimmingCharacters(in: .newlines)
         Keychain.set(password, for: WebDAVTarget.passwordKey)
         test()
     }
