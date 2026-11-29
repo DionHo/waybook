@@ -128,12 +128,36 @@ jobs:
           WATCH_ID=io.github.dionho.waybook.watchkitapp
           xcrun simctl list devices available | grep -iE "iPhone|Apple Watch" || true
 
+          # A device of the newest runtime of the platform: images can carry several
+          # runtimes, and an older one's device may not stay booted.
           pick() {
-            for pattern in "$@"; do
-              udid=$(xcrun simctl list devices available | grep -E "$pattern" | head -1 \
-                | grep -oE "[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}" || true)
-              if [ -n "$udid" ]; then echo "$udid"; return; fi
+            python3 - "$@" <<'PY'
+          import json, re, subprocess, sys
+          platform, patterns = sys.argv[1], sys.argv[2:]
+          data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
+          runtimes = []
+          for runtime, devices in data["devices"].items():
+              m = re.search(r"SimRuntime\.%s-(\d+)-(\d+)" % platform, runtime)
+              if m:
+                  runtimes.append(((int(m.group(1)), int(m.group(2))), devices))
+          runtimes.sort(key=lambda r: r[0], reverse=True)
+          for pattern in patterns:
+              for _, devices in runtimes:
+                  for d in devices:
+                      if re.search(pattern, d["name"]):
+                          print(d["udid"])
+                          sys.exit(0)
+          PY
+          }
+          boot() {
+            for attempt in 1 2 3; do
+              xcrun simctl boot "$1" 2>/dev/null || true
+              xcrun simctl bootstatus "$1" -b || true
+              if xcrun simctl list devices | grep "$1" | grep -q "(Booted)"; then return 0; fi
+              echo "Simulator $1 is not booted (attempt $attempt)."
+              sleep 10
             done
+            return 1
           }
           shoot() {
             local udid="$1" bundle="$2" name="$3"
@@ -144,10 +168,8 @@ jobs:
             xcrun simctl io "$udid" screenshot "$OUT/$name.png"
           }
 
-          PHONE=$(pick "iPhone 17 Pro \(" "iPhone 17 \(" "iPhone 16 Pro \(" "iPhone")
-          if [ -n "$PHONE" ]; then
-            xcrun simctl boot "$PHONE"
-            xcrun simctl bootstatus "$PHONE" -b
+          PHONE=$(pick iOS "^iPhone 17 Pro$" "^iPhone 18 Pro$" "^iPhone 1[78]$" "^iPhone")
+          if [ -n "$PHONE" ] && boot "$PHONE"; then
             xcrun simctl status_bar "$PHONE" override --time "14:20" --batteryState charged --batteryLevel 100 || true
             xcrun simctl install "$PHONE" "$PHONE_APP"
             shoot "$PHONE" "$PHONE_ID" phone-1-today -WaybookTab today
@@ -165,10 +187,8 @@ jobs:
             xcrun simctl shutdown "$PHONE"
           fi
 
-          WATCH=$(pick "Apple Watch SE.*\(4[04]mm\)" "Apple Watch SE" "Apple Watch Series.*\(4[0-2]mm\)" "Apple Watch")
-          if [ -n "$WATCH" ]; then
-            xcrun simctl boot "$WATCH"
-            xcrun simctl bootstatus "$WATCH" -b
+          WATCH=$(pick watchOS "^Apple Watch SE.*\(44mm\)$" "^Apple Watch SE" "^Apple Watch Series.*\(4[0-2]mm\)$" "^Apple Watch")
+          if [ -n "$WATCH" ] && boot "$WATCH"; then
             xcrun simctl install "$WATCH" "$WATCH_APP"
             shoot "$WATCH" "$WATCH_ID" watch-1-list
             shoot "$WATCH" "$WATCH_ID" watch-2-running -WaybookScreen running
