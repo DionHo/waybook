@@ -183,9 +183,10 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
   confirmed in the signed watch app and widget). Up to 0.4.3 the builds used the image's
   default Xcode 26.5 (iOS 26.5 SDK), which App Store Connect warns about (iOS 27 SDK
-  required from April 2027); since 2026-11-29 both workflows select the newest stable
-  Xcode on the image ("Select the newest Xcode"). The deployment targets stay iOS/watchOS
-  26.0.
+  required from April 2027). The `macos-26` image only has Xcode 26.0–26.6; GitHub ships
+  Xcode 27 as its own image (`runs-on: xcode-27`, macOS 27, arm64), which both workflows
+  use since 2026-11-29, selecting its newest stable Xcode ("Select the newest Xcode").
+  The deployment targets stay iOS/watchOS 26.0.
 
 ## Conventions
 

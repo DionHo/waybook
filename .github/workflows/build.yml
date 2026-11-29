@@ -30,13 +30,13 @@ jobs:
   apple-build:
     name: iPhone + watch apps (Xcode)
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v5
 
-      # The newest stable Xcode on the image, not its default (which lags behind): uploads
-      # need the current SDK (App Store Connect requires the iOS 27 SDK from April 2027).
-      # Betas and release candidates are skipped.
+      # GitHub's Xcode 27 image (label xcode-27, macOS 27): uploads need the iOS 27 SDK from
+      # April 2027, and the macOS 26 image only has Xcode 26.x. The newest stable Xcode on
+      # it is selected (betas and release candidates skipped) and logged.
       - name: Select the newest Xcode
         run: |
           ls -d /Applications/Xcode*.app
