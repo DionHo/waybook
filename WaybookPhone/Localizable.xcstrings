@@ -1741,16 +1741,6 @@
         }
       }
     },
-    "First day": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erster Tag"
-          }
-        }
-      }
-    },
     "Folder: %@": {
       "localizations": {
         "de": {
@@ -2091,16 +2081,6 @@
         }
       }
     },
-    "Last day": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Letzter Tag"
-          }
-        }
-      }
-    },
     "Last exchange": {
       "localizations": {
         "de": {
@@ -2357,6 +2337,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nächster Tag"
+          }
+        }
+      }
+    },
+    "Next month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächster Monat"
           }
         }
       }
@@ -2711,16 +2701,6 @@
         }
       }
     },
-    "Only workdays get the absence; weekends and public holidays stay free.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nur Arbeitstage bekommen die Abwesenheit; Wochenenden und Feiertage bleiben frei."
-          }
-        }
-      }
-    },
     "Open entries were detected automatically and are waiting for a look. Confirming a week accepts them.": {
       "localizations": {
         "de": {
@@ -3067,6 +3047,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vorheriger Tag"
+          }
+        }
+      }
+    },
+    "Previous month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorheriger Monat"
           }
         }
       }
@@ -3837,6 +3827,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Entnommen: Der Tag wird bis zum Soll gemeldet."
+          }
+        }
+      }
+    },
+    "Tap the first day, then the last.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf den ersten Tag, dann auf den letzten."
+          }
+        }
+      }
+    },
+    "Tap the first day, then the last. Grey days are weekends and public holidays: they stay free.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf den ersten Tag, dann auf den letzten. Graue Tage sind Wochenenden und Feiertage: Sie bleiben frei."
           }
         }
       }
