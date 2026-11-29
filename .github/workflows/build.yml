@@ -153,6 +153,8 @@ jobs:
             shoot "$PHONE" "$PHONE_ID" phone-7-places -WaybookPlaces
             shoot "$PHONE" "$PHONE_ID" phone-9-holiday -WaybookHoliday
             shoot "$PHONE" "$PHONE_ID" phone-10-holiday-de -WaybookHoliday -AppleLanguages "(de)"
+            shoot "$PHONE" "$PHONE_ID" phone-11-timeoff -WaybookScreen timeoff
+            shoot "$PHONE" "$PHONE_ID" phone-12-holidays -WaybookScreen holidays
             shoot "$PHONE" "$PHONE_ID" phone-6-today-de -WaybookTab today -AppleLanguages "(de)"
             xcrun simctl shutdown "$PHONE"
           fi

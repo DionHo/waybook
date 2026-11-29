@@ -73,7 +73,11 @@ employer version is fitted to the company policy by configurable rules.
   animated from stop to stop. Maps are MapKit images, photos 2048 px, videos 1080p. Shared
   as a zip or copied to `Waybook/holidays/` on the NAS.
 
-Next: Synology Photos as a second photo source. See `docs/SPEC.md`.
+- **Time off** planned ahead (vacation and the other absence kinds, as date ranges). On days
+  off and during holidays the route is recorded only while you are far from home, and
+  **trips away** can be made a holiday afterwards.
+
+Next: photos on the NAS (read over WebDAV) as a second photo source. See `docs/SPEC.md`.
 
 ## Building
 

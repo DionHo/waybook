@@ -88,6 +88,7 @@ struct HolidaysView: View {
     @State private var adding = false
     @State private var asking = false
     @State private var title = ""
+    @State private var away: [AwayPeriod] = []
 
     var body: some View {
         List {
@@ -95,6 +96,17 @@ struct HolidaysView: View {
                 Section {
                     Button("Start holiday now", systemImage: "sun.horizon") { asking = true }
                     Button("Add a past holiday", systemImage: "calendar.badge.plus") { adding = true }
+                }
+            }
+            if !away.isEmpty {
+                Section {
+                    ForEach(away) { period in
+                        awayRow(period)
+                    }
+                } header: {
+                    Text("Trips away")
+                } footer: {
+                    Text("Days off far from home. Make one a holiday to get its diary and a presentation; swipe to hide it.")
                 }
             }
             Section {
@@ -125,13 +137,27 @@ struct HolidaysView: View {
                 }
             }
             Section {
-                Toggle("Precise holiday track", isOn: $model.settings.vacationPreciseTrack)
+                Stepper(value: $model.settings.awayRadiusKm, in: 10...150, step: 5) {
+                    LabeledContent("Away from", value: "\(Int(model.settings.awayRadiusKm)) km")
+                }
+                .onChange(of: model.settings.awayRadiusKm) { _, _ in model.updateVacationTracking() }
+                Toggle("Precise track", isOn: $model.settings.vacationPreciseTrack)
                     .onChange(of: model.settings.vacationPreciseTrack) { _, _ in model.updateVacationTracking() }
+                NavigationLink {
+                    TimeOffView()
+                } label: {
+                    Label("Time off", systemImage: "calendar")
+                }
+            } header: {
+                Text("Recording")
             } footer: {
-                Text("Precise: GPS to about 10 m, for walks and hikes. Off: about 100 m, which lasts much longer on battery. The track stays on this iPhone.")
+                Text("During a holiday and on days off (weekends, public holidays, time off), Waybook records your route only while you are farther from home than this. Precise: GPS to about 10 m, for walks and hikes. Off: about 100 m, which lasts much longer on battery. The track stays on this iPhone.")
             }
         }
         .navigationTitle("Holidays")
+        .task(id: "\(model.vacations.count)|\(model.settings.awayRadiusKm)|\(model.timeline.trips.count)") {
+            away = await model.awaySuggestions()
+        }
         .sheet(isPresented: $adding) {
             NavigationStack { AddHolidaySheet() }
         }
@@ -143,6 +169,37 @@ struct HolidaysView: View {
             }
             Button("Cancel", role: .cancel) { title = "" }
         }
+    }
+
+    private func awayRow(_ period: AwayPeriod) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(model.placeName(of: period) ?? String(localized: "Trip away"))
+                    .font(.headline)
+                Text(verbatim: awayDates(period))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button("Make holiday") {
+                model.makeHoliday(from: period)
+                away.removeAll { $0.id == period.id }
+            }
+            .buttonStyle(.bordered)
+        }
+        .swipeActions {
+            Button("Hide", role: .destructive) {
+                model.dismissAway(period)
+                away.removeAll { $0.id == period.id }
+            }
+        }
+    }
+
+    private func awayDates(_ period: AwayPeriod) -> String {
+        guard let end = period.end else {
+            return String(localized: "since \(period.start.formatted(.dateTime.weekday(.abbreviated).day().month().hour().minute()))")
+        }
+        return (period.start..<max(end, period.start.addingTimeInterval(60))).formatted(.interval.day().month(.wide).hour().minute())
     }
 }
 

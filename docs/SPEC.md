@@ -457,8 +457,8 @@ laptop work at home) reach the phone with the next exchange, not earlier.
   is over can be added afterwards with its dates. Title, dates, "deleted" and the
   presentation settings are the user's edits in `vacations.json`, keyed by "v" + the start
   event's id.
-- **While it runs**: GPS track on the phone (precise ≈ 10 m, or ≈ 100 m to save battery);
-  no business-trip detection (a detected trip running when the holiday starts is dropped:
+- **While it runs**: GPS track on the phone (precise ≈ 10 m, or ≈ 100 m to save battery)
+  while farther from home than the away radius (9.2); no business-trip detection (a detected trip running when the holiday starts is dropped:
   it was the drive there); no home-office morning question; visits during holidays are
   never proposed as new places. The watch records its coarse track when the phone is away,
   if "Track without iPhone" is on.
@@ -488,7 +488,31 @@ laptop work at home) reach the phone with the next exchange, not earlier.
   the route animated to each stop, the stop's photos (slow zoom), videos (to their end) and
   notes as quotes. Arrow keys / space / tap, P pause, F fullscreen, Esc back; the screen is
   kept awake.
-- **Synology Photos** as a second source (read-only NAS user, keychain) is the next step.
+- **Photos on the NAS** as a second source, read as files over WebDAV (not the Synology
+  Photos API), is the next step (4c).
+
+### 9.2 Time off and trips away (0.4.2)
+
+Not every day off is a trip worth a presentation, and the wish for one can come afterwards.
+
+- **Time off** (Settings, the Weeks tab, the Holidays screen): absences entered ahead for a
+  range of days, any kind from `absence_types`. Only workdays get the absence; weekends and
+  public holidays in between stay free and don't split the range in the list. The list shows
+  what is planned, this year's earlier time off and the vacation days taken and planned.
+- **Days off** are weekends and public holidays (by the policy), absence days and holidays.
+  On absence days and during holidays there is no business-trip detection; on days off no
+  home-office morning question. Weekends and public holidays keep the detection, since
+  business trips happen then too.
+- **Recording**: during a holiday and on days off the phone records the route (holiday
+  quality, 9.1) only while farther from home than the away radius (default 30 km, set on the
+  Holidays screen); at home nothing beyond the usual visits. Every new position re-checks.
+- **Trips away**: the Holidays screen lists the last 60 days' stretches far from home
+  (from the last position at home to the first one back, at least 4 hours) that fall mostly
+  on days off, aren't in a holiday or a business trip you kept, and weren't hidden. Named
+  after the town farthest from home. *Make holiday* turns one into a holiday (a running one,
+  started back then, if you are still away); business trips detected inside it are dropped
+  with their legs, as when a holiday is entered afterwards or its dates change.
+- **Presentation**: only when you ask for it on a holiday's screen, as before.
 
 ## 10. Technical architecture
 

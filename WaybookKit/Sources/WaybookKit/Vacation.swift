@@ -113,14 +113,18 @@ public struct VacationEdit: Codable, Equatable, Hashable, Sendable {
 public struct VacationData: Codable, Equatable, Sendable {
     /// Holiday id → the user's changes.
     public var edits: [String: VacationEdit]
+    /// Starts of trips away the user didn't want as a holiday.
+    public var dismissedAway: [Date]
 
-    public init(edits: [String: VacationEdit] = [:]) {
+    public init(edits: [String: VacationEdit] = [:], dismissedAway: [Date] = []) {
         self.edits = edits
+        self.dismissedAway = dismissedAway
     }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         edits = (try? c.decodeIfPresent([String: VacationEdit].self, forKey: .edits)) ?? [:]
+        dismissedAway = (try? c.decodeIfPresent([Date].self, forKey: .dismissedAway)) ?? []
     }
 
     public func edit(_ id: String) -> VacationEdit { edits[id] ?? VacationEdit() }

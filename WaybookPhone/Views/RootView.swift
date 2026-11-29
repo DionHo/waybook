@@ -5,10 +5,10 @@ struct RootView: View {
     @EnvironmentObject private var model: AppModel
     @State private var tab = RootView.initialTab
 
-    /// Screenshots pick a tab with -WaybookTab today|inbox|month|settings, or open a day
-    /// with -WaybookDay 2026-11-17.
+    /// Screenshots pick a tab with -WaybookTab today|inbox|month|settings, open a day with
+    /// -WaybookDay 2026-11-17, or a list with -WaybookScreen timeoff|holidays.
     private static var initialTab: String {
-        if demoDay != nil || showPlaces || showHoliday { return "month" }
+        if demoDay != nil || showPlaces || showHoliday || argument("-WaybookScreen") != nil { return "month" }
         return argument("-WaybookTab") ?? "today"
     }
 
@@ -41,6 +41,10 @@ struct RootView: View {
                     PlacesMapView()
                 } else if Self.showHoliday {
                     HolidayView(vacationID: "vdemo-holiday")
+                } else if Self.argument("-WaybookScreen") == "timeoff" {
+                    TimeOffView()
+                } else if Self.argument("-WaybookScreen") == "holidays" {
+                    HolidaysView()
                 } else {
                     MonthView()
                 }

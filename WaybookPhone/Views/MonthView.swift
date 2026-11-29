@@ -18,6 +18,18 @@ struct MonthView: View {
                 } label: {
                     Label("Places map", systemImage: "map")
                 }
+                NavigationLink {
+                    TimeOffView()
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Label("Time off", systemImage: "calendar")
+                        if let next = model.nextTimeOff {
+                            Text(verbatim: "\(model.policies.absenceType(next.typeID).displayName) · \(TimeOffFormat.dates(next, calendar: model.calendar))")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
             }
             Section {
                 ForEach(weekStarts, id: \.self) { start in

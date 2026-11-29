@@ -116,7 +116,25 @@ extension DemoData {
         points += drive([harzburg, (52.15, 9.95), home], from: at(-8, 14, 30), to: at(-8, 16, 25))
         points += stay(home, from: at(-8, 16, 30), to: at(-8, 17, 5))
         visits.append(Visit(arrival: at(-9, 18, 0), departure: at(-8, 9, 45), lat: goslar.0, lon: goslar.1))
+
+        // A Sunday in Celle, never made a holiday: "Trips away" offers it.
+        let celle = (52.6226, 10.0805)
+        points += drive([home, (52.50, 9.90), celle], from: at(-1, 10, 0), to: at(-1, 10, 45))
+        points += stay(celle, from: at(-1, 10, 50), to: at(-1, 16, 30))
+        points += drive([celle, (52.50, 9.90), home], from: at(-1, 16, 40), to: at(-1, 17, 25))
+        points += stay(home, from: at(-1, 17, 30), to: at(-1, 18, 0))
         return LocationData(points: points, visits: visits)
+    }
+
+    /// Time off: the Monday after the Harz weekend, and the Christmas weeks planned ahead
+    /// (25 and 26 December and the weekend in between are free anyway).
+    public static func dayData() -> DayData {
+        var data = DayData()
+        let days = ["2026-11-09", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24",
+                    "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"]
+        for d in days { data.setAbsence("vacation", for: DayKey(d)!) }
+        data.setAbsence("timeOff", for: DayKey("2027-01-08")!)
+        return data
     }
 
     /// Fixes every 5 minutes, wandering a little around one spot.

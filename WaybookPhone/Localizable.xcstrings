@@ -191,6 +191,16 @@
         }
       }
     },
+    "%lld workdays": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Arbeitstage"
+          }
+        }
+      }
+    },
     "1 day": {
       "localizations": {
         "de": {
@@ -227,6 +237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 Video"
+          }
+        }
+      }
+    },
+    "1 workday": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Arbeitstag"
           }
         }
       }
@@ -347,6 +367,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eintrag hinzufügen"
+          }
+        }
+      }
+    },
+    "Add time off": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abwesenheit eintragen"
           }
         }
       }
@@ -527,6 +557,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Um"
+          }
+        }
+      }
+    },
+    "Away from": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterwegs ab"
           }
         }
       }
@@ -1111,6 +1151,16 @@
         }
       }
     },
+    "Days off far from home. Make one a holiday to get its diary and a presentation; swipe to hide it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freie Tage weit weg von zu Hause. Als Urlaub bekommt einer sein Tagebuch und eine Präsentation; zum Ausblenden wischen."
+          }
+        }
+      }
+    },
     "Days to check": {
       "localizations": {
         "de": {
@@ -1441,12 +1491,32 @@
         }
       }
     },
+    "During a holiday and on days off (weekends, public holidays, time off), Waybook records your route only while you are farther from home than this. Precise: GPS to about 10 m, for walks and hikes. Off: about 100 m, which lasts much longer on battery. The track stays on this iPhone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Urlaub und an freien Tagen (Wochenende, Feiertage, Abwesenheiten) zeichnet Waybook deine Strecke nur auf, solange du weiter als diese Entfernung von zu Hause weg bist. Genau: GPS auf etwa 10 m, für Spaziergänge und Wanderungen. Aus: etwa 100 m, das schont den Akku deutlich. Die Strecke bleibt auf diesem iPhone."
+          }
+        }
+      }
+    },
     "During a trip the GPS records the route (the blue indicator shows when). Transport is guessed on this iPhone from speed and railway lines.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Während einer Reise zeichnet das GPS die Strecke auf (die blaue Anzeige zeigt, wann). Das Verkehrsmittel wird auf diesem iPhone aus Geschwindigkeit und Bahnstrecken geschätzt."
+          }
+        }
+      }
+    },
+    "Earlier this year": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Früher in diesem Jahr"
           }
         }
       }
@@ -1741,6 +1811,16 @@
         }
       }
     },
+    "Hide": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausblenden"
+          }
+        }
+      }
+    },
     "Hide password": {
       "localizations": {
         "de": {
@@ -1777,16 +1857,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Urlaubsmodus endet: Die genaue Aufzeichnung stoppt und Dienstreisen werden wieder erkannt."
-          }
-        }
-      }
-    },
-    "Holiday mode, the diary and the presentations for family and friends.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Urlaubsmodus, Tagebuch und die Präsentationen für Familie und Freunde."
           }
         }
       }
@@ -2097,6 +2167,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Standort"
+          }
+        }
+      }
+    },
+    "Make holiday": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Urlaub"
           }
         }
       }
@@ -2431,6 +2511,16 @@
         }
       }
     },
+    "Nothing planned.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts geplant."
+          }
+        }
+      }
+    },
     "Nothing recorded.": {
       "localizations": {
         "de": {
@@ -2557,6 +2647,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nur %1$@ Std. Ruhe seit dem Vortag (mindestens %2$@ Std.)."
+          }
+        }
+      }
+    },
+    "Only workdays get the absence; weekends and public holidays stay free.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Arbeitstage bekommen die Abwesenheit; Wochenenden und Feiertage bleiben frei."
           }
         }
       }
@@ -2811,6 +2911,16 @@
         }
       }
     },
+    "Planned": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geplant"
+          }
+        }
+      }
+    },
     "Play": {
       "localizations": {
         "de": {
@@ -2841,22 +2951,12 @@
         }
       }
     },
-    "Precise holiday track": {
+    "Precise track": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Genaue Urlaubsstrecke"
-          }
-        }
-      }
-    },
-    "Precise: GPS to about 10 m, for walks and hikes. Off: about 100 m, which lasts much longer on battery. The track stays on this iPhone.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Genau: GPS auf etwa 10 m, für Spaziergänge und Wanderungen. Aus: etwa 100 m, das schont den Akku deutlich. Die Strecke bleibt auf diesem iPhone."
+            "value": "Genaue Strecke"
           }
         }
       }
@@ -2997,6 +3097,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aufgenommen"
+          }
+        }
+      }
+    },
+    "Recording": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufzeichnung"
           }
         }
       }
@@ -3571,6 +3681,16 @@
         }
       }
     },
+    "Taken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genommen"
+          }
+        }
+      }
+    },
     "Taken: the day is reported up to its target.": {
       "localizations": {
         "de": {
@@ -3991,6 +4111,16 @@
         }
       }
     },
+    "Time off": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abwesenheiten"
+          }
+        }
+      }
+    },
     "Title": {
       "localizations": {
         "de": {
@@ -4161,6 +4291,26 @@
         }
       }
     },
+    "Trip away": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausflug"
+          }
+        }
+      }
+    },
+    "Trips away": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterwegs"
+          }
+        }
+      }
+    },
     "Trust": {
       "localizations": {
         "de": {
@@ -4321,6 +4471,16 @@
         }
       }
     },
+    "Vacation and other absences planned ahead; holidays with diary and presentations for family and friends.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urlaub und andere Abwesenheiten im Voraus; Urlaube mit Tagebuch und Präsentationen für Familie und Freunde."
+          }
+        }
+      }
+    },
     "Version": {
       "localizations": {
         "de": {
@@ -4427,6 +4587,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wochenendarbeit"
+          }
+        }
+      }
+    },
+    "Weekends and public holidays stay free. On these days Waybook asks no home-office question and detects no business trips. Far from home it records your route, so a trip can still become a holiday afterwards.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wochenenden und Feiertage bleiben frei. An diesen Tagen fragt Waybook nicht nach Home-Office und erkennt keine Dienstreisen. Weit weg von zu Hause zeichnet es deine Strecke auf, damit eine Reise auch hinterher noch zum Urlaub werden kann."
           }
         }
       }
@@ -4577,6 +4747,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Arbeit · %@"
+          }
+        }
+      }
+    },
+    "Workdays": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arbeitstage"
           }
         }
       }

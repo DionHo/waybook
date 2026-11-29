@@ -55,6 +55,8 @@ final class AppModel: ObservableObject {
     /// Railway, station, airport and town data from the bundle (loaded off the main thread).
     private(set) var geodata: Geodata = .none
     private var lastLocationRebuild = Date.distantPast
+    /// The newest known position, for the away check (SPEC 9.2).
+    var lastPoint: TrackPoint?
 
     var now: Date { demoNow ?? Date() }
 
@@ -89,6 +91,7 @@ final class AppModel: ObservableObject {
             let demoLocation = DemoData.location(calendar: calendar)
             _ = try? store.appendTrack(demoLocation.points)
             for visit in demoLocation.visits { _ = try? store.appendVisit(visit) }
+            _ = try? store.updateDayData { $0 = DemoData.dayData() }
             geodata = Geodata.load(from: Bundle.main.resourceURL!)
         }
         loadLocalPolicy()
@@ -245,7 +248,11 @@ final class AppModel: ObservableObject {
         }
         guard !points.isEmpty else { return }
         try? store.appendTrack(points)
-        if let last = points.last { detectTripStart(at: last) }
+        if let last = points.last {
+            lastPoint = last
+            updateVacationTracking()
+            detectTripStart(at: last)
+        }
         // During a trip the legs grow with the track; refresh now and then, not per fix.
         if timeline.runningTrip != nil, now.timeIntervalSince(lastLocationRebuild) > 120 {
             lastLocationRebuild = now
@@ -270,6 +277,11 @@ final class AppModel: ObservableObject {
 
     func receive(visit: Visit) {
         try? store.appendVisit(visit)
+        let t = visit.departure.flatMap { $0 < .distantFuture ? $0 : nil } ?? visit.arrival
+        if t > (lastPoint?.t ?? .distantPast) {
+            lastPoint = TrackPoint(t: t, lat: visit.lat, lon: visit.lon, acc: visit.acc, device: .phone)
+            updateVacationTracking()
+        }
         if timeline.runningTrip != nil {
             // Arrived somewhere on the way: the leg before is finished, ask about it.
             refreshMotionAndAsk()
@@ -281,7 +293,9 @@ final class AppModel: ObservableObject {
     /// Far enough from home and every work site, with no trip running: a business trip
     /// started when the last of those places was left.
     private func detectTripStart(at point: TrackPoint) {
-        guard settings.tripDetection, timeline.runningTrip == nil, vacations.running == nil else { return }
+        // Not on a holiday or an absence day: a trip then is private.
+        guard settings.tripDetection, timeline.runningTrip == nil, vacations.running == nil,
+              dayData.absence(calendar.dayKey(point.t)) == nil else { return }
         let anchors = places.filter { $0.kind == .home || $0.kind == .workSite }
         guard !anchors.isEmpty else { return }
         let nearest = anchors.map { Geo.distance(point, $0) }.min() ?? 0

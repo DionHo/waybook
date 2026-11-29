@@ -32,12 +32,17 @@ struct SettingsView: View {
             }
             Section {
                 NavigationLink {
+                    TimeOffView()
+                } label: {
+                    Label("Time off", systemImage: "calendar")
+                }
+                NavigationLink {
                     HolidaysView()
                 } label: {
                     Label("Holidays", systemImage: "sun.horizon")
                 }
             } footer: {
-                Text("Holiday mode, the diary and the presentations for family and friends.")
+                Text("Vacation and other absences planned ahead; holidays with diary and presentations for family and friends.")
             }
             Section {
                 Toggle("Ask on workday mornings at home", isOn: $model.settings.morningQuestion)

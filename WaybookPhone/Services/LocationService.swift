@@ -80,7 +80,10 @@ final class LocationService: NSObject, ObservableObject {
     }
 
     /// The holiday track (SPEC 9): days long, so less precise than a trip's unless asked.
+    /// Also on days off while far from home (SPEC 9.2).
     func setVacationTracking(_ on: Bool, precise: Bool) {
+        // Asked on every fix while away: only a change reconfigures the manager.
+        guard on != vacationTracking || precise != vacationPrecise else { return }
         vacationTracking = on
         vacationPrecise = precise
         applyTracking()

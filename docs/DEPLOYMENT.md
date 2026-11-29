@@ -184,11 +184,19 @@ anlegen, dich hinzufügen. Auf dem iPhone in **TestFlight** installieren; die Wa
 
 ### Urlaub (Präsentationen)
 
+- **Abwesenheiten planen:** *Settings › Time off* (oder im Wochen-Tab): Art, erster und letzter
+  Tag. Nur Arbeitstage bekommen die Abwesenheit, Wochenenden und Feiertage bleiben frei. An
+  diesen Tagen keine Dienstreise-Erkennung und keine Home-Office-Frage.
 - **Urlaubsmodus:** *Today* › *Start holiday* (oder *Settings › Holidays*, oder auf der Uhr
-  *Start holiday*). Solange er läuft, zeichnet das iPhone die Strecke auf (blauer Pfeil oben),
-  Dienstreisen werden nicht erkannt, die Home-Office-Frage kommt nicht. Diktate und
-  geschriebene Einträge landen im Tagebuch, nicht im Arbeitsprotokoll. *Precise holiday
-  track* aus spart Akku (etwa 100 m statt 10 m).
+  *Start holiday*). Solange er läuft, werden keine Dienstreisen erkannt und die
+  Home-Office-Frage kommt nicht. Diktate und geschriebene Einträge landen im Tagebuch, nicht
+  im Arbeitsprotokoll.
+- **Strecke:** im Urlaub und an freien Tagen (Wochenende, Feiertag, Abwesenheit) zeichnet das
+  iPhone die Strecke nur auf, solange du weiter als *Away from* (Standard 30 km) von zu Hause
+  weg bist (blauer Pfeil oben). *Precise track* aus spart Akku (etwa 100 m statt 10 m).
+- **Hinterher zum Urlaub machen:** *Settings › Holidays › Trips away* zeigt Ausflüge an freien
+  Tagen der letzten 60 Tage; *Make holiday* macht daraus einen Urlaub mit Tagebuch, die
+  Präsentation erst auf Wunsch. Wischen blendet einen Ausflug aus.
 - Beim ersten *Create presentation* fragt iOS nach dem Zugriff auf Fotos: „Vollen Zugriff“
   oder ausgewählte Fotos. Fotos aus iCloud-Fotos werden dabei geladen; das dauert beim ersten
   Mal.

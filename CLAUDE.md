@@ -64,7 +64,8 @@ Nothing Apple-specific can be built locally without a Mac. GitHub Actions is the
 
 - The simulators run a demo mode: `-WaybookDemo` (the walkthrough week, clock frozen at
   Fri 2026-11-20 14:20). Phone: `-WaybookTab today|inbox|month|settings`,
-  `-WaybookDay 2026-11-17`, `-WaybookHoliday` (the demo's Harz weekend). Watch: `-WaybookScreen running|dictate|prompt`. A commit message
+  `-WaybookDay 2026-11-17`, `-WaybookHoliday` (the demo's Harz weekend), `-WaybookScreen
+  timeoff|holidays`. Watch: `-WaybookScreen running|dictate|prompt`. A commit message
   containing `[screenshots]` makes CI commit fresh screenshots to `docs/screenshots/`; pull
   before the next push.
 - Before pushing app code, a free syntax check:
@@ -127,7 +128,10 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   else) feeds the work log, reports and PC exchange. `DiaryBuilder` makes the days (stops via
   `TripAnalyzer`), `PresentationService` (phone) renders maps, exports media and writes
   `data.js` through `PresentationBuilder`. `LocationService.setVacationTracking` next to the
-  trip tracking.
+  trip tracking, switched by `AppModel.shouldRecordRoute`: during a holiday or on a day off
+  (`isDayOff`: weekend/public holiday by policy, absence, holiday), only while farther than
+  `awayRadiusKm` from home (SPEC 9.2). Planned time off is plain `DayData` absences
+  (`AppModel+TimeOff`, `AbsenceRange`); `AwayDetector` finds trips away for "Make holiday".
 - Settings structs decode tolerantly (every key optional): a new field must get a line in
   their `init(from:)`, or an update resets the owner's settings. `DayData` too.
 
@@ -164,12 +168,12 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   and the login goes as a UTF-8 Basic header up front. The owner's sign-in failure turned out
   to be the NAS refusing a password with some special character (curl got 401 too); a
   letters/digits password works. WebDAV backup to the owner's Synology is set up.
+  0.4.2 (2026-11-29): planned time off, route recording only far from home on days off and
+  holidays, "Trips away" to make a holiday afterwards (SPEC 9.2). Next: NAS photos over
+  WebDAV as a presentation source (4c; the owner chose WebDAV over the Photos API).
 - `main` was fast-forwarded to the branch on 2026-11-29 (at the owner's request), so the
   TestFlight workflow's manual button works now. Keep developing on the `claude/…` branch;
   merge to `main` only when asked.
-- Open question to the owner: what Synology Photos holds that the iPhone library doesn't,
-  and whether reading those files over the existing WebDAV target would do instead of the
-  unofficial Synology Photos API (4c).
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
   confirmed in the signed watch app and widget). App Store Connect warns that uploads need
   the iOS 27 SDK (Xcode 27) from April 2027: move the runner image or select the newer
