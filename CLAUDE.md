@@ -160,6 +160,12 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   is built, version 0.4.0 (TestFlight upload 2026-11-28); untested on the devices. To verify: the holiday track's battery
   use, PhotoKit export of iCloud originals and 1080p video, MapKit snapshots, the
   presentation on a TV browser. Synology Photos as a source is not built yet (SPEC 9.1).
+- `main` was fast-forwarded to the branch on 2026-11-29 (at the owner's request), so the
+  TestFlight workflow's manual button works now. Keep developing on the `claude/…` branch;
+  merge to `main` only when asked.
+- Open question to the owner: what Synology Photos holds that the iPhone library doesn't,
+  and whether reading those files over the existing WebDAV target would do instead of the
+  unofficial Synology Photos API (4c).
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
   confirmed in the signed watch app and widget). App Store Connect warns that uploads need
   the iOS 27 SDK (Xcode 27) from April 2027: move the runner image or select the newer

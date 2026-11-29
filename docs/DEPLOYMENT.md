@@ -140,6 +140,39 @@ anlegen, dich hinzufügen. Auf dem iPhone in **TestFlight** installieren; die Wa
    **+** › Waybook. Als Komplikation: Zifferblatt gedrückt halten › *Bearbeiten* ›
    *Komplikationen* › Waybook.
 
+### WebDAV auf der Synology sicher einrichten
+
+1. **Eigener Benutzer:** *Systemsteuerung › Benutzer und Gruppe › Erstellen*, z. B. `waybook`,
+   langes zufälliges Passwort (nur für Waybook), nicht in der Gruppe `administrators`.
+   Unter *Anwendungen* alles verweigern, was nicht gebraucht wird (DSM, File Station, SMB …);
+   WebDAV erlaubt lassen, falls es dort aufgeführt ist.
+2. **Eigener freigegebener Ordner:** *Systemsteuerung › Freigegebener Ordner › Erstellen*, z. B.
+   `waybook`, Papierkorb an. Rechte: `waybook` *Lesen/Schreiben*, alle anderen *Kein Zugriff*
+   (dein eigener Benutzer höchstens *Nur lesen*). Soll der Ordner auch auf den PCs erscheinen:
+   in der *Synology Drive Admin Console* als Teamordner aktivieren.
+3. **Snapshots** (Btrfs-Volume): Paket *Snapshot Replication* › *Snapshots* › Ordner `waybook` ›
+   Zeitplan täglich (oder stündlich), z. B. 30 Tage aufbewahren; unter DSM 7.2 wenn möglich
+   *unveränderliche Snapshots*. Wer das WebDAV-Passwort hat, kann dann trotzdem nichts
+   endgültig löschen.
+4. **WebDAV Server:** *Paket-Zentrum › WebDAV Server* installieren, öffnen: **HTTP aus**,
+   **HTTPS an** (Port 5006).
+5. **Schutz:** *Systemsteuerung › Sicherheit › Schutz › Automatische Blockierung* an (z. B. 5
+   Versuche in 10 Minuten, Sperre nicht automatisch aufheben). *Sicherheit › Firewall*: Port
+   5006 nur aus dem eigenen Netz (und dem VPN) erlauben, Rest ablehnen. DSM aktuell halten.
+6. **Von unterwegs nur per VPN**, keine Portfreigabe im Router: am einfachsten das Paket
+   *Tailscale* auf der Synology und die Tailscale-App auf dem iPhone; Adresse dann
+   `https://<Tailscale-IP des NAS>:5006/waybook`. Die Ports 5000/5001 (DSM-Anmeldung) nie ins
+   Internet öffnen. WebDAV kennt keine Zwei-Faktor-Anmeldung, daher Passwort und Sperre.
+7. **Zertifikat:** Das selbst signierte DSM-Zertifikat genügt. Fingerabdruck vorher am PC
+   ansehen: Browser › `https://<IP des NAS>:5006` › Schloss › Zertifikat › SHA-256. In Waybook
+   *Settings › NAS (WebDAV)*: `https://<IP des NAS>:5006/waybook`, Benutzer `waybook`,
+   Passwort › *Save and test*; den angezeigten Fingerabdruck vergleichen und nur zu Hause
+   vertrauen. Fragt die App später erneut, hat sich das Zertifikat geändert: erst prüfen, dann
+   vertrauen. Ein Let's-Encrypt-Zertifikat (DDNS-Name) braucht kein Vertrauen in der App, dann
+   aber immer über diesen Namen verbinden, sonst passt es nicht und jede Verlängerung fragt
+   neu.
+8. Beim ersten Verbinden fragt iOS nach dem Zugriff aufs lokale Netzwerk: erlauben.
+
 ### Urlaub (Präsentationen)
 
 - **Urlaubsmodus:** *Today* › *Start holiday* (oder *Settings › Holidays*, oder auf der Uhr
