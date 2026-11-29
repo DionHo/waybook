@@ -503,9 +503,7 @@ laptop work at home) reach the phone with the next exchange, not earlier.
 Not every day off is a trip worth a presentation, and the wish for one can come afterwards.
 
 - **Time off** (Settings, the Weeks tab, the Holidays screen): absences entered ahead for a
-  range of days, any kind from `absence_types`, picked in a month calendar (first tap the
-  start, second tap the end; free days grey, days with an absence dotted; also used for a
-  past holiday). Only workdays get the absence; weekends and
+  range of days, any kind from `absence_types`. Only workdays get the absence; weekends and
   public holidays in between stay free and don't split the range in the list. The list shows
   what is planned, this year's earlier time off and the vacation days taken and planned.
 - **Days off** are weekends and public holidays (by the policy), absence days and holidays.

@@ -65,7 +65,7 @@ Nothing Apple-specific can be built locally without a Mac. GitHub Actions is the
 - The simulators run a demo mode: `-WaybookDemo` (the walkthrough week, clock frozen at
   Fri 2026-11-20 14:20). Phone: `-WaybookTab today|inbox|month|settings`,
   `-WaybookDay 2026-11-17`, `-WaybookHoliday` (the demo's Harz weekend), `-WaybookScreen
-  timeoff|timeoff-edit|holidays`. Watch: `-WaybookScreen running|dictate|prompt`. A commit message
+  timeoff|holidays`. Watch: `-WaybookScreen running|dictate|prompt`. A commit message
   containing `[screenshots]` makes CI commit fresh screenshots to `docs/screenshots/`; pull
   before the next push.
 - Before pushing app code, a free syntax check:
@@ -175,9 +175,8 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   0.4.2 (2026-11-29): planned time off, route recording only far from home on days off and
   holidays, "Trips away" to make a holiday afterwards (SPEC 9.2). 0.4.3: photos on the NAS
   over WebDAV as a presentation source (4c; the owner chose WebDAV over the Photos API).
-  0.4.4: a month calendar to pick a range of days (`DayRangeCalendar`) for time off and past
-  holidays. To verify: EXIF from partial HEIC headers, @eaDir thumbnails over Synology
-  WebDAV, RAW export, the time-off flow and away recording on real days off.
+  To verify: EXIF from partial HEIC headers, @eaDir thumbnails over Synology WebDAV, RAW
+  export, the time-off flow and away recording on real days off.
 - `main` was fast-forwarded to the branch on 2026-11-29 (at the owner's request), so the
   TestFlight workflow's manual button works now. Keep developing on the `claude/…` branch;
   merge to `main` only when asked.

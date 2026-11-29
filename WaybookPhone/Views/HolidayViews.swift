@@ -217,20 +217,14 @@ struct AddHolidaySheet: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var title = ""
-    @State private var first: DayKey?
-    @State private var last: DayKey?
+    @State private var first = Date()
+    @State private var last = Date()
 
     var body: some View {
         Form {
             TextField("Title, e.g. Norway", text: $title)
-            Section {
-                DayRangeCalendar(calendar: model.calendar, today: model.today, first: $first, last: $last, latest: model.today)
-            } footer: {
-                Text("Tap the first day, then the last.")
-            }
-            if let first {
-                Text(verbatim: TimeOffFormat.dates(first: first, last: last ?? first, calendar: model.calendar))
-            }
+            DatePicker("First day", selection: $first, in: ...model.now, displayedComponents: .date)
+            DatePicker("Last day", selection: $last, in: first...model.now, displayedComponents: .date)
         }
         .navigationTitle("Past holiday")
         .navigationBarTitleDisplayMode(.inline)
@@ -238,18 +232,20 @@ struct AddHolidaySheet: View {
             ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Add") {
-                    guard let first else { return }
                     let cal = model.calendar
-                    let start = cal.startOfDay(first)
-                    let end = min(model.now, cal.dayInterval(last ?? first).end)
+                    let start = cal.startOfDay(cal.dayKey(first))
+                    let end = min(model.now, cal.dayInterval(cal.dayKey(max(first, last))).end)
                     if model.addVacation(title: title, start: start, end: end) {
                         dismiss()
                     } else {
                         model.message = String(localized: "These days overlap another holiday.")
                     }
                 }
-                .disabled(first == nil)
             }
+        }
+        .onAppear {
+            first = model.now.addingTimeInterval(-7 * 86_400)
+            last = model.now.addingTimeInterval(-86_400)
         }
     }
 }

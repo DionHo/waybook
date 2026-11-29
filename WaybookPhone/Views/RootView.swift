@@ -43,8 +43,6 @@ struct RootView: View {
                     HolidayView(vacationID: "vdemo-holiday")
                 } else if Self.argument("-WaybookScreen") == "timeoff" {
                     TimeOffView()
-                } else if Self.argument("-WaybookScreen") == "timeoff-edit" {
-                    TimeOffView(openFirst: true)
                 } else if Self.argument("-WaybookScreen") == "holidays" {
                     HolidaysView()
                 } else {
