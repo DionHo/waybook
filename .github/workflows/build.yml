@@ -34,8 +34,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Show toolchain
+      # The newest stable Xcode on the image, not its default (which lags behind): uploads
+      # need the current SDK (App Store Connect requires the iOS 27 SDK from April 2027).
+      # Betas and release candidates are skipped.
+      - name: Select the newest Xcode
         run: |
+          ls -d /Applications/Xcode*.app
+          NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -E '/Xcode_[0-9]+(\.[0-9]+)*\.app$' | sort -V | tail -1)
+          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST/Contents/Developer"; fi
           xcodebuild -version
           xcodebuild -showsdks | grep -iE "watch|iphone" || true
 

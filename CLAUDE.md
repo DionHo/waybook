@@ -181,9 +181,11 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   TestFlight workflow's manual button works now. Keep developing on the `claude/…` branch;
   merge to `main` only when asked.
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
-  confirmed in the signed watch app and widget). App Store Connect warns that uploads need
-  the iOS 27 SDK (Xcode 27) from April 2027: move the runner image or select the newer
-  Xcode before then.
+  confirmed in the signed watch app and widget). Up to 0.4.3 the builds used the image's
+  default Xcode 26.5 (iOS 26.5 SDK), which App Store Connect warns about (iOS 27 SDK
+  required from April 2027); since 2026-11-29 both workflows select the newest stable
+  Xcode on the image ("Select the newest Xcode"). The deployment targets stay iOS/watchOS
+  26.0.
 
 ## Conventions
 
