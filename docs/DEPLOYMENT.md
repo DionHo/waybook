@@ -144,6 +144,9 @@ anlegen, dich hinzufügen. Auf dem iPhone in **TestFlight** installieren; die Wa
 
 1. **Eigener Benutzer:** *Systemsteuerung › Benutzer und Gruppe › Erstellen*, z. B. `waybook`,
    langes zufälliges Passwort (nur für Waybook), nicht in der Gruppe `administrators`.
+   Im Passwort nur Buchstaben, Ziffern und `- _ . + = @ % ~ ,` verwenden (z. B. 32 Zeichen aus
+   dem KeePass-Generator): mit einem anderen Sonderzeichen lehnte das NAS ein richtiges
+   Passwort ab, auch für `curl`. Kein `:`, keine Umlaute, kein `€`.
    Unter *Anwendungen* alles verweigern, was nicht gebraucht wird (DSM, File Station, SMB …);
    WebDAV erlaubt lassen, falls es dort aufgeführt ist.
 2. **Eigener freigegebener Ordner:** *Systemsteuerung › Freigegebener Ordner › Erstellen*, z. B.
@@ -172,6 +175,12 @@ anlegen, dich hinzufügen. Auf dem iPhone in **TestFlight** installieren; die Wa
    aber immer über diesen Namen verbinden, sonst passt es nicht und jede Verlängerung fragt
    neu.
 8. Beim ersten Verbinden fragt iOS nach dem Zugriff aufs lokale Netzwerk: erlauben.
+9. **Fehlersuche:** Meldet Waybook „Benutzername oder Passwort abgelehnt“, zeigt ein Test ohne
+   die App, ob das NAS selbst ablehnt (PC: `curl.exe`, iPhone: App *a-Shell*):
+   `curl -i -u waybook -X PROPFIND -H "Depth: 0" https://<Adresse>/waybook`. Antwort
+   `207 Multi-Status` = alles in Ordnung, `401 Unauthorized` = das NAS lehnt Benutzer oder
+   Passwort ab. Im Protokoll des WebDAV Servers steht dann „authorization failure“ – so heißt
+   dort auch ein falsches Passwort.
 
 ### Urlaub (Präsentationen)
 

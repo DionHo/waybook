@@ -160,8 +160,10 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   is built, version 0.4.0 (TestFlight upload 2026-11-28); untested on the devices. To verify: the holiday track's battery
   use, PhotoKit export of iCloud originals and 1080p video, MapKit snapshots, the
   presentation on a TV browser. Synology Photos as a source is not built yet (SPEC 9.1).
-  0.4.1 (2026-11-29) fixes the WebDAV sign-in the owner hit: the password field
-  capitalized the first letter, and the login now goes as a UTF-8 Basic header up front.
+  0.4.1 (2026-11-29): the WebDAV password field no longer capitalizes and has a show button,
+  and the login goes as a UTF-8 Basic header up front. The owner's sign-in failure turned out
+  to be the NAS refusing a password with some special character (curl got 401 too); a
+  letters/digits password works. WebDAV backup to the owner's Synology is set up.
 - `main` was fast-forwarded to the branch on 2026-11-29 (at the owner's request), so the
   TestFlight workflow's manual button works now. Keep developing on the `claude/…` branch;
   merge to `main` only when asked.
