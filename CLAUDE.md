@@ -181,8 +181,9 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   02a84c7), so the TestFlight workflow's manual button works now. Keep developing on the
   `claude/…` branch; merge to `main` only when asked. Fast-forward when the branch head is
   a `[skip ci]` screenshot commit, so `main` doesn't take screenshots of its own and diverge.
-- Latest TestFlight upload: build 2611290534 (0.4.3 code, Xcode 27.2 / iOS 27.2 SDK, no SDK
-  warning). The 0.4.4 range calendar was reverted and its upload cancelled.
+- Latest TestFlight upload: build 2611300515 (0.4.4, the watch fix below; Xcode 27.2 /
+  iOS 27.2 SDK). Before: 2611290534 (0.4.3). An earlier 0.4.4 range calendar was reverted
+  and its upload cancelled.
 - 0.4.4 (2026-11-30): the watch hung, vanished at launch and always said the phone was away.
   Cause: the first track transfer asks `Store.track(from: .distantPast …)`, which walked every
   day since year 1 (740 000 file lookups, ~6 s and 60 MB even on a server core; watchdog or
