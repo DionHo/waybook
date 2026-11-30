@@ -411,6 +411,16 @@
         }
       }
     },
+    "Allow access to calendars": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugriff auf Kalender erlauben"
+          }
+        }
+      }
+    },
     "Allow access to photos": {
       "localizations": {
         "de": {
@@ -761,6 +771,26 @@
         }
       }
     },
+    "Calendar": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalender"
+          }
+        }
+      }
+    },
+    "Calendar access is restricted on this iPhone, for example by your company's device management.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Kalenderzugriff ist auf diesem iPhone eingeschränkt, zum Beispiel durch die Geräteverwaltung deiner Firma."
+          }
+        }
+      }
+    },
     "Camera not available": {
       "localizations": {
         "de": {
@@ -877,6 +907,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sicherungsordner wählen"
+          }
+        }
+      }
+    },
+    "Choose calendars": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalender auswählen"
           }
         }
       }
@@ -1991,6 +2031,16 @@
         }
       }
     },
+    "If titles are missing or only say busy, your company shares only the times. Policy breaks still stay out of those meetings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fehlen die Titel oder steht nur „Beschäftigt“ da, gibt deine Firma nur die Zeiten frei. Regelpausen bleiben trotzdem aus diesen Terminen heraus."
+          }
+        }
+      }
+    },
     "Import corrections": {
       "localizations": {
         "de": {
@@ -2231,6 +2281,26 @@
         }
       }
     },
+    "Meetings from Calendar": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termine aus dem Kalender"
+          }
+        }
+      }
+    },
+    "Meetings of the chosen calendars become descriptions of your work time once they are over, as from the PC's calendar, and policy breaks are placed around them. Waybook only reads the calendar; the meetings go only into your own backups and work log.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termine der ausgewählten Kalender werden nach ihrem Ende zu Beschreibungen deiner Arbeitszeit, wie beim Kalender vom PC, und Regelpausen werden um sie herum gelegt. Waybook liest den Kalender nur; die Termine landen nur in deinen eigenen Sicherungen und im Arbeitsprotokoll."
+          }
+        }
+      }
+    },
     "Merge with the next entry": {
       "localizations": {
         "de": {
@@ -2411,6 +2481,16 @@
         }
       }
     },
+    "No meetings today.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute keine Termine."
+          }
+        }
+      }
+    },
     "No prompt right after you dictated; work ending after 20:00 is asked about the next morning.": {
       "localizations": {
         "de": {
@@ -2427,6 +2507,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keine Unterordner."
+          }
+        }
+      }
+    },
+    "No title": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Titel"
           }
         }
       }
@@ -2717,6 +2807,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nur Arbeitstage bekommen die Abwesenheit; Wochenenden und Feiertage bleiben frei."
+          }
+        }
+      }
+    },
+    "Open Settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen öffnen"
           }
         }
       }
@@ -4681,6 +4781,16 @@
         }
       }
     },
+    "Waybook may not read your calendars. Allow full access in Settings › Apps › Waybook › Calendars.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waybook darf deine Kalender nicht lesen. Erlaube den vollen Zugriff unter Einstellungen › Apps › Waybook › Kalender."
+          }
+        }
+      }
+    },
     "Waybook only reads here. The backup user needs read access to the photo folder (DSM: Control Panel › Shared Folder › Edit › Permissions: Read only), or use a separate user that may only read.": {
       "localizations": {
         "de": {
@@ -5107,6 +5217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Du bist an einem Arbeitstag noch zu Hause."
+          }
+        }
+      }
+    },
+    "Your work calendar on this iPhone: meetings become descriptions, and policy breaks stay out of them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Arbeitskalender auf diesem iPhone: Termine werden zu Beschreibungen, und Regelpausen bleiben aus ihnen heraus."
           }
         }
       }

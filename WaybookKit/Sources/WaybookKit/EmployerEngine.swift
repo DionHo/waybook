@@ -96,12 +96,16 @@ public struct EmployerEngine: Sendable {
     public var dayData: DayData
     public var calendar: WaybookCalendar
     public var holidays: HolidayCalendar
+    /// Calendar meetings (iPhone or PC), which padding breaks wrap around.
+    public var meetings: [DateInterval]
 
-    public init(policies: PolicySet, dayData: DayData, calendar: WaybookCalendar, holidays: HolidayCalendar = HolidayCalendar()) {
+    public init(policies: PolicySet, dayData: DayData, calendar: WaybookCalendar, holidays: HolidayCalendar = HolidayCalendar(),
+                meetings: [DateInterval] = []) {
         self.policies = policies
         self.dayData = dayData
         self.calendar = calendar
         self.holidays = holidays
+        self.meetings = meetings.sorted { $0.start < $1.start }
     }
 
     /// Days from `first` to `last`. Balances run from the policy's balance start, so the
@@ -345,72 +349,96 @@ public struct EmployerEngine: Sendable {
         }
         var pieces = pieces
         var left = amount
+        // Where the user put the break, it stays, meeting or not.
         if let start = decision.paddingStart {
-            left = carve(&pieces, left, anchor: start, backward: false, bounds: bounds)
+            left = carve(&pieces, left, anchor: start, backward: false, bounds: bounds, avoid: [])
         }
+        let avoid = p.avoidMeetings ? meetings.filter { $0.end > bounds.start && $0.start < bounds.end } : []
         for rule in p.placement where left >= 60 {
             switch rule {
             case .beforeReturn:
                 guard isTripDay, let ret = pieces.last(where: { $0.kind == .travel || $0.kind == .uncountedTravel }),
                       pieces.contains(where: { $0.kind == .work && $0.end <= ret.start }) else { continue }
-                left = carve(&pieces, left, anchor: ret.start, backward: true, bounds: bounds)
+                left = carve(&pieces, left, anchor: ret.start, backward: true, bounds: bounds, avoid: avoid)
             case .longestStill:
                 // In the middle of the longest stretch of work, like a lunch break.
                 guard let longest = pieces.filter({ $0.kind == .work }).max(by: { $0.duration < $1.duration }) else { continue }
                 let mid = longest.start.addingTimeInterval(longest.duration / 2)
                 let start = max(longest.start, snap(mid.addingTimeInterval(-left / 2)))
-                left = carve(&pieces, left, anchor: start, backward: false, bounds: bounds)
+                left = carve(&pieces, left, anchor: start, backward: false, bounds: bounds, avoid: avoid)
             case .afterRealBreak:
                 guard let br = pieces.filter({ $0.kind == .break }).max(by: { $0.duration < $1.duration }) else { continue }
-                left = carve(&pieces, left, anchor: br.end, backward: false, bounds: bounds)
+                left = carve(&pieces, left, anchor: br.end, backward: false, bounds: bounds, avoid: avoid)
             }
         }
-        // Whatever is left: from the end of the day backwards.
+        // Whatever is left: from the end of the day backwards, over meetings only if nothing
+        // else is free.
         if left >= 60 {
-            left = carve(&pieces, left, anchor: bounds.end, backward: true, bounds: bounds)
+            left = carve(&pieces, left, anchor: bounds.end, backward: true, bounds: bounds, avoid: avoid)
+        }
+        if left >= 60 {
+            left = carve(&pieces, left, anchor: bounds.end, backward: true, bounds: bounds, avoid: [])
         }
         return pieces
     }
 
     /// Converts active time next to `anchor` (going backward or forward, over breaks) into a
-    /// policy break, never outside `bounds`. Returns what couldn't be placed.
+    /// policy break, never outside `bounds` and never inside `avoid` (meetings). Returns what
+    /// couldn't be placed. A piece of free time squeezed against a meeting is skipped when it
+    /// is shorter than 15 minutes: as a break it wouldn't count (ArbZG § 4).
     private func carve(_ pieces: inout [EmployerSegment], _ amount: TimeInterval, anchor: Date, backward: Bool,
-                       bounds: DateInterval) -> TimeInterval {
+                       bounds: DateInterval, avoid: [DateInterval]) -> TimeInterval {
         var left = amount
         var replaced: [Int: [EmployerSegment]] = [:]
         let order = backward ? Array(pieces.indices.reversed()) : Array(pieces.indices)
         for idx in order where left > 0 {
             let s = pieces[idx]
             guard s.kind == .work || s.kind == .travel else { continue }
-            if backward {
-                let end = min(s.end, anchor, bounds.end)
-                let floor = max(s.start, bounds.start)
-                guard end > floor else { continue }
-                let take = min(left, end.timeIntervalSince(floor))
-                replaced[idx] = split(s, from: end.addingTimeInterval(-take), to: end)
-                left -= take
-            } else {
-                let start = max(s.start, anchor, bounds.start)
-                let ceiling = min(s.end, bounds.end)
-                guard ceiling > start else { continue }
-                let take = min(left, ceiling.timeIntervalSince(start))
-                replaced[idx] = split(s, from: start, to: start.addingTimeInterval(take))
+            let lo = backward ? max(s.start, bounds.start) : max(s.start, anchor, bounds.start)
+            let hi = backward ? min(s.end, anchor, bounds.end) : min(s.end, bounds.end)
+            guard hi > lo else { continue }
+            var free = Self.subtract(avoid, from: lo, to: hi)
+            if backward { free.reverse() }
+            var cuts: [(Date, Date)] = []
+            for f in free where left > 0 {
+                let length = f.end.timeIntervalSince(f.start)
+                let squeezed = avoid.contains { $0.start == f.end || $0.end == f.start }
+                if squeezed && length < min(left, 15 * 60) { continue }
+                let take = min(left, length)
+                cuts.append(backward ? (f.end.addingTimeInterval(-take), f.end) : (f.start, f.start.addingTimeInterval(take)))
                 left -= take
             }
+            if !cuts.isEmpty { replaced[idx] = split(s, cuts: cuts.sorted { $0.0 < $1.0 }) }
         }
         pieces = pieces.enumerated().flatMap { replaced[$0.offset] ?? [$0.element] }
         return left
     }
 
-    private func split(_ s: EmployerSegment, from: Date, to: Date) -> [EmployerSegment] {
+    /// `from`…`to` without the intervals in `avoid`, in time order.
+    static func subtract(_ avoid: [DateInterval], from: Date, to: Date) -> [DateInterval] {
+        var out: [DateInterval] = []
+        var cursor = from
+        for m in avoid.sorted(by: { $0.start < $1.start }) where m.end > cursor && m.start < to {
+            if m.start > cursor { out.append(DateInterval(start: cursor, end: m.start)) }
+            cursor = max(cursor, m.end)
+        }
+        if cursor < to { out.append(DateInterval(start: cursor, end: to)) }
+        return out
+    }
+
+    private func split(_ s: EmployerSegment, cuts: [(Date, Date)]) -> [EmployerSegment] {
         var parts: [EmployerSegment] = []
-        if from > s.start { var a = s; a.end = from; parts.append(a) }
-        var mid = s
-        mid.start = from
-        mid.end = to
-        mid.kind = .policyBreak
-        parts.append(mid)
-        if to < s.end { var b = s; b.start = to; parts.append(b) }
+        var cursor = s.start
+        for (from, to) in cuts {
+            if from > cursor { var a = s; a.start = cursor; a.end = from; parts.append(a) }
+            var mid = s
+            mid.start = from
+            mid.end = to
+            mid.kind = .policyBreak
+            parts.append(mid)
+            cursor = to
+        }
+        if cursor < s.end { var b = s; b.start = cursor; parts.append(b) }
         return parts
     }
 

@@ -46,6 +46,8 @@ public struct Policy: Equatable, Sendable {
     public var roundingStep: TimeInterval = 15 * 60
     public var rounding: Rounding = .nearest
     public var placement: [Placement] = [.beforeReturn, .longestStill, .afterRealBreak]
+    /// `avoid: [calendar_meetings]`: padding breaks wrap around meetings.
+    public var avoidMeetings = true
     public var drawDown: DrawDownDays = .homeOffice
     public var balancesStart = DayKey(year: 2026, month: 11, day: 30)
     public var overtimeStart: TimeInterval = 14 * 3600
@@ -67,7 +69,8 @@ public struct Policy: Equatable, Sendable {
             && a.breaks.map(\.after) == b.breaks.map(\.after) && a.breaks.map(\.min) == b.breaks.map(\.min)
             && a.travelTime == b.travelTime && a.normalHoursStart == b.normalHoursStart
             && a.normalHoursEnd == b.normalHoursEnd && a.roundingStep == b.roundingStep && a.rounding == b.rounding
-            && a.placement == b.placement && a.drawDown == b.drawDown && a.balancesStart == b.balancesStart
+            && a.placement == b.placement && a.avoidMeetings == b.avoidMeetings
+            && a.drawDown == b.drawDown && a.balancesStart == b.balancesStart
             && a.overtimeStart == b.overtimeStart && a.separateStart == b.separateStart
     }
 }
@@ -161,6 +164,7 @@ public struct PolicySet: Equatable, Sendable {
         rounding: { step: 15m, mode: nearest }           # nearest | up | down
         padding_break:
           placement: [before_return, longest_still, after_real_break]
+          avoid: [calendar_meetings]   # [] lets padding breaks cover meetings
         separate_balance:
           draw_down: { prefer: home_office }             # home_office | any_workday | never
         balances_start: { date: 2026-11-30, overtime: 14h, separate: 0h }
@@ -286,6 +290,11 @@ private struct Reader {
                     let list = placement.items.compactMap { $0.string.flatMap(Policy.Placement.init) }
                     if list.count == placement.items.count, !list.isEmpty { p.placement = list }
                     else { warn(placement, "placement: expected [before_return, longest_still, after_real_break]") }
+                }
+                if let avoid = v["avoid"] {
+                    let names = avoid.items.compactMap(\.string)
+                    if names.allSatisfy({ $0 == "calendar_meetings" }) { p.avoidMeetings = names.contains("calendar_meetings") }
+                    else { warn(avoid, "avoid: expected [calendar_meetings] or []") }
                 }
             case "separate_balance":
                 if let prefer = v["draw_down"]?["prefer"] {

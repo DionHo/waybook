@@ -49,6 +49,10 @@ struct AppSettings: Codable, Equatable {
     var nasPhotosURL = ""
     var nasPhotosUser = ""
     var nasPhotosPinned: String?
+    /// iPhone calendars whose meetings become descriptions (SPEC 7.2), by EventKit identifier.
+    var calendarIDs: [String] = []
+    /// Meeting notes made so far (note id → meeting end), so a deleted one doesn't come back.
+    var calendarHandled: [String: Date] = [:]
 
     private static let key = "settings"
 
@@ -100,5 +104,7 @@ extension AppSettings {
         nasPhotosURL = (try? c.decodeIfPresent(String.self, forKey: .nasPhotosURL)) ?? d.nasPhotosURL
         nasPhotosUser = (try? c.decodeIfPresent(String.self, forKey: .nasPhotosUser)) ?? d.nasPhotosUser
         nasPhotosPinned = try? c.decodeIfPresent(String.self, forKey: .nasPhotosPinned)
+        calendarIDs = (try? c.decodeIfPresent([String].self, forKey: .calendarIDs)) ?? d.calendarIDs
+        calendarHandled = (try? c.decodeIfPresent([String: Date].self, forKey: .calendarHandled)) ?? d.calendarHandled
     }
 }

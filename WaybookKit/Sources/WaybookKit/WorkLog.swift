@@ -479,7 +479,9 @@ public enum WorkLogImporter {
                     note.confirmed = true
                     plan.notes.append(note)
                 }
-            } else if entry.id.map(isPCMade) ?? true {
+            } else if entry.id.map(isPCMade) ?? true,
+                      // A meeting the phone already read from its own calendar.
+                      !notes.contains(where: { sameMinute($0.date, entry.date) && $0.text == entry.text }) {
                 plan.notes.append(Note(id: entry.id ?? WaybookID.make(), date: entry.date, language: entry.language,
                                        device: .pc, text: entry.text, transcriptState: .done, confirmed: true))
             }

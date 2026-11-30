@@ -208,7 +208,10 @@ per kind. A past workday with neither work nor an absence is listed in the Inbox
    lies inside the day (at the start or end it would only shorten the day and not count as
    a break). Placement:
    - default **just before the return journey**;
-   - never over fixed calendar meetings (imported from the PC): breaks wrap around them;
+   - never over fixed calendar meetings (imported from the PC or read from the iPhone's
+     calendar): breaks wrap around them, skipping free bits under 15 min next to a meeting
+     (they wouldn't count as a break); only when nothing else is free does a break cover
+     a meeting. `avoid: []` in the policy turns this off; a break the user moved stays;
    - a real lunch break detected from location stays where it was;
    - otherwise in the middle of the longest stretch of work (`longest_still`), then after
      the longest real break;
@@ -316,6 +319,18 @@ Tabs: **Today** (start screen), **Inbox**, **Month**, **Settings**.
 - **Settings**: places, config import from the Synology folder, backup status and "Back up
   now", dictation language, watch GPS option, prompt times and per-type switches, delete
   all data.
+- **Meetings from the iPhone's calendar** (0.4.5): the work calendar synced into Apple
+  Calendar (Exchange account or Outlook's calendar sync), read with EventKit, read-only, on
+  the device. The calendars are picked in EventKit's own chooser. Past meetings (from the
+  first recorded day, at most 62 days back) become descriptions exactly like the PC's
+  ("09:00–10:30 Title (Kalender)", written at the end, id "cal" + a hash of the event's
+  external id and start), once each: a deleted one doesn't come back, and a meeting that
+  also arrives from the PC (same text, same minute) is kept once. All-day, free, cancelled
+  and declined entries don't count. Imported when the app comes to the front. The settings
+  screen shows today's meetings, so it is visible whether the company shares titles or only
+  busy times (then the descriptions say "Busy", and breaks still avoid them). A company
+  can withhold the calendar from apps it didn't install (User Enrollment) or restrict
+  access; then the PC route stays.
 - Live Activity on the lock screen while working; Shortcuts actions (start/stop work,
   toggle home office for the NFC tag, start trip, dictate); Control Center / Action button.
 
@@ -335,6 +350,8 @@ AppIndicator).
     as CSV"), you paste Copilot's answer back;
   - manual paste/import of CSV or .ics;
   - classic Outlook, if installed on Windows: read directly.
+  - or on the iPhone itself, if the work calendar is in Apple Calendar (7.2); the phone
+    keeps a meeting once when both send it.
 - **LLM**: a small VS Code extension uses GitHub Copilot's models through VS Code's language
   model API and talks to the companion on localhost. M365 Copilot copy & paste works as a
   fallback. Used for: grouping descriptions and calendar titles into suggested labels,

@@ -22,7 +22,7 @@ settings:
     # your Apple Developer account. The watch IDs must start with the host app's ID.
     APP_BUNDLE_ID: io.github.dionho.waybook
     APP_GROUP_ID: group.io.github.dionho.waybook
-    MARKETING_VERSION: "0.4.4"
+    MARKETING_VERSION: "0.4.5"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
     CODE_SIGN_STYLE: Automatic
@@ -86,6 +86,7 @@ targets:
         NSMotionUsageDescription: Waybook uses motion data to tell car, train and walking apart on business trips. It stays on this iPhone.
         NSLocalNetworkUsageDescription: Waybook backs up to your NAS and exchanges the work log with your PC on your own network.
         NSCameraUsageDescription: Waybook scans the codes the PC companion shows, to exchange the work log. No pictures are kept.
+        NSCalendarsFullAccessUsageDescription: Waybook reads the meetings of the calendars you choose, to describe your work time and keep breaks out of meetings. It only reads, and the meetings stay on your devices.
         NSPhotoLibraryUsageDescription: Waybook puts the photos and videos of a holiday into its presentation. They are copied into the presentation folder on this iPhone and go nowhere else.
         # Plain http only to the local network (a NAS without its own certificate).
         NSAppTransportSecurity:

@@ -33,6 +33,8 @@ final class AppModel: ObservableObject {
     /// The employer version from the balance start (or eight weeks back) through today.
     @Published var employer: EmployerResult?
     @Published var employerDays: [DayKey: EmployerDay] = [:]
+    /// Meeting time from the calendars' descriptions; padding breaks wrap around it.
+    var meetings: [DateInterval] = []
     @Published var settings: AppSettings {
         didSet { if settings != oldValue { settings.save(to: defaults) } }
     }
@@ -50,6 +52,7 @@ final class AppModel: ObservableObject {
     let liveActivity = LiveActivityController()
     let reports = ReportService()
     let presentations = PresentationService()
+    let calendars = CalendarService()
     let holidays = HolidayCalendar()
     private let legCache = LegCache()
     /// Railway, station, airport and town data from the bundle (loaded off the main thread).

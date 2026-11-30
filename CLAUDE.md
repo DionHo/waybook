@@ -136,6 +136,14 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   (`VacationEdit.nasFolders`), read over a second `WebDAVTarget` (photo address, own or the
   backup's login), header bytes for EXIF/movie dates, an index cache in Caches/NASPhotos;
   `LibraryMedia.source` is `.library(PHAsset)` or `.nas(NASFile)`.
+- Calendar meetings (0.4.5, SPEC 7.2): `CalendarService` (EventKit, full access, read-only)
+  reads the calendars in `settings.calendarIDs` (EventKitUI's `EKCalendarChooser`);
+  `AppModel.importMeetings` (on coming to the front) turns past meetings into notes via
+  `MeetingNotes` (Kit) in the PC's form "09:00–10:30 Title (Kalender)", ids "cal…",
+  `settings.calendarHandled` so deleted ones don't return; `WorkLogImporter` skips a PC note
+  with the same text and minute. `MeetingNotes.interval(of:)` reads meeting time back from
+  both calendars' notes; `EmployerEngine.meetings` makes padding breaks wrap around them
+  (`Policy.avoidMeetings`, `avoid: [calendar_meetings]`).
 - Settings structs decode tolerantly (every key optional): a new field must get a line in
   their `init(from:)`, or an update resets the owner's settings. `DayData` too.
 
@@ -162,8 +170,7 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   3c is built: the Wi-Fi exchange (pairing QR, AES-GCM, `exchange.rs` /
   `PCExchange.swift`), the QR series (phone 0.3.6), the VS Code bridge
   (`companion-vscode/`, a .vsix from companion.yml) and label suggestions (`labels.rs`,
-  `topics.tsx`). None of it has run on the work PC or with a real Copilot yet. Padding
-  breaks around calendar meetings wait for the PC calendar.
+  `topics.tsx`). None of it has run on the work PC or with a real Copilot yet.
 - Milestone 4 (holiday mode, diary, presentation from the Photos library; phone and watch)
   is built, version 0.4.0 (TestFlight upload 2026-11-28); untested on the devices. To verify: the holiday track's battery
   use, PhotoKit export of iCloud originals and 1080p video, MapKit snapshots, the
@@ -195,6 +202,10 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   (2026-11-30): it opens and connects to the iPhone. If hangs come back, ask for crash logs
   (iPhone: Settings › Privacy & Security › Analytics & Improvements › Analytics Data,
   "WaybookWatch…" or "JetsamEvent…").
+- 0.4.5 (2026-11-30): meetings from the iPhone's own calendar (the owner's work calendar is
+  in Apple Calendar on the same iPhone; whether the company lets other apps read it, and
+  with titles, is to be seen on the device: Settings › Meetings from Calendar shows
+  today's meetings). Padding breaks now wrap around meetings from either calendar.
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
   confirmed in the signed watch app and widget). Up to 0.4.3 the builds used the image's
   default Xcode 26.5 (iOS 26.5 SDK), which App Store Connect warns about (iOS 27 SDK

@@ -61,6 +61,10 @@ employer version is fitted to the company policy by configurable rules.
   prompt, phone log import and merge, calendar (Copilot, files, classic Outlook), map review,
   exchange over Wi-Fi or QR codes, label suggestions through GitHub Copilot in VS Code.
 
+- **Meetings from the iPhone's calendar** (0.4.5): if the work calendar is in Apple
+  Calendar, past meetings become descriptions on the phone itself, and policy breaks wrap
+  around them, without going through the PC.
+
 ## Milestone 4
 
 - **Holiday mode** on the iPhone or the watch: a detailed (or battery-saving) GPS track, no

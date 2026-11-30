@@ -7,7 +7,7 @@ extension AppModel {
     var policyURL: URL { store.directory.appendingPathComponent("policy.yaml") }
 
     var engine: EmployerEngine {
-        EmployerEngine(policies: policies, dayData: dayData, calendar: calendar, holidays: holidays)
+        EmployerEngine(policies: policies, dayData: dayData, calendar: calendar, holidays: holidays, meetings: meetings)
     }
 
     func policy(on day: DayKey) -> Policy { policies.policy(for: day) }
@@ -66,6 +66,7 @@ extension AppModel {
 
     func refreshEmployer() {
         dayData = store.dayData
+        meetings = meetingIntervals
         let first = min(policies.balancesStart, calendar.adding(days: -62, to: today))
         let result = engine.compute(from: first, to: today, timeline: timeline, now: now)
         employer = result

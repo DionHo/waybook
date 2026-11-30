@@ -66,6 +66,15 @@ struct SettingsView: View {
             EmployerSettingsSection()
             workLogSection
             Section {
+                NavigationLink {
+                    CalendarSettingsView()
+                } label: {
+                    Label("Meetings from Calendar", systemImage: "calendar")
+                }
+            } footer: {
+                Text("Your work calendar on this iPhone: meetings become descriptions, and policy breaks stay out of them.")
+            }
+            Section {
                 Button("Delete all data", systemImage: "trash", role: .destructive) { confirmErase = true }
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {

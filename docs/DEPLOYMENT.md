@@ -136,7 +136,17 @@ anlegen, dich hinzufügen. Auf dem iPhone in **TestFlight** installieren; die Wa
    Zeilennummer unter *Employer version*. Unter `absence_types` stehen die Abwesenheitsarten
    (Vorlage: Urlaub, Freistellungstag, Arbeitsunfähigkeit): Namen frei änderbar, die `id`
    bleibt; `credits_target: false` für Tage, die von den Überstunden abgehen.
-6. Uhr: Waybook einmal öffnen. Smart Stack (Krone auf dem Zifferblatt drehen) › *Bearbeiten* ›
+6. **Termine aus dem Kalender (optional):** Ist der Arbeitskalender in Apples Kalender-App
+   zu sehen (Exchange-Konto unter *Einstellungen › Apps › Kalender › Kalenderaccounts* oder
+   Outlook mit *Kalender sichern*), dann in Waybook *Settings › Meetings from Calendar* ›
+   *Allow access to calendars* („Vollzugriff“ erlauben) und im Kalender-Auswahlfenster den
+   Arbeitskalender ankreuzen. Vergangene Termine werden beim Öffnen der App zu Beschreibungen
+   („09:00–10:30 Titel (Kalender)“), Regelpausen weichen ihnen aus. Unter *Today* zeigt der
+   Bildschirm die heutigen Termine: Fehlen dort die Titel, gibt die Firma nur Zeiten frei.
+   Taucht der Arbeitskalender gar nicht auf oder ist der Zugriff „eingeschränkt“, hält die
+   Geräteverwaltung der Firma ihn zurück; dann bleibt der Weg über den PC-Begleiter.
+   Kommt derselbe Termin auch vom PC, steht er trotzdem nur einmal da.
+7. Uhr: Waybook einmal öffnen. Smart Stack (Krone auf dem Zifferblatt drehen) › *Bearbeiten* ›
    **+** › Waybook. Als Komplikation: Zifferblatt gedrückt halten › *Bearbeiten* ›
    *Komplikationen* › Waybook.
 
@@ -257,7 +267,9 @@ Kalender: *Kalender* › die angezeigte Frage kopieren, Microsoft 365 Copilot st
 Antwort einfügen und *Antwort übernehmen*. Mit dem klassischen Outlook unter Windows geht
 *Aus Outlook lesen* direkt (das neue Outlook lässt sich nicht lesen); sonst eine .ics- oder
 CSV-Datei. Termine gelten für die 30-Minuten-Frage als beschrieben und gehen als
-Beschreibungen mit ihren Zeiten ans iPhone (abschaltbar).
+Beschreibungen mit ihren Zeiten ans iPhone (abschaltbar). Liest das iPhone den
+Arbeitskalender schon selbst (*Meetings from Calendar*), kann man das abschalten; doppelt
+landen Termine aber auch so nicht.
 
 Karte: *Karte* zeigt die Arbeitsorte und Kunden vom iPhone auf OpenStreetMap (nur die
 Kartenkacheln kommen aus dem Netz). Nadel ziehen verschiebt, Klick benennt um, Doppelklick

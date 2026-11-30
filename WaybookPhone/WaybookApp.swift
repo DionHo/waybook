@@ -16,6 +16,7 @@ struct WaybookApp: App {
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             let model = AppModel.shared
+            model.importMeetings()
             model.rebuild()
             Task {
                 await model.reloadPolicyFromFolder()
