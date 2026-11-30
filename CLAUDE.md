@@ -191,9 +191,10 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   activation callback before it set `phoneReachable`. `trackSentUntil` stays at distantPast
   while no track exists, so it happened on every send. Fixed: long spans list the folder
   (`Store.dayNames`), `WatchLink` sends on its own serial queue, reachability is set first,
-  the WatchConnectivity background task ends after 20 s. Waiting for the owner's check on the
-  watch; ask for crash logs (iPhone: Settings › Privacy & Security › Analytics & Improvements
-  › Analytics Data, "WaybookWatch…" or "JetsamEvent…") if it still happens.
+  the WatchConnectivity background task ends after 20 s. The owner confirmed on the watch
+  (2026-11-30): it opens and connects to the iPhone. If hangs come back, ask for crash logs
+  (iPhone: Settings › Privacy & Security › Analytics & Improvements › Analytics Data,
+  "WaybookWatch…" or "JetsamEvent…").
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
   confirmed in the signed watch app and widget). Up to 0.4.3 the builds used the image's
   default Xcode 26.5 (iOS 26.5 SDK), which App Store Connect warns about (iOS 27 SDK
