@@ -202,10 +202,13 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   (2026-11-30): it opens and connects to the iPhone. If hangs come back, ask for crash logs
   (iPhone: Settings › Privacy & Security › Analytics & Improvements › Analytics Data,
   "WaybookWatch…" or "JetsamEvent…").
-- 0.4.5 (2026-11-30): meetings from the iPhone's own calendar (the owner's work calendar is
-  in Apple Calendar on the same iPhone; whether the company lets other apps read it, and
-  with titles, is to be seen on the device: Settings › Meetings from Calendar shows
-  today's meetings). Padding breaks now wrap around meetings from either calendar.
+- 0.4.5 (2026-11-30): meetings from the iPhone's own calendar. Padding breaks now wrap
+  around meetings from either calendar. Tried on the device the same day: the owner's work
+  calendars sit in a managed Exchange account ("Volkswagen Group"); EKCalendarChooser lists
+  them, but Waybook's own EventKit access doesn't see them (iOS filters managed accounts
+  for unmanaged apps under the "managed open in" restriction), so they vanish after
+  choosing. Only the iCloud calendars work. The settings screen now names such calendars
+  as not readable (next build). The work calendar keeps coming through the PC companion.
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
   confirmed in the signed watch app and widget). Up to 0.4.3 the builds used the image's
   default Xcode 26.5 (iOS 26.5 SDK), which App Store Connect warns about (iOS 27 SDK

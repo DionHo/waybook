@@ -931,6 +931,16 @@
         }
       }
     },
+    "Chosen calendars Waybook can't read: %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewählte Kalender, die Waybook nicht lesen kann: %lld"
+          }
+        }
+      }
+    },
     "Close": {
       "localizations": {
         "de": {
@@ -2291,12 +2301,12 @@
         }
       }
     },
-    "Meetings of the chosen calendars become descriptions of your work time once they are over, as from the PC's calendar, and policy breaks are placed around them. Waybook only reads the calendar; the meetings go only into your own backups and work log.": {
+    "Meetings of the chosen calendars become descriptions of your work time once they are over, as from the PC's calendar, and policy breaks are placed around them. Choose only work calendars: every meeting in them counts as work. Waybook only reads the calendar; the meetings go only into your own backups and work log.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Termine der ausgewählten Kalender werden nach ihrem Ende zu Beschreibungen deiner Arbeitszeit, wie beim Kalender vom PC, und Regelpausen werden um sie herum gelegt. Waybook liest den Kalender nur; die Termine landen nur in deinen eigenen Sicherungen und im Arbeitsprotokoll."
+            "value": "Termine der ausgewählten Kalender werden nach ihrem Ende zu Beschreibungen deiner Arbeitszeit, wie beim Kalender vom PC, und Regelpausen werden um sie herum gelegt. Wähle nur Arbeitskalender: Jeder Termin darin zählt als Arbeit. Waybook liest den Kalender nur; die Termine landen nur in deinen eigenen Sicherungen und im Arbeitsprotokoll."
           }
         }
       }
@@ -2557,6 +2567,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noch nicht gefragt"
+          }
+        }
+      }
+    },
+    "Not readable": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht lesbar"
           }
         }
       }
@@ -5217,6 +5237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Du bist an einem Arbeitstag noch zu Hause."
+          }
+        }
+      }
+    },
+    "Your company's device management keeps these calendars from apps it didn't install. Apple's picker still lists them, but Waybook gets no meetings from them. The PC companion can read the work calendar from Outlook instead.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Geräteverwaltung deiner Firma hält diese Kalender von Apps fern, die sie nicht installiert hat. Apples Auswahl zeigt sie trotzdem an, aber Waybook bekommt keine Termine daraus. Der PC-Begleiter kann den Arbeitskalender stattdessen aus Outlook lesen."
           }
         }
       }

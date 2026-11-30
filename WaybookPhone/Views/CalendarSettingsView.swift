@@ -11,6 +11,8 @@ struct CalendarSettingsView: View {
     @State private var status = EKEventStore.authorizationStatus(for: .event)
     @State private var choosing = false
     @State private var today: [CalendarMeeting] = []
+    /// Calendars just picked that Waybook's own access doesn't see (names from the picker).
+    @State private var unreadable: [String] = []
 
     var body: some View {
         Form {
@@ -49,7 +51,26 @@ struct CalendarSettingsView: View {
                     }
                 }
             } footer: {
-                Text("Meetings of the chosen calendars become descriptions of your work time once they are over, as from the PC's calendar, and policy breaks are placed around them. Waybook only reads the calendar; the meetings go only into your own backups and work log.")
+                Text("Meetings of the chosen calendars become descriptions of your work time once they are over, as from the PC's calendar, and policy breaks are placed around them. Choose only work calendars: every meeting in them counts as work. Waybook only reads the calendar; the meetings go only into your own backups and work log.")
+            }
+            let hidden = model.settings.calendarIDs.count - model.calendars.calendars(model.settings.calendarIDs).count
+            if status == .fullAccess && hidden > 0 {
+                Section {
+                    if unreadable.isEmpty {
+                        Text("Chosen calendars Waybook can't read: \(Int(hidden))")
+                    }
+                    ForEach(unreadable, id: \.self) { name in
+                        Label {
+                            Text(verbatim: name)
+                        } icon: {
+                            Image(systemName: "lock.fill")
+                        }
+                    }
+                } header: {
+                    Text("Not readable")
+                } footer: {
+                    Text("Your company's device management keeps these calendars from apps it didn't install. Apple's picker still lists them, but Waybook gets no meetings from them. The PC companion can read the work calendar from Outlook instead.")
+                }
             }
             if status == .fullAccess && !model.settings.calendarIDs.isEmpty {
                 Section {
@@ -81,8 +102,14 @@ struct CalendarSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: refresh)
         .sheet(isPresented: $choosing) {
-            CalendarChooser(store: model.calendars.store, selected: model.settings.calendarIDs) { ids in
-                if let ids { model.setCalendars(ids) }
+            CalendarChooser(store: model.calendars.store, selected: model.settings.calendarIDs) { chosen in
+                if let chosen {
+                    model.setCalendars(chosen.map(\.calendarIdentifier).sorted())
+                    // A managed (company) account's calendars show up in the system picker
+                    // but are filtered out of the app's own EventKit access.
+                    unreadable = chosen.filter { model.calendars.store.calendar(withIdentifier: $0.calendarIdentifier) == nil }
+                        .map { cal in [cal.title, cal.source?.title ?? ""].filter { !$0.isEmpty }.joined(separator: " · ") }
+                }
                 choosing = false
                 refresh()
             }
@@ -96,11 +123,11 @@ struct CalendarSettingsView: View {
     }
 }
 
-/// EventKit's own calendar picker; reports the chosen identifiers, or nil when cancelled.
+/// EventKit's own calendar picker; reports the chosen calendars, or nil when cancelled.
 struct CalendarChooser: UIViewControllerRepresentable {
     let store: EKEventStore
     let selected: [String]
-    let done: ([String]?) -> Void
+    let done: ([EKCalendar]?) -> Void
 
     func makeUIViewController(context: Context) -> UINavigationController {
         let chooser = EKCalendarChooser(selectionStyle: .multiple, displayStyle: .allCalendars, entityType: .event,
@@ -119,14 +146,14 @@ struct CalendarChooser: UIViewControllerRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(done: done) }
 
     final class Coordinator: NSObject, EKCalendarChooserDelegate {
-        var done: ([String]?) -> Void
+        var done: ([EKCalendar]?) -> Void
 
-        init(done: @escaping ([String]?) -> Void) {
+        init(done: @escaping ([EKCalendar]?) -> Void) {
             self.done = done
         }
 
         func calendarChooserDidFinish(_ calendarChooser: EKCalendarChooser) {
-            done(calendarChooser.selectedCalendars.map(\.calendarIdentifier).sorted())
+            done(Array(calendarChooser.selectedCalendars))
         }
 
         func calendarChooserDidCancel(_ calendarChooser: EKCalendarChooser) {

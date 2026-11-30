@@ -329,8 +329,10 @@ Tabs: **Today** (start screen), **Inbox**, **Month**, **Settings**.
   and declined entries don't count. Imported when the app comes to the front. The settings
   screen shows today's meetings, so it is visible whether the company shares titles or only
   busy times (then the descriptions say "Busy", and breaks still avoid them). A company
-  can withhold the calendar from apps it didn't install (User Enrollment) or restrict
-  access; then the PC route stays.
+  can withhold the calendar from apps it didn't install or restrict access; then the PC
+  route stays. That is the owner's case: the managed Exchange account's calendars appear in
+  the system picker but not to Waybook's EventKit access; the screen lists them as not
+  readable instead of dropping them silently.
 - Live Activity on the lock screen while working; Shortcuts actions (start/stop work,
   toggle home office for the NFC tag, start trip, dictate); Control Center / Action button.
 
