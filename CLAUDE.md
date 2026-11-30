@@ -183,13 +183,16 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   a `[skip ci]` screenshot commit, so `main` doesn't take screenshots of its own and diverge.
 - Latest TestFlight upload: build 2611290534 (0.4.3 code, Xcode 27.2 / iOS 27.2 SDK, no SDK
   warning). The 0.4.4 range calendar was reverted and its upload cancelled.
-- **Open (2026-11-30): the owner reports stability issues of Waybook on the Apple Watch**
-  (symptoms not described yet). Look at `WaybookWatch/`, `WatchShared/` and
-  `WaybookWatchWidgets/`: launch path, `WatchJournal`/store access shared with the widget
-  (App Group, concurrent writes), WatchConnectivity callbacks off the main thread,
-  `WatchTracker` (location in the background), dictation/audio, timers in views. Ask for the
-  crash logs (iPhone: Settings › Privacy & Security › Analytics & Improvements › Analytics
-  Data › entries starting with "WaybookWatch"; or TestFlight feedback).
+- 0.4.4 (2026-11-30): the watch hung, vanished at launch and always said the phone was away.
+  Cause: the first track transfer asks `Store.track(from: .distantPast …)`, which walked every
+  day since year 1 (740 000 file lookups, ~6 s and 60 MB even on a server core; watchdog or
+  memory kill on the watch), on the main thread from `becameActive`/`record` and in the
+  activation callback before it set `phoneReachable`. `trackSentUntil` stays at distantPast
+  while no track exists, so it happened on every send. Fixed: long spans list the folder
+  (`Store.dayNames`), `WatchLink` sends on its own serial queue, reachability is set first,
+  the WatchConnectivity background task ends after 20 s. Waiting for the owner's check on the
+  watch; ask for crash logs (iPhone: Settings › Privacy & Security › Analytics & Improvements
+  › Analytics Data, "WaybookWatch…" or "JetsamEvent…") if it still happens.
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
   confirmed in the signed watch app and widget). Up to 0.4.3 the builds used the image's
   default Xcode 26.5 (iOS 26.5 SDK), which App Store Connect warns about (iOS 27 SDK

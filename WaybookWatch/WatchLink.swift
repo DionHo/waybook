@@ -19,8 +19,17 @@ final class WatchLink: NSObject, WCSessionDelegate {
 
     var isReachable: Bool { session?.isReachable ?? false }
 
+    /// Sending reads the journal files; one at a time, and never on the main thread, so the
+    /// app stays responsive and two calls (button and WatchConnectivity callback) can't both
+    /// hand over the same events.
+    private let queue = DispatchQueue(label: "waybook.watchlink", qos: .utility)
+
     /// Hands everything not yet sent to WatchConnectivity.
     func sendPending() {
+        queue.async { self.sendPendingNow() }
+    }
+
+    private func sendPendingNow() {
         guard let session, session.activationState == .activated else { return }
         let journal = WatchJournal.standard()
         let (events, notes) = journal.unsent()
@@ -67,12 +76,14 @@ final class WatchLink: NSObject, WCSessionDelegate {
 
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
         guard activationState == .activated else { return }
+        // First, so the "not nearby" line goes away whatever the rest takes.
+        let reachable = session.isReachable
+        Task { @MainActor in self.model?.phoneReachable = reachable }
         if let data = session.receivedApplicationContext[LinkKey.snapshot] as? Data {
             received(snapshotData: data)
         }
         sendPending()
         requestSnapshot()
-        Task { @MainActor in self.model?.phoneReachable = session.isReachable }
     }
 
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
@@ -94,8 +105,10 @@ final class WatchLink: NSObject, WCSessionDelegate {
     func session(_ session: WCSession, didFinish userInfoTransfer: WCSessionUserInfoTransfer, error: Error?) {
         guard error != nil, let data = userInfoTransfer.userInfo[LinkKey.events] as? Data,
               let events = try? WatchJournal.decoder.decode([JournalEvent].self, from: data) else { return }
-        let journal = WatchJournal.standard()
-        journal.setSent(journal.sentIDs.subtracting(events.map(\.id)))
+        queue.async {
+            let journal = WatchJournal.standard()
+            journal.setSent(journal.sentIDs.subtracting(events.map(\.id)))
+        }
     }
 
     func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
@@ -106,7 +119,9 @@ final class WatchLink: NSObject, WCSessionDelegate {
         }
         guard let data = fileTransfer.file.metadata?[LinkKey.note] as? Data,
               let note = try? WatchJournal.decoder.decode(Note.self, from: data) else { return }
-        let journal = WatchJournal.standard()
-        journal.setSent(journal.sentIDs.subtracting(["note-" + note.id]))
+        queue.async {
+            let journal = WatchJournal.standard()
+            journal.setSent(journal.sentIDs.subtracting(["note-" + note.id]))
+        }
     }
 }

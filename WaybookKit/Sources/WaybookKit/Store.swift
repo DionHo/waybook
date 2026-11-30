@@ -189,6 +189,22 @@ public final class Store: @unchecked Sendable {
         return out
     }
 
+    /// The day files in `folder` that can hold entries from `from` to `to`. Short spans are
+    /// named day by day; longer ones come from the folder listing, so an open start
+    /// (`.distantPast`, the watch's first track transfer) costs no more than a week. Walking
+    /// from year 1 day by day took the watch half a minute and most of its memory.
+    private func dayNames(in folder: URL, from: Date, to: Date) -> [String] {
+        guard to.timeIntervalSince(from) > 62 * 86_400 else { return Store.days(from: from, to: to) }
+        let first = Store.dayFormat.string(from: from)
+        let last = Store.dayFormat.string(from: to.addingTimeInterval(86_400))
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        return files.compactMap { name -> String? in
+            guard name.hasSuffix(".jsonl") else { return nil }
+            let day = String(name.dropLast(6))
+            return day.count == 10 && day >= first && day <= last ? day : nil
+        }.sorted()
+    }
+
     public func appendTrack(_ points: [TrackPoint]) throws {
         try lock.locked {
             let groups = Dictionary(grouping: points) { Store.dayFormat.string(from: $0.t) }
@@ -202,7 +218,7 @@ public final class Store: @unchecked Sendable {
     public func track(from: Date, to: Date) -> [TrackPoint] {
         lock.locked {
             var out: [TrackPoint] = []
-            for day in Store.days(from: from, to: to) {
+            for day in dayNames(in: tracksDir, from: from, to: to) {
                 if trackCache[day] == nil {
                     trackCache[day] = readLines(tracksDir.appendingPathComponent(day + ".jsonl"))
                 }
@@ -226,7 +242,7 @@ public final class Store: @unchecked Sendable {
     public func motion(from: Date, to: Date) -> [MotionSample] {
         lock.locked {
             var out: [MotionSample] = []
-            for day in Store.days(from: from.addingTimeInterval(-86_400), to: to) {
+            for day in dayNames(in: motionDir, from: from.addingTimeInterval(-86_400), to: to) {
                 if motionCache[day] == nil {
                     motionCache[day] = readLines(motionDir.appendingPathComponent(day + ".jsonl"))
                 }

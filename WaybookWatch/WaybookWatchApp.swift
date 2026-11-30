@@ -21,9 +21,11 @@ struct WaybookWatchApp: App {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { WatchModel.shared.becameActive() }
         }
-        // Woken in the background for a phone transfer: stay up until it is delivered.
+        // Woken in the background for a phone transfer: stay up until it is delivered, but
+        // not beyond the background time watchOS grants, or it ends the app.
         .backgroundTask(.watchConnectivity) {
-            while WCSession.default.hasContentPending {
+            let deadline = Date().addingTimeInterval(20)
+            while WCSession.default.hasContentPending, Date() < deadline {
                 try? await Task.sleep(for: .milliseconds(300))
             }
             await MainActor.run {

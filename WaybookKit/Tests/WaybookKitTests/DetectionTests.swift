@@ -355,6 +355,27 @@ final class LocationStoreTests: XCTestCase {
         XCTAssertEqual(reopened.track(from: pts.first!.t, to: pts.last!.t).count, pts.count)
         XCTAssertEqual(reopened.visits.count, 1)
     }
+
+    /// The watch's first track transfer asks from `.distantPast`: that must neither walk every
+    /// day since year 1 (half a minute on the watch, which killed the app) nor miss points.
+    func testOpenEndedTrackQueryIsQuick() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("waybook-open-" + WaybookID.make())
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = try Store(directory: dir)
+        XCTAssertTrue(store.track(from: .distantPast, to: t("2026-11-30 12:00")).isEmpty)
+        let early = drive(from: hannover, to: wolfsburg, start: t("2026-01-05 08:00"), speed: 25, every: 60)
+        let late = drive(from: wolfsburg, to: hannover, start: t("2026-11-17 23:50"), speed: 25, every: 60)
+        try store.appendTrack(early + late)
+        try store.appendMotion([MotionSample(start: t("2026-11-17 05:00"), end: t("2026-11-17 06:00"), kind: .automotive, confidence: 2)])
+
+        let started = Date()
+        let all = store.track(from: Date.distantPast.addingTimeInterval(1), to: t("2026-11-30 12:00"))
+        XCTAssertLessThan(Date().timeIntervalSince(started), 1)
+        XCTAssertEqual(all.count, early.count + late.count)
+        XCTAssertEqual(store.track(from: t("2026-06-01 00:00"), to: .distantFuture).count, late.count)
+        XCTAssertEqual(store.track(from: t("2026-06-01 00:00"), to: t("2026-11-01 00:00")).count, 0)
+        XCTAssertEqual(store.motion(from: .distantPast, to: .distantFuture).count, 1)
+    }
 }
 
 extension Leg {
