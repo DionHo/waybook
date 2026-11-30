@@ -177,9 +177,19 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   over WebDAV as a presentation source (4c; the owner chose WebDAV over the Photos API).
   To verify: EXIF from partial HEIC headers, @eaDir thumbnails over Synology WebDAV, RAW
   export, the time-off flow and away recording on real days off.
-- `main` was fast-forwarded to the branch on 2026-11-29 (at the owner's request), so the
-  TestFlight workflow's manual button works now. Keep developing on the `claude/…` branch;
-  merge to `main` only when asked.
+- `main` was fast-forwarded to the branch on 2026-11-29 (at the owner's request, last at
+  02a84c7), so the TestFlight workflow's manual button works now. Keep developing on the
+  `claude/…` branch; merge to `main` only when asked. Fast-forward when the branch head is
+  a `[skip ci]` screenshot commit, so `main` doesn't take screenshots of its own and diverge.
+- Latest TestFlight upload: build 2611290534 (0.4.3 code, Xcode 27.2 / iOS 27.2 SDK, no SDK
+  warning). The 0.4.4 range calendar was reverted and its upload cancelled.
+- **Open (2026-11-30): the owner reports stability issues of Waybook on the Apple Watch**
+  (symptoms not described yet). Look at `WaybookWatch/`, `WatchShared/` and
+  `WaybookWatchWidgets/`: launch path, `WatchJournal`/store access shared with the widget
+  (App Group, concurrent writes), WatchConnectivity callbacks off the main thread,
+  `WatchTracker` (location in the background), dictation/audio, timers in views. Ask for the
+  crash logs (iPhone: Settings › Privacy & Security › Analytics & Improvements › Analytics
+  Data › entries starting with "WaybookWatch"; or TestFlight feedback).
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
   confirmed in the signed watch app and widget). Up to 0.4.3 the builds used the image's
   default Xcode 26.5 (iOS 26.5 SDK), which App Store Connect warns about (iOS 27 SDK
@@ -196,6 +206,8 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   `python3 tools/make_catalogs.py` (it reports missing translations). Interpolated keys use
   `%@` for strings and `%lld` for integers, as Xcode does.
 - Comments explain why, not what.
+- Use the system's controls. Where iOS has none (e.g. a date-range picker), say so; don't
+  build a home-made one (the owner's wish, 2026-11-29).
 - Never commit signing material or Apple ID details.
 - A new target needs its bundle ID registered in the developer portal before the TestFlight
   workflow can sign it; tell the owner and add it to `docs/DEPLOYMENT.md`.
