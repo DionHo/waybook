@@ -181,9 +181,16 @@ def submit_for_review(build):
     for _ in range(20):
         state = call("GET", f"/builds/{build}/buildBetaDetail")["data"]["attributes"].get("externalBuildState")
         if state == "READY_FOR_BETA_SUBMISSION":
-            call("POST", "/betaAppReviewSubmissions",
-                 body={"data": {"type": "betaAppReviewSubmissions",
-                                "relationships": {"build": {"data": {"type": "builds", "id": build}}}}})
+            try:
+                call("POST", "/betaAppReviewSubmissions",
+                     body={"data": {"type": "betaAppReviewSubmissions",
+                                    "relationships": {"build": {"data": {"type": "builds", "id": build}}}}})
+            except ApiError as e:
+                if "ANOTHER_BUILD_IN_REVIEW" not in str(e):
+                    raise
+                fail("Another build of this version is still in TestFlight review, and Apple takes the next one "
+                     "only after it. This build is in the external group already; hand it over again (or "
+                     "\"Re-run failed jobs\") once Apple has approved the other.")
             print("submitted for TestFlight App Review: the external testers get it once Apple approves it")
             return
         if state in ("WAITING_FOR_BETA_REVIEW", "IN_BETA_REVIEW", "BETA_APPROVED", "READY_FOR_BETA_TESTING",
