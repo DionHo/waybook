@@ -67,8 +67,10 @@ Nothing Apple-specific can be built locally without a Mac. GitHub Actions is the
   processing, sets "What to test" (commit title), adds the build to the external group
   (repository variable `TESTFLIGHT_GROUP` if there are several) and submits it for
   TestFlight App Review. It reaches a person outside: use it only when the owner wants the
-  external tester to get the build. `tools/asc_status.py` (`[asc-status]`) shows both
-  TestFlight states.
+  external tester to get the build. `[testflight-handover]` does the same for the newest
+  build already uploaded (job *Hand the newest build to external testers*, no upload).
+  `tools/asc_status.py` (`[asc-status]`) shows both TestFlight states, the groups and which
+  Test Information fields are filled (yes/no only).
 
 - The simulators run a demo mode: `-WaybookDemo` (the walkthrough week, clock frozen at
   Fri 2026-11-20 14:20). Phone: `-WaybookTab today|inbox|month|settings`,
@@ -199,9 +201,11 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
 - Latest TestFlight upload: build 2612020941 (0.4.6, the first one allowed for external
   testers; Xcode 27.2 / iOS 27.2 SDK). Its external hand-off (run 46853371861) stopped
   because the app's TestFlight Test Information was still empty; after the owner fills it in,
-  "Re-run failed jobs" on that run (or `gh api -X POST
-  repos/DionHo/waybook/actions/runs/46853371861/rerun-failed-jobs`) hands this build over
-  without a new upload. Before: 2611300556 (0.4.5), 2611300515 (0.4.4, the watch fix),
+  `[testflight-handover]` hands it over without a new upload. Status on 2026-12-02 after the
+  owner said the Test Information was filled in: App Store Connect returned no beta app
+  localization, an empty review contact and only the internal group (no external group) for
+  io.github.dionho.waybook; 0.4.6 is READY_FOR_BETA_SUBMISSION, older builds
+  NOT_APPLICABLE. Maybe it was entered for the other app (wristmeter) or not saved. Before: 2611300556 (0.4.5), 2611300515 (0.4.4, the watch fix),
   2611290534 (0.4.3). An earlier 0.4.4 range calendar was reverted and its upload cancelled.
 - 0.4.4 (2026-11-30): the watch hung, vanished at launch and always said the phone was away.
   Cause: the first track transfer asks `Store.track(from: .distantPast …)`, which walked every
