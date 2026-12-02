@@ -65,8 +65,10 @@ for b in builds["data"]:
     detail_id = (rel.get("buildBetaDetail", {}).get("data") or {}).get("id")
     pre_id = (rel.get("preReleaseVersion", {}).get("data") or {}).get("id")
     internal = details.get(detail_id, {}).get("internalBuildState", "?")
+    external = details.get(detail_id, {}).get("externalBuildState", "?")
     print(f"  {versions.get(pre_id, '?')} ({a.get('version')}): processing={a.get('processingState')} "
-          f"testflight-internal={internal} expired={a.get('expired')} uploaded={a.get('uploadedDate')}")
+          f"testflight-internal={internal} testflight-external={external} expired={a.get('expired')} "
+          f"uploaded={a.get('uploadedDate')}")
 
 groups = get(f"/v1/apps/{app['id']}/betaGroups", {"limit": "50"})["data"]
 print("\nTestFlight groups:")

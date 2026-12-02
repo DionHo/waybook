@@ -100,6 +100,51 @@ Wie bei pokit-watch: App Store Connect › Waybook › **TestFlight** › *Inter
 anlegen, dich hinzufügen. Auf dem iPhone in **TestFlight** installieren; die Watch-App kommt mit
 (sonst iPhone-App *Watch* › *Verfügbare Apps* › Waybook).
 
+### 6a. Externe Tester
+
+Interne Tester müssen zum Team in App Store Connect gehören und bekommen jeden Build sofort.
+**Externe Tester** (jede Apple-ID, per E-Mail oder öffentlichem Link) bekommen einen Build erst
+nach der **TestFlight-Prüfung** durch Apple: Der erste Build einer Version braucht meist bis zu
+einem Tag, weitere Builds derselben Version gehen oft ohne Prüfung durch.
+
+Builds bis einschließlich 0.4.5 (Build 2611300556) wurden als „nur interne Tests“
+hochgeladen; die lassen sich externen Gruppen nie zuordnen. Seit 0.4.6 darf jeder Build auch
+extern verteilt werden.
+
+Einmalig in App Store Connect › Waybook › **TestFlight**:
+
+1. **Testinformationen** (links unter *Zusätzliche Informationen*): *Beschreibung der Beta-App*
+   (z. B. „Waybook zeichnet Arbeitszeit, Dienstreisen und Urlaube auf dem iPhone und der Apple
+   Watch auf, ganz ohne Cloud. Die Daten bleiben auf dem Gerät.“), *Feedback-E-Mail*, und unter
+   *Informationen für die Beta-App-Prüfung* der Kontakt (Vorname, Nachname, Telefon, E-Mail);
+   *Anmeldung erforderlich* aus. Als Hinweis für die Prüfung etwa: „Keine Anmeldung, kein
+   Server. Ohne eingerichtete Arbeitsorte zeigt die App leere Tage; Standort ‚Immer‘ startet
+   und stoppt die Arbeitszeit an den eigenen Orten.“ Verlangt das Formular eine
+   *Datenschutz-URL*: `https://github.com/DionHo/waybook/blob/main/docs/PRIVACY.md` (liegt nach
+   dem nächsten Merge auf `main`).
+2. **Externe Tests** › **+** › Gruppe anlegen (z. B. „Extern“), Tester per E-Mail hinzufügen
+   oder einen öffentlichen Link einschalten. Bei mehr als einer externen Gruppe in GitHub unter
+   *Settings › Secrets and variables › Actions › Variables* die Variable `TESTFLIGHT_GROUP`
+   mit dem Gruppennamen anlegen.
+
+Verteilen, eine der drei Möglichkeiten:
+
+- *Actions › TestFlight › Run workflow* mit **„Also give it to the external testers“**
+  (dafür muss der Workflow auf `main` sein), optional „What to test“ ausfüllen, sonst steht dort
+  der Commit-Titel. Der Lauf lädt hoch, wartet im Job *Give to external testers*, bis Apple den
+  Build verarbeitet hat (5–30 Minuten), setzt „Was zu testen ist“, fügt den Build der externen
+  Gruppe hinzu und reicht ihn zur TestFlight-Prüfung ein. Fehlt etwas aus Schritt 1 oder 2,
+  sagt der Lauf, was (ohne Inhalte, das Log ist öffentlich); der Build ist dann trotzdem
+  hochgeladen.
+- Ein Commit im Arbeits-Branch mit `[testflight-external]` in der Nachricht macht dasselbe
+  (Claude auf Zuruf).
+- Von Hand: App Store Connect › TestFlight › den Build anklicken › *Gruppen* › **+** › die
+  externe Gruppe; App Store Connect reicht ihn dann zur Prüfung ein.
+
+Externe Tester installieren die App **TestFlight**, nehmen die Einladung an (Mail oder Link) und
+installieren Waybook; die Watch-App kommt wie bei dir mit. Ihre Daten bleiben auf ihren
+Geräten, zu dir kommt nichts außer dem Feedback, das sie in TestFlight abschicken.
+
 ### 7. Erster Start
 
 1. iPhone: Waybook öffnen › *Settings* › **Set up Office** und **Set up Home**: jeweils vor Ort
@@ -231,7 +276,8 @@ Kurzbefehle-App › *Automation* › **+** › *NFC* › Sticker scannen › Akt
 ## Danach
 
 - **Neue Version:** pushen, nach `main` mergen, Workflow starten. Build-Nummer = UTC-Zeitstempel
-  des Laufs (`yymmddHHMM`).
+  des Laufs (`yymmddHHMM`). Für externe Tester mit „Also give it to the external testers“
+  (Schritt 6a).
 - **Ablauf nach 90 Tagen:** TestFlight-Builds laufen ab; vorher den Workflow erneut starten.
 - **Versionsnummer:** `MARKETING_VERSION` in `project.yml`.
 

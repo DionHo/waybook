@@ -61,6 +61,14 @@ Nothing Apple-specific can be built locally without a Mac. GitHub Actions is the
   the workflow is on `main`), a commit on a `claude/**` branch with `[testflight]` in its
   message uploads, `[testflight-check]` only checks signing. The owner has allowed runs
   whenever a build is ready (2026-11-28); the repository secrets are set.
+  Builds may go to external testers since 0.4.6 (`testFlightInternalTestingOnly` false;
+  earlier builds can never be). `[testflight-external]` (or the dispatch input "external")
+  adds the job *Give to external testers*: `tools/testflight_external.py` waits for
+  processing, sets "What to test" (commit title), adds the build to the external group
+  (repository variable `TESTFLIGHT_GROUP` if there are several) and submits it for
+  TestFlight App Review. It reaches a person outside: use it only when the owner wants the
+  external tester to get the build. `tools/asc_status.py` (`[asc-status]`) shows both
+  TestFlight states.
 
 - The simulators run a demo mode: `-WaybookDemo` (the walkthrough week, clock frozen at
   Fri 2026-11-20 14:20). Phone: `-WaybookTab today|inbox|month|settings`,
@@ -209,6 +217,9 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   for unmanaged apps under the "managed open in" restriction), so they vanish after
   choosing. Only the iCloud calendars work. The settings screen now names such calendars
   as not readable (next build). The work calendar keeps coming through the PC companion.
+- 2026-12-02: the owner has an external tester; DEPLOYMENT.md step 6a describes the one-time
+  Test Information and external group, `docs/PRIVACY.md` is there for the privacy URL field.
+  0.4.6 = the calendar "not readable" list plus the first build allowed for external testing.
 - TestFlight works: first upload 2026-11-28, version 0.1.0, build 2611281351 (App Group
   confirmed in the signed watch app and widget). Up to 0.4.3 the builds used the image's
   default Xcode 26.5 (iOS 26.5 SDK), which App Store Connect warns about (iOS 27 SDK

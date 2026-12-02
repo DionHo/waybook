@@ -32,3 +32,4 @@ WaybookWatchWidgets/Info.plist
 WaybookPhoneWidgets/Info.plist
 WaybookWatch/WaybookWatch.entitlements
 WaybookWatchWidgets/WaybookWatchWidgets.entitlements
+__pycache__/
