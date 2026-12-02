@@ -159,10 +159,10 @@ def set_what_to_test(build, locales):
         if locale in existing:
             call("PATCH", f"/betaBuildLocalizations/{existing[locale]}",
                  body={"data": {"type": "betaBuildLocalizations", "id": existing[locale],
-                                "attributes": {"whatToTest": text}}})
+                                "attributes": {"whatsNew": text}}})
         else:
             call("POST", "/betaBuildLocalizations",
-                 body={"data": {"type": "betaBuildLocalizations", "attributes": {"locale": locale, "whatToTest": text},
+                 body={"data": {"type": "betaBuildLocalizations", "attributes": {"locale": locale, "whatsNew": text},
                                 "relationships": {"build": {"data": {"type": "builds", "id": build}}}}})
     print(f"what to test: set in {len(locales)} language(s)")
 
