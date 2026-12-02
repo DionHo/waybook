@@ -244,7 +244,11 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   was unwanted on the watch, the lunch break in the canteen wasn't seen (a policy break "you
   worked" appeared instead), and the plant needs several circles. The owner pointed to
   pokit-watch for a dictation approach, but neither pokit-watch (Wristmeter) nor wristcue
-  has speech code; offered the watch's system dictation as an alternative.
+  has speech code; offered the watch's system dictation as an alternative. The owner
+  confirmed the transcription works in 2612021723; playing a recording stayed silent (the
+  note view set the category but never activated the session and swallowed every error):
+  `RecordingPlayer` in NotesViews activates `.playback`/`.spokenAudio` and shows a failure.
+  Later builds of 0.5.0 keep the version so the external group needn't be reviewed again.
 - 2026-12-02: the owner has an external tester; DEPLOYMENT.md step 6a describes the one-time
   Test Information and external group, `docs/PRIVACY.md` is there for the privacy URL field.
   0.4.6 = the calendar "not readable" list plus the first build allowed for external testing.

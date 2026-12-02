@@ -4301,6 +4301,16 @@
         }
       }
     },
+    "The player didn't start.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Wiedergabe ist nicht gestartet."
+          }
+        }
+      }
+    },
     "The policy break covers time you worked, so that the day fits the rules. Put it where a break looks natural; it never covers time outside the day.": {
       "localizations": {
         "de": {
@@ -4337,6 +4347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Vorlage für die Präsentation fehlt in der App."
+          }
+        }
+      }
+    },
+    "The recording can't be played: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aufnahme lässt sich nicht abspielen: %@"
           }
         }
       }
