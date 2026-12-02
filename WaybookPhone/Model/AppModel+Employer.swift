@@ -23,13 +23,69 @@ extension AppModel {
             return
         }
         guard let text = try? String(contentsOf: policyURL, encoding: .utf8) else {
-            policies = PolicySet()
+            policies = PolicySet().withMinimumBreak(settings.minBreakMinutes)
             policyIssues = []
             return
         }
         let parsed = PolicySet.parse(text)
-        policies = parsed.0
+        policies = parsed.0.withMinimumBreak(settings.minBreakMinutes)
         policyIssues = parsed.1
+    }
+
+    /// The first break rule's minimum (usually after 6 h): also the presumed lunch break.
+    func minimumBreak(on day: DayKey) -> TimeInterval {
+        policy(on: day).breaks.min { $0.after < $1.after }?.min ?? 30 * 60
+    }
+
+    /// Set in the app, over policy.yaml; nil goes back to the file's value.
+    func setMinimumBreak(_ minutes: Int?) {
+        settings.minBreakMinutes = minutes
+        loadLocalPolicy()
+        updatePresumedLunches()
+    }
+
+    /// Presumed lunch breaks nobody confirmed yet follow a new lunch time or minimum break.
+    func updatePresumedLunches() {
+        try? store.updateOverrides { overrides in
+            for (id, seg) in overrides.segments where id.hasPrefix("lunch-") && seg.state == .detected {
+                let day = calendar.dayKey(seg.start)
+                var moved = seg
+                moved.start = calendar.date(day, hour: settings.lunchStart / 60, minute: settings.lunchStart % 60)
+                moved.end = moved.start.addingTimeInterval(minimumBreak(on: day))
+                overrides.segments[id] = moved
+            }
+        }
+        rebuild()
+    }
+
+    /// Recent days of work without a recorded break get one at lunch time, dashed until
+    /// confirmed (SPEC 6.2). Each day only once, so a deleted one stays deleted.
+    @discardableResult
+    func presumeLunchBreaks() -> Bool {
+        guard settings.presumeLunch, !isDemo else { return false }
+        let offered = store.dayData.lunchOffered
+        let firstRecorded = calendar.dayKey(store.events.map(\.date).min() ?? now)
+        let oldest = calendar.adding(days: -14, to: today)
+        var day = max(firstRecorded, oldest)
+        var added: [String] = []
+        while day <= today {
+            if !offered.contains(day.description),
+               let lunch = LunchBreak.proposal(day: day, timeline: timeline, startMinutes: settings.lunchStart,
+                                               length: minimumBreak(on: day), calendar: calendar, now: now) {
+                let current = timeline
+                if (try? store.updateOverrides({ try $0.apply(.add(lunch), to: current, now: now) })) != nil {
+                    added.append(day.description)
+                }
+            }
+            day = calendar.adding(days: 1, to: day)
+        }
+        guard !added.isEmpty else { return false }
+        let cutoff = calendar.adding(days: -60, to: today).description
+        try? store.updateDayData { data in
+            data.lunchOffered.formUnion(added)
+            data.lunchOffered = data.lunchOffered.filter { $0 >= cutoff }
+        }
+        return true
     }
 
     /// Takes over policy.yaml from the backup folder or the NAS when it changed there.

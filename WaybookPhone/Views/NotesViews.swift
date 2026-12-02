@@ -27,7 +27,10 @@ struct NoteDetail: View {
             }
             switch note.transcriptState {
             case .pending:
-                Section { Label("Transcribing on this iPhone…", systemImage: "hourglass") }
+                Section {
+                    Label("Transcribing on this iPhone…", systemImage: "hourglass")
+                    Button("Transcribe now", systemImage: "waveform") { model.transcriber.processPending() }
+                }
             case .failed:
                 Section {
                     Text(note.failureReason ?? String(localized: "Unknown error"))

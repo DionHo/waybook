@@ -22,6 +22,12 @@ final class LocationService: NSObject, ObservableObject {
     private var tripTracking = false
     private var vacationTracking = false
     private var vacationPrecise = true
+    /// Circles we are inside ("placeID" for the main one, "placeID#2" for further ones), kept
+    /// across background relaunches: a place is only left once no circle of it holds us.
+    private var insideCircles: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: "insideCircles") ?? []) }
+        set { UserDefaults.standard.set(Array(newValue), forKey: "insideCircles") }
+    }
 
     override init() {
         authorization = manager.authorizationStatus
@@ -41,26 +47,51 @@ final class LocationService: NSObject, ObservableObject {
         }
     }
 
-    /// Monitors home and every workplace; stops regions that no longer belong to a place.
+    /// Monitors every circle of home and the workplaces (iOS allows 20 in all); stops regions
+    /// that no longer belong to one.
     func monitor(places: [Place]) {
         guard CLLocationManager.isMonitoringAvailable(for: CLCircularRegion.self) else { return }
         let wanted = places.filter { $0.kind == .home || $0.kind.isWorkplace }
-        let ids = Set(wanted.map(\.id))
+        let regions = wanted.flatMap { place in
+            place.circles.enumerated().map { index, circle in
+                CLCircularRegion(center: CLLocationCoordinate2D(latitude: circle.latitude, longitude: circle.longitude),
+                                 radius: min(max(circle.radius, 100), manager.maximumRegionMonitoringDistance),
+                                 identifier: index == 0 ? place.id : "\(place.id)#\(index + 1)")
+            }
+        }
+        let ids = Set(regions.map(\.identifier))
         for region in manager.monitoredRegions where !ids.contains(region.identifier) {
             manager.stopMonitoring(for: region)
         }
-        for place in wanted {
-            let radius = min(max(place.radius, 100), manager.maximumRegionMonitoringDistance)
-            let region = CLCircularRegion(center: CLLocationCoordinate2D(latitude: place.latitude, longitude: place.longitude),
-                                          radius: radius, identifier: place.id)
+        insideCircles = insideCircles.intersection(ids)
+        for region in regions {
             region.notifyOnEntry = true
             region.notifyOnExit = true
-            if let existing = manager.monitoredRegions.first(where: { $0.identifier == place.id }) as? CLCircularRegion,
+            if let existing = manager.monitoredRegions.first(where: { $0.identifier == region.identifier }) as? CLCircularRegion,
                existing.center.latitude == region.center.latitude, existing.center.longitude == region.center.longitude,
                existing.radius == region.radius {
                 continue
             }
             manager.startMonitoring(for: region)
+        }
+    }
+
+    private static func placeID(ofRegion id: String) -> String {
+        id.split(separator: "#", maxSplits: 1).first.map(String.init) ?? id
+    }
+
+    /// Moving between overlapping circles of one site neither leaves nor re-enters it.
+    private func regionCrossed(_ id: String, entered: Bool, at date: Date) {
+        let place = Self.placeID(ofRegion: id)
+        var inside = insideCircles
+        let wasThere = inside.contains { Self.placeID(ofRegion: $0) == place }
+        if entered { inside.insert(id) } else { inside.remove(id) }
+        insideCircles = inside
+        let isThere = inside.contains { Self.placeID(ofRegion: $0) == place }
+        if entered && !wasThere {
+            onRegionEvent?(place, true, date)
+        } else if !entered && !isThere {
+            onRegionEvent?(place, false, date)
         }
     }
 
@@ -147,13 +178,13 @@ extension LocationService: CLLocationManagerDelegate {
     nonisolated func locationManager(_ manager: CLLocationManager, didEnterRegion region: CLRegion) {
         let id = region.identifier
         let date = Date()
-        Task { @MainActor in self.onRegionEvent?(id, true, date) }
+        Task { @MainActor in self.regionCrossed(id, entered: true, at: date) }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didExitRegion region: CLRegion) {
         let id = region.identifier
         let date = Date()
-        Task { @MainActor in self.onRegionEvent?(id, false, date) }
+        Task { @MainActor in self.regionCrossed(id, entered: false, at: date) }
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

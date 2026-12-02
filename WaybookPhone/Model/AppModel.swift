@@ -145,6 +145,9 @@ final class AppModel: ObservableObject {
         derived = TimelineBuilder(places: places, calendar: calendar, geodata: geodata)
             .build(store.events, now: now, location: { store.location(in: $0) }, cache: legCache)
         timeline = Timeline(derived: derived, overrides: store.overrides)
+        if presumeLunchBreaks() {
+            timeline = Timeline(derived: derived, overrides: store.overrides)
+        }
         // Hotels and restaurants of a holiday are no places worth naming.
         spots = SpotFinder.spots(visits: vacations.outside(store.visits), places: places, dismissed: store.dismissedSpots,
                                  geodata: geodata, now: now)
@@ -160,7 +163,8 @@ final class AppModel: ObservableObject {
         prompts.rescheduleNoteGap()
         prompts.rescheduleHomeOffice()
         let running = timeline.running
-        liveActivity.update(running: running, title: running.map(title(for:)) ?? "", todayReference: todayTimerReference)
+        liveActivity.update(running: settings.liveActivity ? running : nil, title: running.map(title(for:)) ?? "",
+                            todayReference: todayTimerReference)
     }
 
     /// A timer started here counts up to today's working time (nil when not working).

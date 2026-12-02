@@ -111,6 +111,16 @@
         }
       }
     },
+    "%lld min": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Min."
+          }
+        }
+      }
+    },
     "%lld notes": {
       "localizations": {
         "de": {
@@ -341,6 +351,16 @@
         }
       }
     },
+    "Add a circle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kreis hinzufügen"
+          }
+        }
+      }
+    },
     "Add a past holiday": {
       "localizations": {
         "de": {
@@ -567,6 +587,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bei Arbeitsende fragen"
+          }
+        }
+      }
+    },
+    "Assume a lunch break": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mittagspause annehmen"
           }
         }
       }
@@ -937,6 +967,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ausgewählte Kalender, die Waybook nicht lesen kann: %lld"
+          }
+        }
+      }
+    },
+    "Circle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kreis"
           }
         }
       }
@@ -2241,6 +2281,16 @@
         }
       }
     },
+    "Live Activity while working": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live-Aktivität während der Arbeit"
+          }
+        }
+      }
+    },
     "Locating…": {
       "localizations": {
         "de": {
@@ -2257,6 +2307,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Standort"
+          }
+        }
+      }
+    },
+    "Lunch at": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mittag um"
           }
         }
       }
@@ -2327,6 +2387,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mikrofonzugriff ist aus. Einstellungen › Waybook › Mikrofon."
+          }
+        }
+      }
+    },
+    "Minimum break": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mindestpause"
           }
         }
       }
@@ -3361,6 +3431,16 @@
         }
       }
     },
+    "Remove this circle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Kreis entfernen"
+          }
+        }
+      }
+    },
     "Report": {
       "localizations": {
         "de": {
@@ -3627,6 +3707,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Passwort zeigen"
+          }
+        }
+      }
+    },
+    "Shows the running entry on the Lock Screen. iOS also puts it into the watch's Smart Stack.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt den laufenden Eintrag auf dem Sperrbildschirm. iOS legt sie auch in den Smart Stack der Uhr."
           }
         }
       }
@@ -3961,12 +4051,12 @@
         }
       }
     },
-    "Tap the map to move the place. The map tiles come from Apple; your position is not sent.": {
+    "Tap the map to move the selected circle. A large site can have several circles, each with its own radius; inside any of them counts as being there. iOS watches 20 circles for all places together. The map tiles come from Apple; your position is not sent.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tippe auf die Karte, um den Ort zu verschieben. Die Kartenkacheln kommen von Apple; deine Position wird nicht gesendet."
+            "value": "Tippe auf die Karte, um den ausgewählten Kreis zu verschieben. Ein großes Gelände kann mehrere Kreise mit eigenem Radius haben; in einem davon zu sein zählt als dort. iOS überwacht 20 Kreise für alle Orte zusammen. Die Kartenkacheln kommen von Apple; deine Position wird nicht gesendet."
           }
         }
       }
@@ -4201,6 +4291,16 @@
         }
       }
     },
+    "The minimum break counts from 6 h of work and replaces the first break rule of policy.yaml. On a day with at least 6 h of work and no recorded break, Waybook assumes a lunch break of that length; it stays dashed until you confirm it (swipe right), change or delete it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Mindestpause gilt ab 6 Std. Arbeit und ersetzt die erste Pausenregel aus policy.yaml. An einem Tag mit mindestens 6 Std. Arbeit ohne erfasste Pause nimmt Waybook eine Mittagspause dieser Länge an; sie bleibt gestrichelt, bis du sie bestätigst (nach rechts wischen), änderst oder löschst."
+          }
+        }
+      }
+    },
     "The policy break covers time you worked, so that the day fits the rules. Put it where a break looks natural; it never covers time outside the day.": {
       "localizations": {
         "de": {
@@ -4237,6 +4337,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Vorlage für die Präsentation fehlt in der App."
+          }
+        }
+      }
+    },
+    "The recording isn't on this iPhone (yet).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aufnahme ist (noch) nicht auf diesem iPhone."
           }
         }
       }
@@ -4287,6 +4397,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Regeln stehen in Waybook/config/policy.yaml in deinem Backup-Ordner: Bearbeite sie am PC, das iPhone liest sie beim Öffnen der App. Ohne die Datei gelten die Standardwerte (35-Std.-Woche, 06:00–22:00, Obergrenze 10 Std. bzw. 14 Std. auf Reisen ohne eigenes Fahren, Feiertage Niedersachsen)."
+          }
+        }
+      }
+    },
+    "The transcription didn't finish. Try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Umwandlung ist nicht fertig geworden. Bitte erneut versuchen."
           }
         }
       }
@@ -4467,6 +4587,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zug"
+          }
+        }
+      }
+    },
+    "Transcribe now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt umwandeln"
           }
         }
       }
@@ -4717,6 +4847,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Meinen Standort verwenden"
+          }
+        }
+      }
+    },
+    "Use the value from policy.yaml": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wert aus policy.yaml verwenden"
           }
         }
       }

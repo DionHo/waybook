@@ -154,6 +154,17 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   with the same text and minute. `MeetingNotes.interval(of:)` reads meeting time back from
   both calendars' notes; `EmployerEngine.meetings` makes padding breaks wrap around them
   (`Policy.avoidMeetings`, `avoid: [calendar_meetings]`).
+- 0.5.0 (owner's first test day): places have further circles (`Place.areas`, `circles`,
+  `setCircle`; `Geo.place(at:)` checks all, nearest containing centre wins). Geofences are
+  per circle ("placeID", "placeID#2" …) and `LocationService.regionCrossed` keeps the
+  circles we are inside (UserDefaults "insideCircles") so a site is entered and left once.
+  The log's place line carries the first circle only. Presumed lunch break: `LunchBreak`
+  (Kit) proposes a detected break `lunch-<day>`; `AppModel.presumeLunchBreaks` (in
+  `rebuild`) adds it as an override once per day (`DayData.lunchOffered`), length =
+  `minimumBreak(on:)`, time `settings.lunchStart`. `settings.minBreakMinutes` overrides
+  policy.yaml via `PolicySet.withMinimumBreak` in `loadLocalPolicy`. The Live Activity only
+  runs with `settings.liveActivity` (off). The transcriber holds the recognizer and task
+  while it runs and times out; it no longer needs the app exactly "active".
 - Settings structs decode tolerantly (every key optional): a new field must get a line in
   their `init(from:)`, or an update resets the owner's settings. `DayData` too.
 
@@ -225,6 +236,13 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   for unmanaged apps under the "managed open in" restriction), so they vanish after
   choosing. Only the iCloud calendars work. The settings screen now names such calendars
   as not readable (next build). The work calendar keeps coming through the PC companion.
+- 0.5.0 (2026-12-02), from the first real test day: watch dictations stayed "Wird
+  umgewandelt …" (the recognizer was released mid-recognition and the transcriber stuck as
+  busy; also it refused to start unless the app was exactly "active"), the Live Activity
+  was unwanted on the watch, the lunch break in the canteen wasn't seen (a policy break "you
+  worked" appeared instead), and the plant needs several circles. The owner pointed to
+  pokit-watch for a dictation approach, but neither pokit-watch (Wristmeter) nor wristcue
+  has speech code; offered the watch's system dictation as an alternative.
 - 2026-12-02: the owner has an external tester; DEPLOYMENT.md step 6a describes the one-time
   Test Information and external group, `docs/PRIVACY.md` is there for the privacy URL field.
   0.4.6 = the calendar "not readable" list plus the first build allowed for external testing.

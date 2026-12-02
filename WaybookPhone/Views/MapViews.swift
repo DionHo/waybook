@@ -40,8 +40,12 @@ struct PlacesMapView: View {
         Map(initialPosition: .automatic, selection: $selection) {
             ForEach(model.places) { place in
                 let center = CLLocationCoordinate2D(latitude: place.latitude, longitude: place.longitude)
-                MapCircle(center: center, radius: place.radius)
-                    .foregroundStyle(.blue.opacity(0.15))
+                ForEach(place.circles.indices, id: \.self) { i in
+                    let circle = place.circles[i]
+                    MapCircle(center: CLLocationCoordinate2D(latitude: circle.latitude, longitude: circle.longitude),
+                              radius: circle.radius)
+                        .foregroundStyle(.blue.opacity(0.15))
+                }
                 Marker(place.name, systemImage: place.kind.symbol, coordinate: center)
                     .tint(.blue)
                     .tag("place:" + place.id)

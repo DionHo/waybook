@@ -49,6 +49,14 @@ struct AppSettings: Codable, Equatable {
     var nasPhotosURL = ""
     var nasPhotosUser = ""
     var nasPhotosPinned: String?
+    /// The Live Activity while working; iOS also shows it in the watch's Smart Stack.
+    var liveActivity = false
+    /// A lunch break is assumed on work days without one (SPEC 6.2), to confirm or change.
+    var presumeLunch = true
+    /// Minutes after midnight.
+    var lunchStart = 12 * 60
+    /// Overrides policy.yaml's minimum break (the first rule, usually after 6 h); nil keeps it.
+    var minBreakMinutes: Int?
     /// iPhone calendars whose meetings become descriptions (SPEC 7.2), by EventKit identifier.
     var calendarIDs: [String] = []
     /// Meeting notes made so far (note id → meeting end), so a deleted one doesn't come back.
@@ -104,6 +112,10 @@ extension AppSettings {
         nasPhotosURL = (try? c.decodeIfPresent(String.self, forKey: .nasPhotosURL)) ?? d.nasPhotosURL
         nasPhotosUser = (try? c.decodeIfPresent(String.self, forKey: .nasPhotosUser)) ?? d.nasPhotosUser
         nasPhotosPinned = try? c.decodeIfPresent(String.self, forKey: .nasPhotosPinned)
+        liveActivity = (try? c.decodeIfPresent(Bool.self, forKey: .liveActivity)) ?? d.liveActivity
+        presumeLunch = (try? c.decodeIfPresent(Bool.self, forKey: .presumeLunch)) ?? d.presumeLunch
+        lunchStart = (try? c.decodeIfPresent(Int.self, forKey: .lunchStart)) ?? d.lunchStart
+        minBreakMinutes = try? c.decodeIfPresent(Int.self, forKey: .minBreakMinutes)
         calendarIDs = (try? c.decodeIfPresent([String].self, forKey: .calendarIDs)) ?? d.calendarIDs
         calendarHandled = (try? c.decodeIfPresent([String: Date].self, forKey: .calendarHandled)) ?? d.calendarHandled
     }

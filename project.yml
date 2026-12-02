@@ -22,7 +22,7 @@ settings:
     # your Apple Developer account. The watch IDs must start with the host app's ID.
     APP_BUNDLE_ID: io.github.dionho.waybook
     APP_GROUP_ID: group.io.github.dionho.waybook
-    MARKETING_VERSION: "0.4.6"
+    MARKETING_VERSION: "0.5.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.0"
     CODE_SIGN_STYLE: Automatic

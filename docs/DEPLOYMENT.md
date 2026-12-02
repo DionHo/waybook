@@ -191,7 +191,14 @@ Geräten, zu dir kommt nichts außer dem Feedback, das sie in TestFlight abschic
    Taucht der Arbeitskalender gar nicht auf oder ist der Zugriff „eingeschränkt“, hält die
    Geräteverwaltung der Firma ihn zurück; dann bleibt der Weg über den PC-Begleiter.
    Kommt derselbe Termin auch vom PC, steht er trotzdem nur einmal da.
-7. Uhr: Waybook einmal öffnen. Smart Stack (Krone auf dem Zifferblatt drehen) › *Bearbeiten* ›
+7. **Pausen und Orte (ab 0.5.0):** *Settings › Breaks*: Mindestpause (z. B. 40 Min.; ersetzt
+   die erste Pausenregel aus `policy.yaml`) und die Uhrzeit der Mittagspause (Standard 12:00).
+   An Tagen mit mindestens 6 Std. Arbeit ohne erfasste Pause trägt Waybook eine Mittagspause
+   gestrichelt ein: nach rechts wischen bestätigt, antippen ändert, löschen heißt „keine
+   Pause“. Großes Werksgelände: im Ort *Add a circle* und jeden Kreis mit eigenem Radius auf
+   der Karte platzieren (iOS überwacht 20 Kreise für alle Orte zusammen). Die Live-Aktivität
+   (Sperrbildschirm und Smart Stack der Uhr) ist aus; einschalten unter *Settings*.
+8. Uhr: Waybook einmal öffnen. Smart Stack (Krone auf dem Zifferblatt drehen) › *Bearbeiten* ›
    **+** › Waybook. Als Komplikation: Zifferblatt gedrückt halten › *Bearbeiten* ›
    *Komplikationen* › Waybook.
 

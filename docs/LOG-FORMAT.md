@@ -32,7 +32,7 @@ trip 2026-11-17 05:31-21:04 confirmed #t3f2a91c04b1e
 | Line | Meaning |
 |---|---|
 | `# …` | Header or comment. Headers: `waybook log v<N>`, `exported <ISO time> by <device>`, `range <first day> <last day>`, `timezone <IANA id>`. All times in the file are wall-clock times in that time zone. |
-| `place <id> "<name>" <kind> [<lat>,<lon> r<radius m>]` | A place. Kinds: `home`, `work-site`, `customer`, `private`. Coordinates only for workplaces on the work-PC export. |
+| `place <id> "<name>" <kind> [<lat>,<lon> r<radius m>]` | A place. Kinds: `home`, `work-site`, `customer`, `private`. Coordinates only for workplaces on the work-PC export: the place's first circle (further circles stay on the phone, and a moved place keeps them). |
 | `trip <span> <state> #<id>` | A business trip. |
 | `<span> <kind> [attributes] [state] #<id>` | A segment. Kinds: `work`, `travel`, `break`, `private`. |
 | `<date> <HH:MM> note <lang> "<text>" #<id>` | A transcribed note (`de` or `en`). |

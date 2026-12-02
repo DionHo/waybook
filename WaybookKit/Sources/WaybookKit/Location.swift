@@ -112,11 +112,18 @@ public enum Geo {
         distance(p.lat, p.lon, place.latitude, place.longitude)
     }
 
-    /// The place whose circle contains the position (with some slack for GPS noise).
+    /// The place with a circle that contains the position (with some slack for GPS noise);
+    /// of several, the one whose containing circle has the nearest centre, so a small place
+    /// inside a large site still wins there.
     public static func place(at lat: Double, _ lon: Double, in places: [Place], slack: Double = 50) -> Place? {
         places
-            .map { ($0, distance(lat, lon, $0.latitude, $0.longitude)) }
-            .filter { $0.1 <= $0.0.radius + slack }
+            .compactMap { place -> (Place, Double)? in
+                let inside = place.circles
+                    .map { (distance(lat, lon, $0.latitude, $0.longitude), $0.radius) }
+                    .filter { $0.0 <= $0.1 + slack }
+                    .map(\.0)
+                return inside.min().map { (place, $0) }
+            }
             .min { $0.1 < $1.1 }?.0
     }
 }

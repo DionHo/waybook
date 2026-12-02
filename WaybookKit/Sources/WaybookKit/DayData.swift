@@ -53,12 +53,16 @@ public struct DayData: Codable, Equatable, Sendable {
     public var decisions: [String: DayDecision]
     /// "Remember my choice": applies to every weekend/holiday without its own decision.
     public var weekendDefault: WeekendChoice?
+    /// Days that already got their presumed lunch break (`LunchBreak`), so a deleted one stays
+    /// deleted.
+    public var lunchOffered: Set<String>
 
     public init(absences: [String: String] = [:], decisions: [String: DayDecision] = [:],
-                weekendDefault: WeekendChoice? = nil) {
+                weekendDefault: WeekendChoice? = nil, lunchOffered: Set<String> = []) {
         self.absences = absences
         self.decisions = decisions
         self.weekendDefault = weekendDefault
+        self.lunchOffered = lunchOffered
     }
 
     public func absence(_ day: DayKey) -> String? { absences[day.description] }
@@ -80,5 +84,6 @@ public struct DayData: Codable, Equatable, Sendable {
         absences = (try? c.decodeIfPresent([String: String].self, forKey: .absences)) ?? [:]
         decisions = (try? c.decodeIfPresent([String: DayDecision].self, forKey: .decisions)) ?? [:]
         weekendDefault = try? c.decodeIfPresent(WeekendChoice.self, forKey: .weekendDefault)
+        lunchOffered = (try? c.decodeIfPresent(Set<String>.self, forKey: .lunchOffered)) ?? []
     }
 }

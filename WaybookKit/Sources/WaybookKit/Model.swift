@@ -24,11 +24,56 @@ public struct Place: Codable, Identifiable, Hashable, Sendable {
     public var longitude: Double
     /// Metres. Geofences below ~100 m are unreliable on iOS.
     public var radius: Double
+    /// Further circles of the same place, each with its own radius: a large site is better
+    /// covered by several circles than by one huge one. Inside any of them counts as there.
+    public var areas: [PlaceArea]
 
-    public init(id: String, name: String, kind: PlaceKind, latitude: Double, longitude: Double, radius: Double = 150) {
+    public init(id: String, name: String, kind: PlaceKind, latitude: Double, longitude: Double, radius: Double = 150,
+                areas: [PlaceArea] = []) {
         self.id = id
         self.name = name
         self.kind = kind
+        self.latitude = latitude
+        self.longitude = longitude
+        self.radius = radius
+        self.areas = areas
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        kind = try c.decode(PlaceKind.self, forKey: .kind)
+        latitude = try c.decode(Double.self, forKey: .latitude)
+        longitude = try c.decode(Double.self, forKey: .longitude)
+        radius = (try? c.decodeIfPresent(Double.self, forKey: .radius)) ?? 150
+        areas = (try? c.decodeIfPresent([PlaceArea].self, forKey: .areas)) ?? []
+    }
+
+    /// The main circle first, then the further ones.
+    public var circles: [PlaceArea] {
+        [PlaceArea(latitude: latitude, longitude: longitude, radius: radius)] + areas
+    }
+
+    /// Replaces circle `index` of `circles`.
+    public mutating func setCircle(_ index: Int, to circle: PlaceArea) {
+        if index == 0 {
+            latitude = circle.latitude
+            longitude = circle.longitude
+            radius = circle.radius
+        } else if areas.indices.contains(index - 1) {
+            areas[index - 1] = circle
+        }
+    }
+}
+
+/// One circle of a place.
+public struct PlaceArea: Codable, Hashable, Sendable {
+    public var latitude: Double
+    public var longitude: Double
+    public var radius: Double
+
+    public init(latitude: Double, longitude: Double, radius: Double) {
         self.latitude = latitude
         self.longitude = longitude
         self.radius = radius

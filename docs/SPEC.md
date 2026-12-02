@@ -203,7 +203,14 @@ per kind. A past workday with neither work nor an absence is listed in the Inbox
    work: always move to the separate balance"), still overridable per day.
 3. Clip to the window (06:00–22:00). Clipped time goes to the separate balance.
 4. Pick the cap: 10 h, or 14 h on a trip day without own driving.
-5. Ensure the minimum breaks. Only pauses of 15 min or more count (ArbZG § 4).
+5. Ensure the minimum breaks. Only pauses of 15 min or more count (ArbZG § 4). The
+   minimum break can be set in the app (Settings › Breaks, e.g. 40 min); it replaces the
+   first break rule of `policy.yaml`, and no later rule asks for less.
+   A lunch break the geofence can't see (a canteen inside the work site) is **assumed** in
+   the real timeline (0.5.0): on a day with at least 6 h of work, work all through the lunch
+   time (default 12:00, set in the app) plus half an hour either side, and no break or
+   private time from 90 min before to 2 h after, a break of the minimum length is added as a
+   detected entry (`lunch-<day>`) to confirm, change or delete; each day only once.
 6. If active time still exceeds the cap, turn the excess into a **padding break**. It always
    lies inside the day (at the start or end it would only shorten the day and not count as
    a break). Placement:
@@ -287,6 +294,10 @@ policies:
     weekends_and_holidays: ask
 ```
 
+A place on the phone is one or more circles, each with its own radius (0.5.0): a large site
+is covered by several circles, inside any of them counts as there, and moving between
+overlapping circles neither leaves nor enters it. Each circle is one geofence (iOS watches
+20 in all). The work log carries only the first circle.
 `places.yaml` lists places (name, kind, centre, radius or polygon); `topics.yaml` (later)
 an optional label hierarchy. The app validates every file on import and shows errors with
 line numbers.
@@ -333,7 +344,8 @@ Tabs: **Today** (start screen), **Inbox**, **Month**, **Settings**.
   route stays. That is the owner's case: the managed Exchange account's calendars appear in
   the system picker but not to Waybook's EventKit access; the screen lists them as not
   readable instead of dropping them silently.
-- Live Activity on the lock screen while working; Shortcuts actions (start/stop work,
+- Live Activity on the lock screen while working (off by default since 0.5.0; iOS also
+  shows it in the watch's Smart Stack); Shortcuts actions (start/stop work,
   toggle home office for the NFC tag, start trip, dictate); Control Center / Action button.
 
 ### 7.3 PC companion (work PC, Windows and Ubuntu)

@@ -64,6 +64,7 @@ struct SettingsView: View {
             }
             backupSection
             EmployerSettingsSection()
+            BreakSettingsSection()
             workLogSection
             Section {
                 NavigationLink {
@@ -154,15 +155,23 @@ struct SettingsView: View {
     }
 
     private var permissionsSection: some View {
-        Section {
-            LabeledContent("Location") {
-                Text(locationText).foregroundStyle(location.canMonitorInBackground ? .green : .orange)
+        Group {
+            Section {
+                LabeledContent("Location") {
+                    Text(locationText).foregroundStyle(location.canMonitorInBackground ? .green : .orange)
+                }
+                if !location.canMonitorInBackground {
+                    Button("Allow location access") { location.requestPermission() }
+                }
+            } footer: {
+                Text("\"Always\" lets Waybook notice arriving at and leaving your places while it is closed. Your location stays on this iPhone.")
             }
-            if !location.canMonitorInBackground {
-                Button("Allow location access") { location.requestPermission() }
+            Section {
+                Toggle("Live Activity while working", isOn: Binding(get: { model.settings.liveActivity },
+                                                                    set: { model.settings.liveActivity = $0; model.rebuild() }))
+            } footer: {
+                Text("Shows the running entry on the Lock Screen. iOS also puts it into the watch's Smart Stack.")
             }
-        } footer: {
-            Text("\"Always\" lets Waybook notice arriving at and leaving your places while it is closed. Your location stays on this iPhone.")
         }
     }
 
@@ -282,7 +291,7 @@ private struct ImportText: Identifiable {
     var id: Int { text.hashValue }
 }
 
-/// Name, kind, position and radius of a place. "Use my location" or tap the map.
+/// Name, kind and circles of a place. "Use my location" or tap the map.
 struct PlaceEditor: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var location: LocationService
@@ -290,6 +299,8 @@ struct PlaceEditor: View {
     @State private var draft: Place
     @State private var locating = false
     @State private var confirmDelete = false
+    /// The circle that taps, "Use my location" and the radius slider change.
+    @State private var selected = 0
 
     init(place: Place) {
         _draft = State(initialValue: place)
@@ -297,6 +308,24 @@ struct PlaceEditor: View {
 
     private var hasPosition: Bool { draft.latitude != 0 || draft.longitude != 0 }
     private var isFixed: Bool { draft.id == Place.homeID || draft.id == Place.officeID }
+    private var current: Int { min(selected, draft.circles.count - 1) }
+
+    private var radius: Binding<Double> {
+        Binding(get: { draft.circles[current].radius }, set: { value in
+            var circle = draft.circles[current]
+            circle.radius = value
+            draft.setCircle(current, to: circle)
+        })
+    }
+
+    /// Next to the selected circle, touching it; a tap on the map then puts it in place.
+    private func addCircle() {
+        let base = draft.circles[current]
+        let metres = base.radius + 150
+        let east = metres / (111_320 * max(0.1, cos(base.latitude * .pi / 180)))
+        draft.areas.append(PlaceArea(latitude: base.latitude, longitude: base.longitude + east, radius: 150))
+        selected = draft.circles.count - 1
+    }
 
     var body: some View {
         Form {
@@ -311,26 +340,46 @@ struct PlaceEditor: View {
                 }
             }
             Section {
-                PlaceMap(place: $draft)
+                PlaceMap(place: $draft, selected: $selected)
                     .frame(height: 260)
                     .listRowInsets(EdgeInsets())
+                if draft.circles.count > 1 {
+                    Picker("Circle", selection: $selected) {
+                        ForEach(draft.circles.indices, id: \.self) { i in
+                            Text(verbatim: "\(i + 1)").tag(i)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
                 Button(locating ? "Locating…" : "Use my location", systemImage: "location.fill") {
                     locating = true
                     Task {
                         if let loc = await location.currentLocation() {
-                            draft.latitude = loc.coordinate.latitude
-                            draft.longitude = loc.coordinate.longitude
+                            var circle = draft.circles[current]
+                            circle.latitude = loc.coordinate.latitude
+                            circle.longitude = loc.coordinate.longitude
+                            draft.setCircle(current, to: circle)
                         }
                         locating = false
                     }
                 }
                 .disabled(locating)
                 VStack(alignment: .leading) {
-                    Text("Radius \(Int(draft.radius)) m")
-                    Slider(value: $draft.radius, in: 100...500, step: 10)
+                    Text("Radius \(Int(draft.circles[current].radius)) m")
+                    Slider(value: radius, in: 100...1000, step: 10)
+                }
+                if hasPosition {
+                    Button("Add a circle", systemImage: "plus.circle") { addCircle() }
+                }
+                if current > 0 {
+                    Button("Remove this circle", systemImage: "minus.circle", role: .destructive) {
+                        let index = current
+                        draft.areas.remove(at: index - 1)
+                        selected = index - 1
+                    }
                 }
             } footer: {
-                Text("Tap the map to move the place. The map tiles come from Apple; your position is not sent.")
+                Text("Tap the map to move the selected circle. A large site can have several circles, each with its own radius; inside any of them counts as being there. iOS watches 20 circles for all places together. The map tiles come from Apple; your position is not sent.")
             }
             if model.places.contains(where: { $0.id == draft.id }) && !isFixed {
                 Section {

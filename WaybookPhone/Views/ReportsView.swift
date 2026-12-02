@@ -151,3 +151,45 @@ struct EmployerSettingsSection: View {
         return "policy.yaml"
     }
 }
+
+/// The minimum break (over policy.yaml) and the presumed lunch break (SPEC 6.2).
+struct BreakSettingsSection: View {
+    @EnvironmentObject private var model: AppModel
+
+    private var minutes: Int { Int(model.minimumBreak(on: model.today) / 60) }
+
+    private var lunchTime: Binding<Date> {
+        Binding(get: {
+            let m = model.settings.lunchStart
+            return Calendar.current.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: Date()) ?? Date()
+        }, set: { date in
+            let c = Calendar.current.dateComponents([.hour, .minute], from: date)
+            model.settings.lunchStart = (c.hour ?? 12) * 60 + (c.minute ?? 0)
+            model.updatePresumedLunches()
+        })
+    }
+
+    var body: some View {
+        Section {
+            Stepper(value: Binding(get: { minutes }, set: { model.setMinimumBreak($0) }), in: 15...90, step: 5) {
+                LabeledContent {
+                    Text("\(Int(minutes)) min")
+                } label: {
+                    Text("Minimum break")
+                }
+            }
+            if model.settings.minBreakMinutes != nil {
+                Button("Use the value from policy.yaml", systemImage: "arrow.uturn.backward") { model.setMinimumBreak(nil) }
+            }
+            Toggle("Assume a lunch break", isOn: Binding(get: { model.settings.presumeLunch },
+                                                         set: { model.settings.presumeLunch = $0; model.rebuild() }))
+            if model.settings.presumeLunch {
+                DatePicker("Lunch at", selection: lunchTime, displayedComponents: .hourAndMinute)
+            }
+        } header: {
+            Text("Breaks")
+        } footer: {
+            Text("The minimum break counts from 6 h of work and replaces the first break rule of policy.yaml. On a day with at least 6 h of work and no recorded break, Waybook assumes a lunch break of that length; it stays dashed until you confirm it (swipe right), change or delete it.")
+        }
+    }
+}
