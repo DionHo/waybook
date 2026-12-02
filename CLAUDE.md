@@ -199,15 +199,13 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   `claude/…` branch; merge to `main` only when asked. Fast-forward when the branch head is
   a `[skip ci]` screenshot commit, so `main` doesn't take screenshots of its own and diverge.
 - Latest TestFlight upload: build 2612020941 (0.4.6, the first one allowed for external
-  testers; Xcode 27.2 / iOS 27.2 SDK). Its external hand-off (run 46853371861) stopped
-  because the app's TestFlight Test Information was still empty; after the owner fills it in,
-  `[testflight-handover]` hands it over without a new upload. Status on 2026-12-02 after the
-  owner said the Test Information was filled in: App Store Connect returned no beta app
-  localization, an empty review contact and only the internal group (no external group) for
-  io.github.dionho.waybook; 0.4.6 is READY_FOR_BETA_SUBMISSION, older builds
-  NOT_APPLICABLE. Maybe it was entered for the other app (wristmeter) or not saved. The owner
-  then checked it and asked for the hand-over again (second `[testflight-handover]`). Before: 2611300556 (0.4.5), 2611300515 (0.4.4, the watch fix),
-  2611290534 (0.4.3). An earlier 0.4.4 range calendar was reverted and its upload cancelled.
+  testers; Xcode 27.2 / iOS 27.2 SDK). Handed to the external group on 2026-12-02 with
+  `[testflight-handover]` (the first tries found the Test Information unsaved, then the
+  API's "What to Test" field turned out to be `whatsNew`); state WAITING_FOR_BETA_REVIEW.
+  The external group had 0 testers then: the owner adds the tester (or a public link).
+  Before: 2611300556 (0.4.5), 2611300515 (0.4.4, the watch fix), 2611290534 (0.4.3); those
+  are internal-only for good. An earlier 0.4.4 range calendar was reverted and its upload
+  cancelled.
 - 0.4.4 (2026-11-30): the watch hung, vanished at launch and always said the phone was away.
   Cause: the first track transfer asks `Store.track(from: .distantPast …)`, which walked every
   day since year 1 (740 000 file lookups, ~6 s and 60 MB even on a server core; watchdog or
