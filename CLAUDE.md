@@ -194,8 +194,9 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   over WebDAV as a presentation source (4c; the owner chose WebDAV over the Photos API).
   To verify: EXIF from partial HEIC headers, @eaDir thumbnails over Synology WebDAV, RAW
   export, the time-off flow and away recording on real days off.
-- `main` was fast-forwarded to the branch on 2026-11-29 (at the owner's request, last at
-  02a84c7), so the TestFlight workflow's manual button works now. Keep developing on the
+- `main` is fast-forwarded to the branch at the owner's request (2026-11-29, last on
+  2026-12-02 with 0.4.6, external testers and the hand-over job), so the TestFlight
+  workflow's manual button, with its "external" option, works. Keep developing on the
   `claude/…` branch; merge to `main` only when asked. Fast-forward when the branch head is
   a `[skip ci]` screenshot commit, so `main` doesn't take screenshots of its own and diverge.
 - Latest TestFlight upload: build 2612020941 (0.4.6, the first one allowed for external
