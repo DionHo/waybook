@@ -88,8 +88,10 @@ def check_test_information(app):
               and (l["attributes"].get("feedbackEmail") or "").strip()]
     try:
         detail = call("GET", f"/apps/{app}/betaAppReviewDetail")["data"]["attributes"]
-    except ApiError:
-        detail = {}
+    except ApiError as e:
+        # Not silently "empty": a refused read would look like missing contact details.
+        fail(f"Could not read the Beta App Review details ({e}).")
+    print(f"test information: {len(locs)} language(s), {len(filled)} with description and feedback email")
     missing = [] if filled else ["Beta App Description", "Feedback Email"]
     for field, label in [("contactFirstName", "contact first name"), ("contactLastName", "contact last name"),
                          ("contactPhone", "contact phone"), ("contactEmail", "contact email")]:
@@ -98,7 +100,7 @@ def check_test_information(app):
     if missing:
         fail("Test Information is incomplete (" + ", ".join(missing) + "). Fill it in once under "
              + SETUP + " and run again; the build itself is uploaded and can also be added by hand.")
-    print(f"test information: complete ({len(locs)} language(s))")
+    print("test information: complete")
     return [l["attributes"]["locale"] for l in locs]
 
 
