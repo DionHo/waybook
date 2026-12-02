@@ -92,3 +92,24 @@ for g in groups:
         if usage is not None:
             ids = [a.get("attributes", {}).get("bundleId") for a in usage.get("data", [])]
             print(f"      has access to this app: {BUNDLE_ID in ids}")
+
+# What external testing needs (docs/DEPLOYMENT.md, 6a): only whether each field is filled.
+print("\nTest Information (filled yes/no):")
+locs = get(f"/v1/apps/{app['id']}/betaAppLocalizations", {"limit": "50"}, fatal=False)
+if locs is None:
+    print("  beta app localizations: could not be read")
+else:
+    if not locs["data"]:
+        print("  beta app localizations: none")
+    for l in locs["data"]:
+        a = l["attributes"]
+        print(f"  {a.get('locale')}: description={bool((a.get('description') or '').strip())} "
+              f"feedback email={bool((a.get('feedbackEmail') or '').strip())} "
+              f"privacy URL={bool((a.get('privacyPolicyUrl') or '').strip())}")
+detail = get(f"/v1/apps/{app['id']}/betaAppReviewDetail", fatal=False)
+if detail is None:
+    print("  review details: could not be read")
+else:
+    a = detail["data"]["attributes"]
+    filled = {k: bool((a.get(k) or "").strip()) for k in ("contactFirstName", "contactLastName", "contactPhone", "contactEmail")}
+    print(f"  review contact: {filled} sign-in required={a.get('demoAccountRequired')}")

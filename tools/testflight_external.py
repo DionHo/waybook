@@ -5,7 +5,7 @@ TestFlight App Review. The first build of a version is reviewed (usually within 
 later builds of the same version often pass straight away.
 
 Environment: APPSTORE_KEY_ID, APPSTORE_ISSUER_ID, APPSTORE_PRIVATE_KEY (as for
-asc_status.py), BUILD_NUMBER (the upload's CFBundleVersion); optional APP_BUNDLE_ID,
+asc_status.py); optional BUILD_NUMBER (the upload's CFBundleVersion, else the newest build), APP_BUNDLE_ID,
 TESTFLIGHT_GROUP (the external group's name, needed only when there are several) and
 WHAT_TO_TEST. Needs `pip install pyjwt cryptography`.
 
@@ -121,6 +121,14 @@ def external_group(app):
     return external[0]["id"]
 
 
+def newest_build(app):
+    data = call("GET", "/builds", {"filter[app]": app, "sort": "-uploadedDate", "limit": "1",
+                                   "fields[builds]": "version"})["data"]
+    if not data:
+        fail("The app has no builds yet.")
+    return data[0]["attributes"]["version"]
+
+
 def wait_for_build(app, number):
     deadline = time.time() + WAIT_MINUTES * 60
     last = None
@@ -192,12 +200,13 @@ def submit_for_review(build):
 
 def main():
     number = (os.environ.get("BUILD_NUMBER") or "").strip()
-    if not number:
-        fail("BUILD_NUMBER is empty.")
     try:
         app = find_app()
         locales = check_test_information(app)
         group = external_group(app)
+        if not number:
+            number = newest_build(app)
+            print(f"newest build: {number}")
         build = wait_for_build(app, number)
         set_what_to_test(build, locales)
         add_to_group(group, build)
