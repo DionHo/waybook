@@ -28,3 +28,21 @@ jobs:
           pip install --quiet pyjwt cryptography
           python3 tools/asc_status.py | tee status.txt
           { echo '```'; cat status.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  # Crash reports testers shared from TestFlight, encrypted to tools/crash_key.pem (the logs
+  # are public). Push a commit whose message contains "[asc-crashes]".
+  crashes:
+    name: TestFlight crash reports
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[asc-crashes]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch crash reports
+        env:
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_PRIVATE_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+          APP_BUNDLE_ID: ${{ vars.APP_BUNDLE_ID }}
+        run: |
+          pip install --quiet pyjwt cryptography
+          python3 tools/asc_crashes.py
