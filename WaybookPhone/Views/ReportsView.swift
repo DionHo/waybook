@@ -120,6 +120,11 @@ struct EmployerSettingsSection: View {
                     .foregroundStyle(.red)
             }
             NavigationLink {
+                PolicyFormView()
+            } label: {
+                Label("Edit rules", systemImage: "slider.horizontal.3")
+            }
+            NavigationLink {
                 PolicyEditorView()
             } label: {
                 Label("Edit policy.yaml", systemImage: "pencil")

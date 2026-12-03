@@ -299,7 +299,9 @@ is covered by several circles, inside any of them counts as there, and moving be
 overlapping circles neither leaves nor enters it. Each circle is one geofence (iOS watches
 20 in all). The work log carries only the first circle.
 `places.yaml` lists places (name, kind, centre, radius or polygon); `topics.yaml` (later)
-an optional label hierarchy. `policy.yaml` can also be edited in the app (0.6.0): a text editor checks it while typing,
+an optional label hierarchy. `policy.yaml` can also be edited in the app (0.6.0), as a form (every rule, versions by
+`valid_from`, absence kinds; `PolicyWriter` writes the file anew in the template's layout,
+so comments added by hand are not kept) or as text: the text editor checks it while typing,
 saves only without problems, and writes it back to `Waybook/config`; until the folder has
 it, the folder's older copy doesn't replace the edit. The app validates every file on import and shows errors with
 line numbers.

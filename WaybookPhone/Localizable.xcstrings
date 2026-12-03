@@ -361,6 +361,16 @@
         }
       }
     },
+    "Add a kind": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Art hinzufügen"
+          }
+        }
+      }
+    },
     "Add a past holiday": {
       "localizations": {
         "de": {
@@ -377,6 +387,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ort hinzufügen"
+          }
+        }
+      }
+    },
+    "Add a rule": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regel hinzufügen"
           }
         }
       }
@@ -417,6 +437,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adresse"
+          }
+        }
+      }
+    },
+    "After the longest real break": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach der längsten echten Pause"
+          }
+        }
+      }
+    },
+    "Against you": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu deinen Ungunsten"
           }
         }
       }
@@ -527,6 +567,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ankommen an und Verlassen von Arbeitsorten startet und beendet die Arbeitszeit automatisch."
+          }
+        }
+      }
+    },
+    "As passenger with a factor": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Beifahrer mit Faktor"
           }
         }
       }
@@ -651,12 +701,32 @@
         }
       }
     },
+    "Balances": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konten"
+          }
+        }
+      }
+    },
     "Balances from": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Konten ab"
+          }
+        }
+      }
+    },
+    "Before the return journey": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor der Rückfahrt"
           }
         }
       }
@@ -1101,6 +1171,26 @@
         }
       }
     },
+    "Counts as the day's target": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zählt als Tagessoll"
+          }
+        }
+      }
+    },
+    "Counts fully": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zählt voll"
+          }
+        }
+      }
+    },
     "Create": {
       "localizations": {
         "de": {
@@ -1201,6 +1291,16 @@
         }
       }
     },
+    "Daily limit": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tagesgrenze"
+          }
+        }
+      }
+    },
     "Dashed entries were detected automatically. Swipe right to confirm, or tap to correct.": {
       "localizations": {
         "de": {
@@ -1267,6 +1367,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tag {n}"
+          }
+        }
+      }
+    },
+    "Days keep their kind's id, so a renamed kind stays on them; a deleted one still shows on the days that have it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tage behalten die Kennung ihrer Art, eine umbenannte Art bleibt also an ihnen; eine gelöschte erscheint weiter an den Tagen, die sie haben."
           }
         }
       }
@@ -1407,6 +1517,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ort löschen"
+          }
+        }
+      }
+    },
+    "Delete these rules": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Regeln löschen"
+          }
+        }
+      }
+    },
+    "Delete these rules?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Regeln löschen?"
           }
         }
       }
@@ -1571,6 +1701,16 @@
         }
       }
     },
+    "Direction": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richtung"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "de": {
@@ -1647,6 +1787,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "policy.yaml bearbeiten"
+          }
+        }
+      }
+    },
+    "Edit rules": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regeln bearbeiten"
           }
         }
       }
@@ -1941,6 +2091,16 @@
         }
       }
     },
+    "From %@ h of work": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ab %@ Std. Arbeit"
+          }
+        }
+      }
+    },
     "From the separate balance": {
       "localizations": {
         "de": {
@@ -2141,6 +2301,46 @@
         }
       }
     },
+    "In the middle of the longest work stretch": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitten im längsten Arbeitsblock"
+          }
+        }
+      }
+    },
+    "In this order": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In dieser Reihenfolge"
+          }
+        }
+      }
+    },
+    "In total at least this much break once the day's work exceeds the time. Settings › Breaks can replace the first rule.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insgesamt mindestens so viel Pause, sobald die Arbeit des Tages die Zeit überschreitet. Einstellungen › Pausen kann die erste Regel ersetzen."
+          }
+        }
+      }
+    },
+    "In your favour": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu deinen Gunsten"
+          }
+        }
+      }
+    },
     "Inbox": {
       "localizations": {
         "de": {
@@ -2161,6 +2361,16 @@
         }
       }
     },
+    "Keep out of calendar meetings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Kalenderterminen heraushalten"
+          }
+        }
+      }
+    },
     "Keep running": {
       "localizations": {
         "de": {
@@ -2177,6 +2387,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Art"
+          }
+        }
+      }
+    },
+    "Kinds of absence": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abwesenheitsarten"
           }
         }
       }
@@ -2511,12 +2731,52 @@
         }
       }
     },
+    "Nationwide only": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur bundesweite"
+          }
+        }
+      }
+    },
+    "Nearest": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum nächsten Schritt"
+          }
+        }
+      }
+    },
+    "Never": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie"
+          }
+        }
+      }
+    },
     "New entry": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Neuer Eintrag"
+          }
+        }
+      }
+    },
+    "New kind": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Art"
           }
         }
       }
@@ -2531,12 +2791,32 @@
         }
       }
     },
+    "New rules from a date": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Regeln ab einem Datum"
+          }
+        }
+      }
+    },
     "Next day": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Nächster Tag"
+          }
+        }
+      }
+    },
+    "Night rest": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachtruhe"
           }
         }
       }
@@ -2651,6 +2931,26 @@
         }
       }
     },
+    "Normal hours from": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normale Arbeitszeit ab"
+          }
+        }
+      }
+    },
+    "Normal hours until": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normale Arbeitszeit bis"
+          }
+        }
+      }
+    },
     "Not a place": {
       "localizations": {
         "de": {
@@ -2747,6 +3047,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Heute nicht"
+          }
+        }
+      }
+    },
+    "Not used": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht verwendet"
           }
         }
       }
@@ -2891,6 +3201,16 @@
         }
       }
     },
+    "On any workday": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An jedem Arbeitstag"
+          }
+        }
+      }
+    },
     "On holiday %@ · day %lld": {
       "localizations": {
         "de": {
@@ -2901,12 +3221,32 @@
         }
       }
     },
+    "On home-office days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An Home-Office-Tagen"
+          }
+        }
+      }
+    },
     "On the way": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Unterwegs"
+          }
+        }
+      }
+    },
+    "On trips without own driving": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Reisen ohne eigenes Fahren"
           }
         }
       }
@@ -2927,6 +3267,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nur %1$@ Std. Ruhe seit dem Vortag (mindestens %2$@ Std.)."
+          }
+        }
+      }
+    },
+    "Only within normal hours": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur in der normalen Arbeitszeit"
           }
         }
       }
@@ -3011,6 +3361,16 @@
         }
       }
     },
+    "Overtime at the start": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überstunden zu Beginn"
+          }
+        }
+      }
+    },
     "Overtime balance at the end": {
       "localizations": {
         "de": {
@@ -3057,6 +3417,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mitfahrer"
+          }
+        }
+      }
+    },
+    "Passenger counts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beifahrer zählt"
           }
         }
       }
@@ -3321,12 +3691,32 @@
         }
       }
     },
+    "Problems": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probleme"
+          }
+        }
+      }
+    },
     "Proposal: take %@ h on %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Vorschlag: %1$@ Std. am %2$@ entnehmen"
+          }
+        }
+      }
+    },
+    "Public holidays": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feiertage"
           }
         }
       }
@@ -3441,6 +3831,16 @@
         }
       }
     },
+    "Region": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Region"
+          }
+        }
+      }
+    },
     "Remark": {
       "localizations": {
         "de": {
@@ -3531,12 +3931,32 @@
         }
       }
     },
+    "Reported from": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemeldet ab"
+          }
+        }
+      }
+    },
     "Reported is the employer version. Target and overtime count finished days; vacation and sick days are already taken off the target.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Gemeldet ist die Arbeitgeberfassung. Soll und Überstunden zählen abgeschlossene Tage; Urlaubs- und Krankheitstage sind schon vom Soll abgezogen."
+          }
+        }
+      }
+    },
+    "Reported until": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemeldet bis"
           }
         }
       }
@@ -3591,12 +4011,32 @@
         }
       }
     },
+    "Rounding": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rundung"
+          }
+        }
+      }
+    },
     "Rules": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Regeln"
+          }
+        }
+      }
+    },
+    "Rules from": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regeln ab"
           }
         }
       }
@@ -3667,6 +4107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auf diesem iPhone gespeichert."
+          }
+        }
+      }
+    },
+    "Saving writes policy.yaml anew in Waybook's layout, with its own comments; comments you added to the file are not kept.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speichern schreibt policy.yaml neu im Aufbau von Waybook, mit dessen Kommentaren; eigene Kommentare in der Datei bleiben nicht erhalten."
           }
         }
       }
@@ -4011,6 +4461,16 @@
         }
       }
     },
+    "Step": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt"
+          }
+        }
+      }
+    },
     "Stop": {
       "localizations": {
         "de": {
@@ -4101,6 +4561,16 @@
         }
       }
     },
+    "Take hours out": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stunden abbauen"
+          }
+        }
+      }
+    },
     "Take hours out of the separate balance": {
       "localizations": {
         "de": {
@@ -4167,6 +4637,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Soll"
+          }
+        }
+      }
+    },
+    "Target per week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soll pro Woche"
           }
         }
       }
@@ -4357,6 +4837,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Datei konnte nicht als Text gelesen werden."
+          }
+        }
+      }
+    },
+    "The first that fits wins; what's left goes at the end of the day.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die erste passende Stelle gewinnt; was übrig bleibt, kommt ans Tagesende."
           }
         }
       }
@@ -4611,6 +5101,16 @@
         }
       }
     },
+    "Time outside the window is never reported; above the daily limit, work becomes a policy break.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeit außerhalb des Fensters wird nie gemeldet; über der Tagesgrenze wird Arbeit zur Regelpause."
+          }
+        }
+      }
+    },
     "Title": {
       "localizations": {
         "de": {
@@ -4747,6 +5247,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reise"
+          }
+        }
+      }
+    },
+    "Travel time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reisezeit"
           }
         }
       }
@@ -5001,6 +5511,16 @@
         }
       }
     },
+    "Valid from": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gültig ab"
+          }
+        }
+      }
+    },
     "Version": {
       "localizations": {
         "de": {
@@ -5171,12 +5691,32 @@
         }
       }
     },
+    "When the company rules change from a date (e.g. a new weekly target), add new rules from that date; the days before keep the old ones.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändern sich die Firmenregeln ab einem Datum (z. B. ein neues Wochensoll), neue Regeln ab diesem Datum anlegen; die Tage davor behalten die alten."
+          }
+        }
+      }
+    },
     "When you open Waybook on the 1st or later, both reports of last month are created and saved in Waybook/reports in your backup folder. If the month still has open items, the Inbox asks first.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Wenn du Waybook am 1. oder später öffnest, werden beide Berichte des Vormonats erstellt und in Waybook/reports in deinem Backup-Ordner gespeichert. Hat der Monat noch offene Punkte, fragt erst der Eingang."
+          }
+        }
+      }
+    },
+    "Where it goes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo sie hinkommt"
           }
         }
       }
@@ -5327,6 +5867,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bei der Arbeit"
+          }
+        }
+      }
+    },
+    "Working day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arbeitstag"
           }
         }
       }
@@ -5667,6 +6217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "policy.yaml vom %@"
+          }
+        }
+      }
+    },
+    "policy.yaml has problems; the form shows what could be read, and saving rewrites the file.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "policy.yaml hat Probleme; das Formular zeigt, was lesbar war, und Speichern schreibt die Datei neu."
           }
         }
       }

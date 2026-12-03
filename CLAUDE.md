@@ -165,6 +165,10 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   policy.yaml via `PolicySet.withMinimumBreak` in `loadLocalPolicy`. The Live Activity only
   runs with `settings.liveActivity` (off). The transcriber holds the recognizer and task
   while it runs and times out; it no longer needs the app exactly "active".
+- Rules form (0.6.0): `PolicyFormView` (Employer version › Edit rules) edits a `PolicySet`
+  parsed from the raw file (not `model.policies`, which carries the minimum-break override)
+  and saves `PolicyWriter.write(set)` (Kit; round-trip tested: parse(write(x)) == x) through
+  `savePolicy`, after checking the written text parses without issues.
 - policy.yaml editor (0.6.0): `PolicyEditorView` (Employer version › Edit policy.yaml) parses
   while typing (`PolicySet.parse`), saves only without issues via `AppModel.savePolicy`:
   local copy, then `BackupService.writePolicy` to `Waybook/config`; `settings.policyUploadPending`
@@ -214,8 +218,8 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   workflow's manual button, with its "external" option, works. Keep developing on the
   `claude/…` branch; merge to `main` only when asked. Fast-forward when the branch head is
   a `[skip ci]` screenshot commit, so `main` doesn't take screenshots of its own and diverge.
-- Latest TestFlight upload: build 2612030356, version 0.6.0 (2026-12-03): policy.yaml editor
-  in the app, at the owner's request; internal only so far.
+- 0.6.0 (2026-12-03): policy.yaml text editor (build 2612030356), then the rules form next
+  to it, both at the owner's request; internal only so far.
 - Build 2612030237, version 0.5.1 (2026-12-03, at the owner's
   request a bugfix version: the code of build 2612030218); in the external group and
   submitted for TestFlight review with `[testflight-external]`.
