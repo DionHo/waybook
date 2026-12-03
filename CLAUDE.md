@@ -253,6 +253,12 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   note view set the category but never activated the session and swallowed every error):
   `RecordingPlayer` in NotesViews activates `.playback`/`.spokenAudio` and shows a failure.
   Later builds of 0.5.0 keep the version so the external group needn't be reviewed again.
+  2026-12-03 (owner's backup): the presumed lunch break was confirmed after the work entry
+  had been confirmed, and user segments didn't cut each other, so work and break overlapped
+  (8:33 work, +0:33 "not reported"). Now a user break/private segment cuts the user's own
+  work/travel in `Timeline(derived:overrides:)`, and `materializeIfPiece` copies the visible
+  piece, not the whole override. The Today week line used `weeklyTarget`; now
+  `weekTarget(containing:)` (day targets less absence credits, as the month view does).
 - 2026-12-02: the owner has an external tester; DEPLOYMENT.md step 6a describes the one-time
   Test Information and external group, `docs/PRIVACY.md` is there for the privacy URL field.
   0.4.6 = the calendar "not readable" list plus the first build allowed for external testing.

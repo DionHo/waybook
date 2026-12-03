@@ -32,6 +32,15 @@ extension AppModel {
         policyIssues = parsed.1
     }
 
+    /// What the week of `date` asks for: each day's target less what an absence (vacation,
+    /// release day) credits; public holidays and weekends have no target.
+    func weekTarget(containing date: Date) -> TimeInterval {
+        calendar.days(in: calendar.weekInterval(containing: date)).map { day in
+            let d = employerDay(day)
+            return max(0, d.target - d.credited)
+        }.reduce(0, +)
+    }
+
     /// The first break rule's minimum (usually after 6 h): also the presumed lunch break.
     func minimumBreak(on day: DayKey) -> TimeInterval {
         policy(on: day).breaks.min { $0.after < $1.after }?.min ?? 30 * 60

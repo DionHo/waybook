@@ -123,7 +123,8 @@ extension Overrides {
         deleted.insert(id)
     }
 
-    /// A piece ("s123.1") exists only because an override cut its derived segment. Before
+    /// A piece ("s123.1") exists only because an override cut its segment (derived, or the
+    /// user's own work cut by their break). Before
     /// changing one piece, every piece of that segment becomes an override of its own and
     /// the derived original is retired, so the next rebuild can't bring the change back.
     /// Returns the id under which `id` lives from now on (the first piece moves to "s123.0"
@@ -136,7 +137,8 @@ extension Overrides {
         for piece in pieces {
             let target = newID(piece.id)
             if segments[target] == nil {
-                var copy = segments[piece.id] ?? piece
+                // The visible piece, not the whole override it was cut from.
+                var copy = piece
                 copy.id = target
                 segments[target] = copy
             }

@@ -33,8 +33,16 @@ public struct Timeline: Equatable, Sendable {
 
     public init(derived: DerivedTimeline, overrides: Overrides) {
         let user = overrides.segments.values.filter { !overrides.deleted.contains($0.id) }
+        // A break or private time the user added cuts their own work and travel too, e.g. a
+        // lunch break inside a work entry they had already confirmed; otherwise both would
+        // count and the time twice.
+        let pauses = user.filter { !$0.kind.isActive }
+        let pauseCuts = pauses.map { ($0.start, $0.end ?? .distantFuture) }
+        var result = pauses
+        for seg in user where seg.kind.isActive {
+            result.append(contentsOf: Timeline.subtract(seg, cuts: pauseCuts))
+        }
         let cuts = user.map { ($0.start, $0.end ?? .distantFuture) }
-        var result = Array(user)
         for seg in derived.segments where overrides.segments[seg.id] == nil && !overrides.deleted.contains(seg.id) {
             result.append(contentsOf: Timeline.subtract(seg, cuts: cuts))
         }

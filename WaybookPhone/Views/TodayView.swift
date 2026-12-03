@@ -56,7 +56,7 @@ struct TodayView: View {
                 TotalTile(title: "Travel", value: totals.travel, color: SegmentKind.travel.color)
                 TotalTile(title: "Break", value: totals.breaks, color: SegmentKind.break.color)
             }
-            Text("Week \(Fmt.duration(week.active)) of \(Fmt.duration(model.policy(on: model.today).weeklyTarget)) h")
+            Text("Week \(Fmt.duration(week.active)) of \(Fmt.duration(model.weekTarget(containing: model.now))) h")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
