@@ -233,7 +233,9 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   the tap's handler. Phone and watch delegates now use the completion-handler forms and call
   back on the main queue. Keep it that way for every UIKit/WatchKit delegate with a
   completion handler.
-- Latest TestFlight upload: build 2612030716, version 0.6.0 (2026-12-03): the rules form
+- Latest TestFlight upload: build 2612031134, version 0.6.1 (2026-12-03, the notification
+  crash fix), handed to the external group with `[testflight-handover]`. Before: build
+  2612030716, version 0.6.0 (2026-12-03): the rules form
   saves in place keeping comments (`PolicyPatcher`); before: 2612030555 (rules form),
   2612030356 (text editor), all at the owner's request; 2612030716 is in the external group
   and submitted for TestFlight review (`[testflight-handover]`, 2026-12-03).
