@@ -224,7 +224,8 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   a `[skip ci]` screenshot commit, so `main` doesn't take screenshots of its own and diverge.
 - Latest TestFlight upload: build 2612030716, version 0.6.0 (2026-12-03): the rules form
   saves in place keeping comments (`PolicyPatcher`); before: 2612030555 (rules form),
-  2612030356 (text editor), all at the owner's request; internal only so far.
+  2612030356 (text editor), all at the owner's request; the owner asked to hand 2612030716
+  to the external group (`[testflight-handover]`, 2026-12-03).
 - Build 2612030237, version 0.5.1 (2026-12-03, at the owner's
   request a bugfix version: the code of build 2612030218); in the external group and
   submitted for TestFlight review with `[testflight-external]`.
