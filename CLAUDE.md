@@ -210,7 +210,8 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   workflow's manual button, with its "external" option, works. Keep developing on the
   `claude/…` branch; merge to `main` only when asked. Fast-forward when the branch head is
   a `[skip ci]` screenshot commit, so `main` doesn't take screenshots of its own and diverge.
-- Latest TestFlight upload: build 2612021800 (0.5.0, recording playback fix); in the external
+- Latest TestFlight upload: build 2612030218 (0.5.0, breaks cut confirmed work, week target
+  without days off; internal). Before: build 2612021800 (0.5.0, recording playback fix); in the external
   group and submitted for TestFlight review on 2026-12-02 (the first submission was refused
   with ANOTHER_BUILD_IN_REVIEW while 2612021723 was still in review; the re-run four hours
   later went through).
