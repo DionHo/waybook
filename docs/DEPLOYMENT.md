@@ -179,8 +179,9 @@ Geräten, zu dir kommt nichts außer dem Feedback, das sie in TestFlight abschic
    06:00–22:00, 10/14 Std., Pausen, Niedersachsen, Konten ab 30.11.2026 mit +14 Std.). Am PC
    bearbeiten oder direkt in der App: *Employer version › Edit rules* als Formular (Wochensoll,
    Arbeitstage, Feiertage, Zeitfenster, Pausenregeln, Reisezeit, Rundung, Konten,
-   Abwesenheitsarten; schreibt die Datei im Aufbau der Vorlage neu, eigene Kommentare gehen
-   dabei verloren) oder *Edit policy.yaml* als Text (prüft beim
+   Abwesenheitsarten; ändert nur die Zeilen geänderter Werte, Kommentare und Aufbau bleiben;
+   nur bei ungewöhnlichem Aufbau fragt es, ob es die Datei neu schreiben darf) oder *Edit
+   policy.yaml* als Text (prüft beim
    Tippen, speichert nur fehlerfrei und schreibt die Datei auch in den Ordner zurück; ist der
    Ordner gerade nicht erreichbar, folgt das beim nächsten Öffnen der App). Das iPhone liest
    sie beim nächsten Öffnen der App, Fehler stehen mit

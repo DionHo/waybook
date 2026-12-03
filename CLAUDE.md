@@ -167,8 +167,12 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   while it runs and times out; it no longer needs the app exactly "active".
 - Rules form (0.6.0): `PolicyFormView` (Employer version › Edit rules) edits a `PolicySet`
   parsed from the raw file (not `model.policies`, which carries the minimum-break override)
-  and saves `PolicyWriter.write(set)` (Kit; round-trip tested: parse(write(x)) == x) through
-  `savePolicy`, after checking the written text parses without issues.
+  and saves through `savePolicy`: in place with `PolicyPatcher.patch(text, to:)` (Kit, a
+  line-based round-trip editor: rewrites only changed values' lines keeping trailing
+  comments, inserts missing keys, matches versions/absence kinds to their lines; nil unless
+  the result parses back to exactly the new set), else after asking with
+  `PolicyWriter.write(set)` (template layout; parse(write(x)) == x). `PolicySet.parse`
+  accepts CRLF files.
 - policy.yaml editor (0.6.0): `PolicyEditorView` (Employer version › Edit policy.yaml) parses
   while typing (`PolicySet.parse`), saves only without issues via `AppModel.savePolicy`:
   local copy, then `BackupService.writePolicy` to `Waybook/config`; `settings.policyUploadPending`

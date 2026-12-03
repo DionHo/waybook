@@ -300,8 +300,12 @@ overlapping circles neither leaves nor enters it. Each circle is one geofence (i
 20 in all). The work log carries only the first circle.
 `places.yaml` lists places (name, kind, centre, radius or polygon); `topics.yaml` (later)
 an optional label hierarchy. `policy.yaml` can also be edited in the app (0.6.0), as a form (every rule, versions by
-`valid_from`, absence kinds; `PolicyWriter` writes the file anew in the template's layout,
-so comments added by hand are not kept) or as text: the text editor checks it while typing,
+`valid_from`, absence kinds) or as text. The form changes the file in place like a
+round-trip YAML editor (`PolicyPatcher`): only the lines of changed values are rewritten,
+each keeping its comment; missing keys are added to their block; the result must read back
+as exactly the edited rules. Where that can't be done (an unusual layout, or problems in the
+file) it asks before writing the file anew (`PolicyWriter`, template layout, no own
+comments). Files with Windows line ends are read too. The text editor checks it while typing,
 saves only without problems, and writes it back to `Waybook/config`; until the folder has
 it, the folder's older copy doesn't replace the edit. The app validates every file on import and shows errors with
 line numbers.

@@ -14,6 +14,8 @@ struct PolicyFormView: View {
     @State private var version = 0
     @State private var saving = false
     @State private var confirmDelete = false
+    /// The file written anew, when it can't be changed in place; saved after asking.
+    @State private var rewrite: String?
 
     var body: some View {
         Form {
@@ -47,7 +49,7 @@ struct PolicyFormView: View {
                     }
                 }
             } footer: {
-                Text("Saving writes policy.yaml anew in Waybook's layout, with its own comments; comments you added to the file are not kept.")
+                Text("Saving changes only the lines of the values you changed; your comments and the layout of the file stay.")
             }
         }
         .navigationTitle("Rules")
@@ -59,6 +61,16 @@ struct PolicyFormView: View {
             }
         }
         .onAppear(perform: load)
+        .confirmationDialog("Write policy.yaml anew?", isPresented: Binding(get: { rewrite != nil },
+                                                                            set: { if !$0 { rewrite = nil } }),
+                            titleVisibility: .visible) {
+            Button("Write anew", role: .destructive) {
+                if let text = rewrite { store(text) }
+                rewrite = nil
+            }
+        } message: {
+            Text("Waybook can't change this file in place (its layout is unusual or it has problems). Saving writes it anew in Waybook's layout; comments in it are not kept.")
+        }
         .confirmationDialog("Delete these rules?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
                 draft.policies.remove(at: version)
@@ -114,13 +126,23 @@ struct PolicyFormView: View {
         version = draft.policies.count - 1
     }
 
-    /// Checked by reading the written file back: what can't be read isn't saved.
+    /// In place where possible (only changed lines, comments kept; `PolicyPatcher` reads its
+    /// result back); otherwise written anew after asking. What can't be read isn't saved.
     private func save() {
         var set = draft
         set.policies.sort { $0.validFrom < $1.validFrom }
+        if let patched = PolicyPatcher.patch(model.policyText, to: set) {
+            problems = []
+            store(patched)
+            return
+        }
         let text = PolicyWriter.write(set)
         problems = PolicySet.parse(text).1
         guard problems.isEmpty else { return }
+        rewrite = text
+    }
+
+    private func store(_ text: String) {
         saving = true
         Task {
             await model.savePolicy(text)

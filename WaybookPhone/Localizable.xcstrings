@@ -4111,12 +4111,12 @@
         }
       }
     },
-    "Saving writes policy.yaml anew in Waybook's layout, with its own comments; comments you added to the file are not kept.": {
+    "Saving changes only the lines of the values you changed; your comments and the layout of the file stay.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Speichern schreibt policy.yaml neu im Aufbau von Waybook, mit dessen Kommentaren; eigene Kommentare in der Datei bleiben nicht erhalten."
+            "value": "Speichern ändert nur die Zeilen der geänderten Werte; deine Kommentare und der Aufbau der Datei bleiben."
           }
         }
       }
@@ -5561,6 +5561,16 @@
         }
       }
     },
+    "Waybook can't change this file in place (its layout is unusual or it has problems). Saving writes it anew in Waybook's layout; comments in it are not kept.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waybook kann diese Datei nicht an Ort und Stelle ändern (ungewöhnlicher Aufbau oder Probleme). Speichern schreibt sie neu im Aufbau von Waybook; Kommentare darin bleiben nicht erhalten."
+          }
+        }
+      }
+    },
     "Waybook may not read your calendars. Allow full access in Settings › Apps › Waybook › Calendars.": {
       "localizations": {
         "de": {
@@ -5927,6 +5937,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eintrag schreiben"
+          }
+        }
+      }
+    },
+    "Write anew": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu schreiben"
+          }
+        }
+      }
+    },
+    "Write policy.yaml anew?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "policy.yaml neu schreiben?"
           }
         }
       }

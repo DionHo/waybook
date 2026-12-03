@@ -107,7 +107,8 @@ public struct PolicySet: Equatable, Sendable {
         var issues: [LogIssue] = []
         let root: YNode
         do {
-            root = try YamlLite.parse(text)
+            // A file saved on Windows has CRLF line ends.
+            root = try YamlLite.parse(text.replacingOccurrences(of: "\r\n", with: "\n"))
         } catch let e as YamlError {
             return (PolicySet(), [LogIssue(line: e.line, message: e.message)])
         } catch {
