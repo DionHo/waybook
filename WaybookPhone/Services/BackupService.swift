@@ -137,6 +137,26 @@ final class BackupService {
         return created
     }
 
+    /// Writes policy.yaml edited on the iPhone to Waybook/config on every target. Returns
+    /// how many took it; throws only when none could be reached.
+    func writePolicy(_ text: String, model: AppModel) async throws -> Int {
+        var written = 0
+        var lastError: Error?
+        for target in targets(model: model) {
+            do {
+                try await target.open()
+                defer { target.close() }
+                try await target.makeDirectory("Waybook/config")
+                try await target.write(Data(text.utf8), to: "Waybook/config/policy.yaml")
+                written += 1
+            } catch {
+                lastError = error
+            }
+        }
+        if written == 0, let lastError { throw lastError }
+        return written
+    }
+
     /// Copies report files into Waybook/reports on every target.
     func saveReports(_ files: [URL], model: AppModel) async throws {
         for target in targets(model: model) {

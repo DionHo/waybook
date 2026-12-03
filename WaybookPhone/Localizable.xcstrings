@@ -1081,6 +1081,16 @@
         }
       }
     },
+    "Could not save policy.yaml: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "policy.yaml konnte nicht gespeichert werden: %@"
+          }
+        }
+      }
+    },
     "Could not save: %@": {
       "localizations": {
         "de": {
@@ -1631,6 +1641,16 @@
         }
       }
     },
+    "Edit policy.yaml": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "policy.yaml bearbeiten"
+          }
+        }
+      }
+    },
     "Edited": {
       "localizations": {
         "de": {
@@ -1837,6 +1857,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erster Tag"
+          }
+        }
+      }
+    },
+    "Fix the problems first; until then the saved rules stay.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erst die Probleme beheben; bis dahin bleiben die gespeicherten Regeln."
           }
         }
       }
@@ -2567,6 +2597,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Heute keine Termine."
+          }
+        }
+      }
+    },
+    "No problems found.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Probleme gefunden."
           }
         }
       }
@@ -3441,6 +3481,26 @@
         }
       }
     },
+    "Replace": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ersetzen"
+          }
+        }
+      }
+    },
+    "Replace the text with the template?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den Text durch die Vorlage ersetzen?"
+          }
+        }
+      }
+    },
     "Report": {
       "localizations": {
         "de": {
@@ -3587,6 +3647,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "In Sicherungsordner speichern"
+          }
+        }
+      }
+    },
+    "Saved on this iPhone and in Waybook/config of your backup folder, so the PC sees the same rules. Durations like 8h, 30m, 1h30m; indent with spaces. The minimum break under Breaks still applies over the file.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird auf diesem iPhone und in Waybook/config deines Backup-Ordners gespeichert, damit der PC dieselben Regeln sieht. Dauern wie 8h, 30m, 1h30m; mit Leerzeichen einrücken. Die Mindestpause unter Pausen gilt weiterhin über der Datei."
           }
         }
       }
@@ -3857,6 +3927,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dienstreise in ${applicationName} beginnen"
+          }
+        }
+      }
+    },
+    "Start again from the template": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit der Vorlage neu beginnen"
           }
         }
       }
@@ -4411,12 +4491,12 @@
         }
       }
     },
-    "The rules come from Waybook/config/policy.yaml in your backup folder: edit it on the PC, and the iPhone reads it when the app is opened. Without it the defaults apply (35 h week, 06:00–22:00, cap 10 h or 14 h on trips without driving, Niedersachsen holidays).": {
+    "The rules come from Waybook/config/policy.yaml in your backup folder: edit it here or on the PC; the iPhone reads it when the app is opened. Without it the defaults apply (35 h week, 06:00–22:00, cap 10 h or 14 h on trips without driving, Niedersachsen holidays).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Regeln stehen in Waybook/config/policy.yaml in deinem Backup-Ordner: Bearbeite sie am PC, das iPhone liest sie beim Öffnen der App. Ohne die Datei gelten die Standardwerte (35-Std.-Woche, 06:00–22:00, Obergrenze 10 Std. bzw. 14 Std. auf Reisen ohne eigenes Fahren, Feiertage Niedersachsen)."
+            "value": "Die Regeln stehen in Waybook/config/policy.yaml in deinem Backup-Ordner: hier oder am PC bearbeiten; das iPhone liest sie beim Öffnen der App. Ohne Datei gelten die Standardwerte (35-Std.-Woche, 06:00–22:00, Grenze 10 Std. bzw. 14 Std. auf Reisen ohne eigenes Fahren, Feiertage Niedersachsen)."
           }
         }
       }
@@ -5587,6 +5667,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "policy.yaml vom %@"
+          }
+        }
+      }
+    },
+    "policy.yaml is saved on this iPhone; the backup folder gets it once it can be reached (%@).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "policy.yaml ist auf diesem iPhone gespeichert; der Backup-Ordner bekommt sie, sobald er erreichbar ist (%@)."
           }
         }
       }

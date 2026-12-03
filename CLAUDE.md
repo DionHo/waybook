@@ -165,6 +165,10 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   policy.yaml via `PolicySet.withMinimumBreak` in `loadLocalPolicy`. The Live Activity only
   runs with `settings.liveActivity` (off). The transcriber holds the recognizer and task
   while it runs and times out; it no longer needs the app exactly "active".
+- policy.yaml editor (0.6.0): `PolicyEditorView` (Employer version › Edit policy.yaml) parses
+  while typing (`PolicySet.parse`), saves only without issues via `AppModel.savePolicy`:
+  local copy, then `BackupService.writePolicy` to `Waybook/config`; `settings.policyUploadPending`
+  makes `reloadPolicyFromFolder` push the edit instead of pulling the older folder copy.
 - Settings structs decode tolerantly (every key optional): a new field must get a line in
   their `init(from:)`, or an update resets the owner's settings. `DayData` too.
 
@@ -210,7 +214,8 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   workflow's manual button, with its "external" option, works. Keep developing on the
   `claude/…` branch; merge to `main` only when asked. Fast-forward when the branch head is
   a `[skip ci]` screenshot commit, so `main` doesn't take screenshots of its own and diverge.
-- Latest TestFlight upload: build 2612030237, version 0.5.1 (2026-12-03, at the owner's
+- 0.6.0 (2026-12-03): policy.yaml editor in the app, at the owner's request.
+- Build 2612030237, version 0.5.1 (2026-12-03, at the owner's
   request a bugfix version: the code of build 2612030218); in the external group and
   submitted for TestFlight review with `[testflight-external]`.
 - Build 2612030218 (0.5.0, breaks cut confirmed work, week target without days off;

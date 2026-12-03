@@ -119,6 +119,11 @@ struct EmployerSettingsSection: View {
                     .font(.footnote)
                     .foregroundStyle(.red)
             }
+            NavigationLink {
+                PolicyEditorView()
+            } label: {
+                Label("Edit policy.yaml", systemImage: "pencil")
+            }
             if !model.backup.targets(model: model).isEmpty {
                 Button("Read policy.yaml again", systemImage: "arrow.clockwise") { Task { await model.reloadPolicyFromFolder() } }
                 Button("Put a policy.yaml template into the folder", systemImage: "doc.badge.plus") { Task { await model.writePolicyTemplate() } }
@@ -138,7 +143,7 @@ struct EmployerSettingsSection: View {
         } header: {
             Text("Employer version")
         } footer: {
-            Text("The rules come from Waybook/config/policy.yaml in your backup folder: edit it on the PC, and the iPhone reads it when the app is opened. Without it the defaults apply (35 h week, 06:00–22:00, cap 10 h or 14 h on trips without driving, Niedersachsen holidays).")
+            Text("The rules come from Waybook/config/policy.yaml in your backup folder: edit it here or on the PC; the iPhone reads it when the app is opened. Without it the defaults apply (35 h week, 06:00–22:00, cap 10 h or 14 h on trips without driving, Niedersachsen holidays).")
         }
     }
 

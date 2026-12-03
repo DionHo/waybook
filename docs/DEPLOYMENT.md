@@ -177,7 +177,10 @@ Geräten, zu dir kommt nichts außer dem Feedback, das sie in TestFlight abschic
    **Firmenregeln:** *Settings* › *Employer version* › *Put a policy.yaml template into the
    folder* legt `Waybook/config/policy.yaml` mit den Standardwerten an (35-Std.-Woche,
    06:00–22:00, 10/14 Std., Pausen, Niedersachsen, Konten ab 30.11.2026 mit +14 Std.). Am PC
-   bearbeiten; das iPhone liest sie beim nächsten Öffnen der App, Fehler stehen mit
+   bearbeiten oder direkt in der App unter *Employer version › Edit policy.yaml* (prüft beim
+   Tippen, speichert nur fehlerfrei und schreibt die Datei auch in den Ordner zurück; ist der
+   Ordner gerade nicht erreichbar, folgt das beim nächsten Öffnen der App). Das iPhone liest
+   sie beim nächsten Öffnen der App, Fehler stehen mit
    Zeilennummer unter *Employer version*. Unter `absence_types` stehen die Abwesenheitsarten
    (Vorlage: Urlaub, Freistellungstag, Arbeitsunfähigkeit): Namen frei änderbar, die `id`
    bleibt; `credits_target: false` für Tage, die von den Überstunden abgehen.

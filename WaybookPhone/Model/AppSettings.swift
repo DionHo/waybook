@@ -49,6 +49,9 @@ struct AppSettings: Codable, Equatable {
     var nasPhotosURL = ""
     var nasPhotosUser = ""
     var nasPhotosPinned: String?
+    /// policy.yaml was edited in the app and the backup folder doesn't have it yet; until it
+    /// does, the folder's older copy must not replace it.
+    var policyUploadPending = false
     /// The Live Activity while working; iOS also shows it in the watch's Smart Stack.
     var liveActivity = false
     /// A lunch break is assumed on work days without one (SPEC 6.2), to confirm or change.
@@ -112,6 +115,7 @@ extension AppSettings {
         nasPhotosURL = (try? c.decodeIfPresent(String.self, forKey: .nasPhotosURL)) ?? d.nasPhotosURL
         nasPhotosUser = (try? c.decodeIfPresent(String.self, forKey: .nasPhotosUser)) ?? d.nasPhotosUser
         nasPhotosPinned = try? c.decodeIfPresent(String.self, forKey: .nasPhotosPinned)
+        policyUploadPending = (try? c.decodeIfPresent(Bool.self, forKey: .policyUploadPending)) ?? d.policyUploadPending
         liveActivity = (try? c.decodeIfPresent(Bool.self, forKey: .liveActivity)) ?? d.liveActivity
         presumeLunch = (try? c.decodeIfPresent(Bool.self, forKey: .presumeLunch)) ?? d.presumeLunch
         lunchStart = (try? c.decodeIfPresent(Int.self, forKey: .lunchStart)) ?? d.lunchStart

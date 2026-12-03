@@ -100,6 +100,11 @@ extension AppModel {
     /// Takes over policy.yaml from the backup folder or the NAS when it changed there.
     func reloadPolicyFromFolder() async {
         guard !isDemo, !backup.targets(model: self).isEmpty else { return }
+        // An edit made in the app goes up first; the folder's copy is older then.
+        if settings.policyUploadPending {
+            await uploadPendingPolicy()
+            return
+        }
         do {
             let text = try await backup.readPolicy(model: self)
             settings.policyError = nil
@@ -112,6 +117,39 @@ extension AppModel {
             refreshEmployer()
         } catch {
             settings.policyError = error.localizedDescription
+        }
+    }
+
+    /// What the editor starts from: the local copy, else the commented template.
+    var policyText: String {
+        (try? String(contentsOf: policyURL, encoding: .utf8)) ?? PolicySet.template
+    }
+
+    /// policy.yaml edited in the app: in use at once, then written to the backup folder,
+    /// which stays where the PC and the next app start read it.
+    func savePolicy(_ text: String) async {
+        do {
+            try text.write(to: policyURL, atomically: true, encoding: .utf8)
+        } catch {
+            message = String(localized: "Could not save policy.yaml: \(error.localizedDescription)")
+            return
+        }
+        settings.policyLoadedAt = now
+        settings.policyUploadPending = true
+        loadLocalPolicy()
+        updatePresumedLunches()
+        await uploadPendingPolicy()
+    }
+
+    func uploadPendingPolicy() async {
+        guard settings.policyUploadPending, !backup.targets(model: self).isEmpty,
+              let text = try? String(contentsOf: policyURL, encoding: .utf8) else { return }
+        do {
+            _ = try await backup.writePolicy(text, model: self)
+            settings.policyUploadPending = false
+            settings.policyError = nil
+        } catch {
+            settings.policyError = String(localized: "policy.yaml is saved on this iPhone; the backup folder gets it once it can be reached (\(error.localizedDescription)).")
         }
     }
 
