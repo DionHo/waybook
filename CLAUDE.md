@@ -71,6 +71,11 @@ Nothing Apple-specific can be built locally without a Mac. GitHub Actions is the
   build already uploaded (job *Hand the newest build to external testers*, no upload).
   `tools/asc_status.py` (`[asc-status]`) shows both TestFlight states, the groups and which
   Test Information fields are filled (yes/no only).
+  `tools/asc_crashes.py` (`[asc-crashes]`) fetches the crash reports testers shared from
+  TestFlight and prints each encrypted to `tools/crash_key.pem` (the logs are public); a
+  session that wants to read them generates its own RSA key pair, commits the public half
+  there and decrypts the job log with `--decrypt private.pem` (the private half stays in the
+  scratchpad, never in the repository). Reach for it first when the owner reports a crash.
 
 - The simulators run a demo mode: `-WaybookDemo` (the walkthrough week, clock frozen at
   Fri 2026-11-20 14:20). Phone: `-WaybookTab today|inbox|month|settings`,
@@ -222,6 +227,12 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   workflow's manual button, with its "external" option, works. Keep developing on the
   `claude/…` branch; merge to `main` only when asked. Fast-forward when the branch head is
   a `[skip ci]` screenshot commit, so `main` doesn't take screenshots of its own and diverge.
+- 0.6.1 (2026-12-03): tapping any notification crashed 0.6.0 on iOS 27.2.1 (two TestFlight
+  crash reports): with the async `UNUserNotificationCenterDelegate` methods Swift calls the
+  hidden completion handler from a background thread, and UIKit asserts the main thread for
+  the tap's handler. Phone and watch delegates now use the completion-handler forms and call
+  back on the main queue. Keep it that way for every UIKit/WatchKit delegate with a
+  completion handler.
 - Latest TestFlight upload: build 2612030716, version 0.6.0 (2026-12-03): the rules form
   saves in place keeping comments (`PolicyPatcher`); before: 2612030555 (rules form),
   2612030356 (text editor), all at the owner's request; 2612030716 is in the external group

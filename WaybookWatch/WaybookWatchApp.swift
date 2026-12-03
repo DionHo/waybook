@@ -51,14 +51,23 @@ final class WatchAppDelegate: NSObject, WKApplicationDelegate, UNUserNotificatio
         WatchLink.shared.activate()
     }
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+    // Completion-handler forms, called back on the main thread: the async forms call the
+    // handler from a background thread, which made the phone app abort on iOS 27.2.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound])
     }
 
     /// "Dictate" on a prompt (the watch's own or the phone's shown on the wrist).
-    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        guard response.actionIdentifier == Prompt.dictateAction
-                || response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
-        await MainActor.run { WatchModel.shared.showDictation = true }
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+        let dictate = response.actionIdentifier == Prompt.dictateAction
+            || response.actionIdentifier == UNNotificationDefaultActionIdentifier
+        DispatchQueue.main.async {
+            if dictate {
+                MainActor.assumeIsolated { WatchModel.shared.showDictation = true }
+            }
+            completionHandler()
+        }
     }
 }

@@ -177,38 +177,50 @@ final class PromptScheduler: NSObject, UNUserNotificationCenterDelegate {
 
     // MARK: UNUserNotificationCenterDelegate
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+    // The completion-handler forms on purpose: for the async ones Swift calls the hidden
+    // completion handler from a background thread, and since iOS 27.2 UIKit aborts the app
+    // when the tap's handler isn't called on the main thread (crash on every tap, 0.6.0).
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound])
     }
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
         let action = response.actionIdentifier
         let category = response.notification.request.content.categoryIdentifier
         let info = response.notification.request.content.userInfo
         let refDate = (info["refDate"] as? Double).map { Date(timeIntervalSince1970: $0) }
         let stopAt = (info["stopAt"] as? Double).map { Date(timeIntervalSince1970: $0) }
-        await MainActor.run {
-            guard let model = self.model else { return }
-            switch action {
-            case Prompt.dictateAction:
-                model.showDictation = true
-            case UNNotificationDefaultActionIdentifier:
-                // Tapping the notification itself: dictation prompts open dictation, the
-                // others open the app (the Inbox has the same questions).
-                if category == Prompt.workEndCategory || category == Prompt.noteGapCategory { model.showDictation = true }
-            case Prompt.notTodayAction:
-                self.muteForToday()
-            case Prompt.droveAction, Prompt.passengerAction:
-                if let refDate {
-                    model.record(.driverAnswer, refDate: refDate, value: action == Prompt.droveAction ? "driver" : "passenger")
-                }
-            case Prompt.startHomeOfficeAction:
-                model.record(.startHomeOffice)
-            case Prompt.stopAction:
-                model.record(.stop, at: stopAt.map { max($0, model.timeline.running?.start ?? $0) })
-            default:
-                break
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated {
+                self.handle(action: action, category: category, refDate: refDate, stopAt: stopAt)
             }
+            completionHandler()
+        }
+    }
+
+    private func handle(action: String, category: String, refDate: Date?, stopAt: Date?) {
+        guard let model else { return }
+        switch action {
+        case Prompt.dictateAction:
+            model.showDictation = true
+        case UNNotificationDefaultActionIdentifier:
+            // Tapping the notification itself: dictation prompts open dictation, the
+            // others open the app (the Inbox has the same questions).
+            if category == Prompt.workEndCategory || category == Prompt.noteGapCategory { model.showDictation = true }
+        case Prompt.notTodayAction:
+            self.muteForToday()
+        case Prompt.droveAction, Prompt.passengerAction:
+            if let refDate {
+                model.record(.driverAnswer, refDate: refDate, value: action == Prompt.droveAction ? "driver" : "passenger")
+            }
+        case Prompt.startHomeOfficeAction:
+            model.record(.startHomeOffice)
+        case Prompt.stopAction:
+            model.record(.stop, at: stopAt.map { max($0, model.timeline.running?.start ?? $0) })
+        default:
+            break
         }
     }
 }
