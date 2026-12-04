@@ -71,11 +71,13 @@ Nothing Apple-specific can be built locally without a Mac. GitHub Actions is the
   build already uploaded (job *Hand the newest build to external testers*, no upload).
   `tools/asc_status.py` (`[asc-status]`) shows both TestFlight states, the groups and which
   Test Information fields are filled (yes/no only).
-  `tools/asc_crashes.py` (`[asc-crashes]`) fetches the crash reports testers shared from
-  TestFlight and prints each encrypted to `tools/crash_key.pem` (the logs are public); a
-  session that wants to read them generates its own RSA key pair, commits the public half
-  there and decrypts the job log with `--decrypt private.pem` (the private half stays in the
-  scratchpad, never in the repository). Reach for it first when the owner reports a crash.
+  `tools/asc_feedback.py` (`[asc-feedback]`, also `[asc-crashes]`) fetches what testers sent
+  from TestFlight: shared crash reports and feedback with screenshots. Each item is printed
+  encrypted to `tools/crash_key.pem` (the logs are public); a session that wants to read
+  them generates its own RSA key pair, commits the public half there and decrypts the job
+  log with `--decrypt private.pem out_dir` (text plus screenshots as JPEG; the private half
+  stays in the scratchpad, never in the repository). Reach for it first when the owner
+  reports a crash or says they sent feedback.
 
 - The simulators run a demo mode: `-WaybookDemo` (the walkthrough week, clock frozen at
   Fri 2026-11-20 14:20). Phone: `-WaybookTab today|inbox|month|settings`,
