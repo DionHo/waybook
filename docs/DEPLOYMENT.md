@@ -151,10 +151,13 @@ Geräten, zu dir kommt nichts außer dem Feedback, das sie in TestFlight abschic
    „Use my location“ oder auf der Karte tippen, sichern.
 2. Standortzugriff: zuerst „Beim Verwenden“, dann **„Immer“** erlauben. Ohne „Immer“ startet und
    stoppt die Arbeitszeit nicht automatisch.
-3. *Allow notifications* antippen (Diktier-Erinnerungen).
-4. Beim ersten Diktat Mikrofon und Spracherkennung erlauben. Die Erkennung läuft nur auf dem
-   iPhone; fehlt das Sprachpaket, steht im Notiz-Eintrag, wo man es nachlädt
-   (Einstellungen › Allgemein › Tastatur › Diktiersprachen).
+3. Diktier-Erinnerungen sind ab 0.7.0 aus. Wer sie will: *Settings › Dictation reminders*
+   einschalten und *Allow notifications* antippen; die Watch folgt der Einstellung.
+4. Beim ersten Diktat auf dem iPhone Mikrofon und Spracherkennung erlauben. Die Erkennung
+   läuft nur auf dem iPhone; fehlt das Sprachpaket, steht im Notiz-Eintrag, wo man es
+   nachlädt (Einstellungen › Allgemein › Tastatur › Diktiersprachen). Die Watch nutzt ab
+   0.7.0 ihr eigenes Diktat (Texteingabe der Watch); die Sprache stellt man dort im
+   Diktierbildschirm um, watchOS merkt sie sich für Waybook.
 5. **Backup-Ordner auf dem NAS:** iOS lässt Apps nicht in Ordner der Synology-Drive- oder
    OneDrive-App schreiben (dort ist alles ausgegraut). Stattdessen das NAS direkt verbinden:
    Dateien › ••• (oben rechts) › *Mit Server verbinden* › `smb://<IP oder Name des NAS>`,

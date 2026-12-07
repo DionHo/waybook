@@ -14,8 +14,8 @@ behaviour.
   (`Vacation`, `Diary`, `Presentation`). Tested on Linux.
 - `WaybookPhone/` – the iPhone app (main app: review, editing, detection, transcription,
   exports).
-- `WaybookWatch/` – the watch app (quick actions, totals, dictation, own journal when the
-  phone is away).
+- `WaybookWatch/` – the watch app (quick actions, totals, dictation with the system text
+  input, own journal when the phone is away).
 - `WaybookWatchWidgets/` – Smart Stack widget and complications.
 - `WatchShared/` – sources compiled into both watch targets (App Group access, intents).
 - `WaybookPhoneWidgets/` – iOS widget extension: the Live Activity. `PhoneShared/` – its
@@ -110,9 +110,10 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   (`Overrides`) over it (`Timeline(derived:overrides:)`) and sends the watch a
   `WatchSnapshot` (application context). The watch shows `StatusProjector.project(...)`:
   snapshot plus its own events the phone hasn't confirmed yet.
-- Watch → phone: events as queued `transferUserInfo`, dictation audio as `transferFile`
-  (delivered whenever the phone is back). The phone transcribes with
-  `requiresOnDeviceRecognition`.
+- Watch → phone: events and dictated text notes as queued `transferUserInfo` (delivered
+  whenever the phone is back). The phone's own dictations are audio, transcribed with
+  `requiresOnDeviceRecognition`; audio from the watch (`transferFile`) only came from builds
+  before 0.7.0.
 - Segment ids come from the event that opened them ("s" + event id), so overrides keyed by
   id survive rebuilds. Pieces of a derived segment cut by an override get ".1", ".2"; editing
   a piece materializes all pieces (`TimelineEdit.swift`). Running segments can't be edited.
@@ -235,6 +236,16 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   the tap's handler. Phone and watch delegates now use the completion-handler forms and call
   back on the main queue. Keep it that way for every UIKit/WatchKit delegate with a
   completion handler.
+- 0.7.0 (2026-12-07, owner's wishes): quick switches fold (`TimelineBuilder.switchGrace`,
+  120 s: a tap switching work/home office/travel within 2 min of the last such tap corrects
+  it; one segment from the first tap with the last tap's kind and id; `TimelineMachine.lastTap`;
+  the watch projection folds onto the snapshot's running segment by its start). Dictation
+  reminders off unless `PromptSettings.enabled` (new key, so the owner's saved settings start
+  off; the snapshot carries `prompts` so the watch's own reminders follow). The watch
+  dictates with `TextFieldLink` (system input, as pokit-watch): `WatchModel.saveTextNote`
+  keeps a finished, confirmed note (language guessed with `NLLanguageRecognizer`), sent as
+  userInfo `LinkKey.notes`, stored by `AppModel.receiveWatchTextNotes`; the audio file path
+  stays for older watch builds. The phone keeps its own audio dictation and transcription.
 - Latest TestFlight upload: build 2612031134, version 0.6.1 (2026-12-03, the notification
   crash fix), handed to the external group with `[testflight-handover]`. Before: build
   2612030716, version 0.6.0 (2026-12-03): the rules form

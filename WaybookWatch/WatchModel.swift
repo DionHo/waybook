@@ -1,6 +1,8 @@
 import Foundation
+import NaturalLanguage
 import SwiftUI
 import UserNotifications
+import WatchKit
 import WaybookKit
 import WidgetKit
 
@@ -79,7 +81,7 @@ final class WatchModel: ObservableObject {
     }
 
     private func offerDictationAfterStop() {
-        let decision = PromptPlanner.workEnd(endedAt: now, lastNoteAt: status.lastNoteAt, settings: PromptSettings(),
+        let decision = PromptPlanner.workEnd(endedAt: now, lastNoteAt: status.lastNoteAt, settings: promptSettings,
                                              calendar: calendar, now: now)
         if decision == .now { presentLater { $0.showStopPrompt = true } }
     }
@@ -93,20 +95,40 @@ final class WatchModel: ObservableObject {
         }
     }
 
-    func saveDictation(id: String, startedAt: Date, language: String, duration: TimeInterval, fileName: String) {
-        let note = Note(id: id, date: startedAt, language: language, device: .watch, audioFile: fileName,
-                        duration: duration, transcriptState: .pending)
+    /// A note from the watch's own text input (dictation, scribble or keyboard): already text,
+    /// and the user saw it before sending, so it needs no transcription or review.
+    func saveTextNote(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let id = WaybookID.make()
+        let date = now
+        let lang = language(of: trimmed)
+        dictationLanguage = lang
+        let note = Note(id: id, date: date, language: lang, device: .watch, text: trimmed,
+                        transcriptState: .done, confirmed: true)
         do {
             try journal.store().upsert(note: note)
-            try journal.record(.note, noteID: id, at: startedAt)
+            try journal.record(.note, noteID: id, at: date)
         } catch {
             return
         }
+        WKInterfaceDevice.current().play(.success)
         refresh()
         WatchLink.shared.sendPending()
     }
 
-    var audioDirectory: URL { journal.directory.appendingPathComponent("audio", isDirectory: true) }
+    /// Apps can't choose the dictation language (the user picks it in the input screen), so
+    /// the note's language is read from the text; the last one used when that's unclear.
+    private func language(of text: String) -> String {
+        let recognizer = NLLanguageRecognizer()
+        recognizer.languageConstraints = [.german, .english]
+        recognizer.processString(text)
+        guard let code = recognizer.dominantLanguage?.rawValue else { return dictationLanguage }
+        return MeetingNotes.language(code: code)
+    }
+
+    /// The phone's choice (off until the phone says otherwise).
+    private var promptSettings: PromptSettings { journal.snapshot?.prompts ?? PromptSettings() }
 
     /// Without the phone, the watch asks after 3 h without a note itself. With the phone
     /// around, the phone's notification (shown on the wrist) does it, so no duplicates.
@@ -115,7 +137,7 @@ final class WatchModel: ObservableObject {
         let id = "watch-note-gap"
         guard !phoneReachable, !journal.isDemo,
               let date = PromptPlanner.noteGap(current: status.current, lastNoteAt: status.lastNoteAt, lastPromptAt: nil,
-                                               settings: PromptSettings(), calendar: calendar, now: now) else {
+                                               settings: promptSettings, calendar: calendar, now: now) else {
             center.removePendingNotificationRequests(withIdentifiers: [id])
             return
         }

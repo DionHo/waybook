@@ -26,6 +26,10 @@ public struct TimelineBuilder: Sendable {
     public var maxGapBreak: TimeInterval
     /// Railway, station and airport data for the transport guess.
     public var geodata: Geodata
+    /// A tap that switches what is running (work, home office, travel) this soon after the
+    /// last one was a slip: the entries fold into one (the owner's case, 2026-12-07: tapping
+    /// between work and home office on the watch).
+    public var switchGrace: TimeInterval = 120
 
     public init(places: [Place], calendar: WaybookCalendar = WaybookCalendar(),
                 autoCloseHour: Int = 22, maxGapBreak: TimeInterval = 3 * 3600, geodata: Geodata = .none) {
@@ -131,6 +135,9 @@ struct TimelineMachine {
     var open: Segment?
     var resume: ResumeTarget?
     var trip: Trip?
+    /// When the open segment's kind was last chosen by a tap (it may have folded earlier
+    /// taps in, so its start is older).
+    var lastTap: (segmentID: String, date: Date)?
 
     init(builder: TimelineBuilder) {
         self.builder = builder
@@ -145,13 +152,9 @@ struct TimelineMachine {
         closeIfForgotten(before: e.date)
         switch e.kind {
         case .startWork:
-            close(at: e.date)
-            resume = nil
-            open = makeSegment(e, kind: .work, placeID: e.placeID, state: .confirmed)
+            switchOrStart(e, kind: .work, placeID: e.placeID)
         case .startHomeOffice:
-            close(at: e.date)
-            resume = nil
-            open = makeSegment(e, kind: .work, placeID: Place.homeID, state: .confirmed)
+            switchOrStart(e, kind: .work, placeID: Place.homeID)
         case .pause:
             guard let o = open, o.kind.isActive else { return }
             resume = ResumeTarget(kind: o.kind, placeID: o.placeID)
@@ -169,13 +172,9 @@ struct TimelineMachine {
             if trip == nil {
                 trip = Trip(id: "t" + e.id, start: e.date, end: nil, state: .confirmed)
             }
-            close(at: e.date)
-            resume = nil
-            open = makeSegment(e, kind: .travel, placeID: nil, state: .confirmed)
+            switchOrStart(e, kind: .travel, placeID: nil)
         case .startTravel:
-            close(at: e.date)
-            resume = nil
-            open = makeSegment(e, kind: .travel, placeID: nil, state: .confirmed)
+            switchOrStart(e, kind: .travel, placeID: nil)
         case .endTrip:
             if var t = trip {
                 t.end = e.date
@@ -246,6 +245,26 @@ struct TimelineMachine {
     }
 
     // MARK: helpers
+
+    /// Starts what the tap asks for. When the running entry was itself chosen by a tap less
+    /// than `switchGrace` ago, the tap corrects it instead: one entry from the first tap on,
+    /// of the last tap's kind and place, with the last tap's id.
+    private mutating func switchOrStart(_ e: JournalEvent, kind: SegmentKind, placeID: String?) {
+        if let o = open, o.kind.isActive, o.state == .confirmed, o.source.isManual, e.date >= o.start {
+            let since = lastTap?.segmentID == o.id ? lastTap!.date : o.start
+            if e.date.timeIntervalSince(since) <= builder.switchGrace {
+                open = Segment(id: "s" + e.id, start: o.start, end: nil, kind: kind, placeID: placeID,
+                               state: .confirmed, source: e.device.entrySource)
+                lastTap = ("s" + e.id, e.date)
+                resume = nil
+                return
+            }
+        }
+        close(at: e.date)
+        resume = nil
+        open = makeSegment(e, kind: kind, placeID: placeID, state: .confirmed)
+        lastTap = ("s" + e.id, e.date)
+    }
 
     private func makeSegment(_ e: JournalEvent, kind: SegmentKind, placeID: String?, state: EntryState) -> Segment {
         Segment(id: "s" + e.id, start: e.date, end: nil, kind: kind, placeID: placeID,

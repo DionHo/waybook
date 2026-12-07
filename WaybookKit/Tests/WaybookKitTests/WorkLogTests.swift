@@ -140,7 +140,23 @@ final class WorkLogTests: XCTestCase {
 }
 
 final class PromptPlannerTests: XCTestCase {
-    let settings = PromptSettings()
+    let settings: PromptSettings = {
+        var s = PromptSettings()
+        s.enabled = true
+        return s
+    }()
+
+    func testRemindersAreOffUnlessTurnedOn() throws {
+        let work = Segment(id: "s", start: t("2026-11-19 08:02"), end: nil, kind: .work, state: .detected, source: .geofence)
+        XCTAssertEqual(PromptPlanner.workEnd(endedAt: t("2026-11-16 17:12"), lastNoteAt: nil, settings: PromptSettings(),
+                                             calendar: cal, now: t("2026-11-16 17:12")), .skip)
+        XCTAssertNil(PromptPlanner.noteGap(current: work, lastNoteAt: nil, lastPromptAt: nil, settings: PromptSettings(),
+                                           calendar: cal, now: t("2026-11-19 09:00")))
+        // Settings saved before the switch existed (both reminders on) come back off.
+        let old = try JSONDecoder().decode(PromptSettings.self, from: Data(#"{"workEndEnabled":true,"noteGapEnabled":true}"#.utf8))
+        XCTAssertFalse(old.enabled)
+        XCTAssertTrue(old.workEndEnabled)
+    }
 
     func testWorkEnd() {
         XCTAssertEqual(PromptPlanner.workEnd(endedAt: t("2026-11-16 17:12"), lastNoteAt: nil, settings: settings,

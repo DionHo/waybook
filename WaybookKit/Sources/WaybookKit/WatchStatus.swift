@@ -32,11 +32,15 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
     public var knownEventIDs: [String]
     /// Start of the running holiday. Optional so snapshots from older versions still decode.
     public var vacationSince: Date?
+    /// The phone's dictation reminder settings, so the watch's own reminders follow them
+    /// (nil from older phones: no reminders).
+    public var prompts: PromptSettings?
 
     public init(generatedAt: Date, dayStart: Date, weekStart: Date, current: Segment?,
                 resumeKind: SegmentKind? = nil, resumePlaceID: String? = nil, tripActive: Bool,
                 todayCompleted: TimeInterval, weekCompleted: TimeInterval, lastNoteAt: Date?,
-                places: [PlaceSummary], knownEventIDs: [String], vacationSince: Date? = nil) {
+                places: [PlaceSummary], knownEventIDs: [String], vacationSince: Date? = nil,
+                prompts: PromptSettings? = nil) {
         self.generatedAt = generatedAt
         self.dayStart = dayStart
         self.weekStart = weekStart
@@ -50,11 +54,13 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
         self.places = places
         self.knownEventIDs = knownEventIDs
         self.vacationSince = vacationSince
+        self.prompts = prompts
     }
 
     /// Built on the phone from its full timeline.
     public static func make(timeline: Timeline, events: [JournalEvent], places: [Place], notes: [Note],
-                            calendar: WaybookCalendar, now: Date, vacation: Vacation? = nil) -> WatchSnapshot {
+                            calendar: WaybookCalendar, now: Date, vacation: Vacation? = nil,
+                            prompts: PromptSettings? = nil) -> WatchSnapshot {
         let day = calendar.dayInterval(containing: now)
         let week = calendar.weekInterval(containing: now)
         let running = timeline.running
@@ -80,7 +86,7 @@ public struct WatchSnapshot: Codable, Equatable, Sendable {
             lastNoteAt: notes.map(\.date).max(),
             places: places.map { PlaceSummary(id: $0.id, name: $0.name, kind: $0.kind) },
             knownEventIDs: events.filter { $0.date >= recent }.map(\.id),
-            vacationSince: vacation?.start)
+            vacationSince: vacation?.start, prompts: prompts)
     }
 }
 

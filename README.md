@@ -23,8 +23,9 @@ employer version is fitted to the company policy by configurable rules.
   that toggles home office.
 - **Watch without the phone**: the watch keeps its own journal and sends it when the phone
   is back. Smart Stack widget with Start/Stop and Dictate; complications with today's hours.
-- **Dictation** on watch or phone (German or English per note), transcribed on the iPhone
-  only. Prompts when work ends and after 3 h without a note, with limits so they don't nag.
+- **Dictation** on the phone (German or English per note, transcribed on the iPhone only)
+  and with the watch's own text input. Optional reminders when work ends and after 3 h
+  without a note, with limits so they don't nag.
 - **Review and correct**: detected entries are shown dashed; confirm, edit, split, merge,
   delete, add; confirm a whole week at once.
 - **Backup** to a folder of your choice (e.g. Synology Drive) and a plain-text **work log**

@@ -2,6 +2,9 @@ import Foundation
 
 /// When to ask for a dictation (SPEC 5.4), with the limits that keep it from nagging.
 public struct PromptSettings: Codable, Equatable, Sendable {
+    /// The reminders as a whole; off unless the user turns them on (owner's wish,
+    /// 2026-12-07). A new key, so settings saved before it start off too.
+    public var enabled: Bool = false
     public var workEndEnabled: Bool = true
     public var noteGapEnabled: Bool = true
     /// Ask after this much work without a note.
@@ -20,6 +23,7 @@ public struct PromptSettings: Codable, Equatable, Sendable {
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let d = PromptSettings()
+        enabled = (try? c.decodeIfPresent(Bool.self, forKey: .enabled)) ?? d.enabled
         workEndEnabled = (try? c.decodeIfPresent(Bool.self, forKey: .workEndEnabled)) ?? d.workEndEnabled
         noteGapEnabled = (try? c.decodeIfPresent(Bool.self, forKey: .noteGapEnabled)) ?? d.noteGapEnabled
         noteGap = (try? c.decodeIfPresent(TimeInterval.self, forKey: .noteGap)) ?? d.noteGap
@@ -39,7 +43,7 @@ public enum WorkEndPrompt: Equatable, Sendable {
 public enum PromptPlanner {
     public static func workEnd(endedAt: Date, lastNoteAt: Date?, settings: PromptSettings,
                                calendar: WaybookCalendar, now: Date) -> WorkEndPrompt {
-        guard settings.workEndEnabled else { return .skip }
+        guard settings.enabled, settings.workEndEnabled else { return .skip }
         if let muted = settings.mutedUntil, muted > now { return .skip }
         if let last = lastNoteAt, last <= endedAt.addingTimeInterval(60),
            endedAt.timeIntervalSince(last) < settings.recentNote {
@@ -57,7 +61,7 @@ public enum PromptPlanner {
     /// this prompt fired.
     public static func noteGap(current: Segment?, lastNoteAt: Date?, lastPromptAt: Date?,
                                settings: PromptSettings, calendar: WaybookCalendar, now: Date) -> Date? {
-        guard settings.noteGapEnabled, let current, current.kind.isActive else { return nil }
+        guard settings.enabled, settings.noteGapEnabled, let current, current.kind.isActive else { return nil }
         let base = [current.start, lastNoteAt, lastPromptAt].compactMap { $0 }.max()!
         var date = base.addingTimeInterval(settings.noteGap)
         if date < now { date = now.addingTimeInterval(60) }

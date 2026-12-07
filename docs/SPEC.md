@@ -125,7 +125,7 @@ separate balance.
 
 - With the phone nearby: actions and dictations are sent to the phone; the watch records no
   location of its own.
-- Without the phone: the watch keeps its own journal (actions, dictation audio, geofence
+- Without the phone: the watch keeps its own journal (actions, dictated notes, geofence
   events where available). Optionally (setting, off by default) a coarse GPS track, one
   fix every few minutes, **only while the phone is out of reach**. Everything syncs when
   the phone is back; the phone merges and de-duplicates.
@@ -146,8 +146,15 @@ separate balance.
 
 - Dictate on the watch or the phone; language **German by default, switchable to English
   per note**.
-- The watch records audio and hands it to the phone, which transcribes on the device. Audio
-  is kept until the transcript is confirmed (retention configurable).
+- The watch uses its own text input (dictation, scribble or keyboard; `TextFieldLink`, as
+  in pokit-watch, the owner's choice on 2026-12-07): the text is there at once and goes to
+  the phone as a finished note. Apps can't choose its language; the user switches it in the
+  input screen and watchOS remembers it, and the note's language is read from the text.
+  watchOS opens the input only on a tap, so a prompt, the complication or the widget opens
+  a sheet with the Dictate button. Until 0.6 the watch recorded audio for the phone to
+  transcribe.
+- The phone records audio and transcribes it on the device. Audio is kept until the
+  transcript is confirmed (retention configurable).
 - A dictation attaches to the segment running at that time; a dictation about "the whole
   day" attaches to the day.
 - Every description keeps the minute it was recorded or typed. Time references in it are
@@ -156,8 +163,10 @@ separate balance.
   Stunde", English equivalents. The day views show the resolved times, the real report lists
   them, and the text itself stays as dictated. Phone and PC share the rules
   (`fixtures/descriptions/cases.json`).
-- The watch asks for a dictation **when work ends** and **after 3 h of work without a
-  note**, with limits so the prompts don't nag:
+- Reminders to dictate are **off unless turned on** (Settings › Dictation prompts, one switch
+  for phone and watch; the watch gets the phone's choice with the snapshot; owner's wish
+  2026-12-07). When on, the watch asks for a dictation **when work ends** and **after 3 h of
+  work without a note**, with limits so the prompts don't nag:
   - no prompt if you dictated within the last hour (work end) or the last 3 h (3 h prompt);
   - a work end after 20:00 moves the prompt to the next morning ("Yesterday: anything to
     add?");
@@ -317,6 +326,10 @@ line numbers.
 - **Main screen: action list.** Totals on top (today, week); rows *Work · \<place\>* (with
   timer when running), *Home office*, *Business trip*, *Dictate*. Tapping the running row
   offers pause, stop, switch description/label.
+- **Slips:** a tap that switches between work, home office and travel within 2 minutes of
+  the last such tap corrects it (owner's wish, 2026-12-07): one entry from the first tap
+  on, of the last tap's kind and place (`TimelineBuilder.switchGrace`). Pauses, stops and
+  geofence entries are never folded.
 - **Smart Stack widget**: status, today/week totals, buttons **Start/Stop** and **Dictate**
   (work without opening the app).
 - **Complication**: today's hours.

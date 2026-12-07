@@ -38,6 +38,12 @@ final class WatchLink: NSObject, WCSessionDelegate {
             session.transferUserInfo([LinkKey.events: data])
             sent.formUnion(events.map(\.id))
         }
+        // Text notes (the watch's own dictation) go like events: queued, delivered later.
+        let texts = notes.filter { $0.audioFile == nil && $0.text != nil }
+        if !texts.isEmpty, let data = try? WatchJournal.encoder.encode(texts) {
+            session.transferUserInfo([LinkKey.notes: data])
+            sent.formUnion(texts.map { "note-" + $0.id })
+        }
         for note in notes {
             guard let file = note.audioFile,
                   let meta = try? WatchJournal.encoder.encode(note) else { continue }
@@ -103,11 +109,20 @@ final class WatchLink: NSObject, WCSessionDelegate {
 
     /// A failed transfer goes back into the queue for the next attempt.
     func session(_ session: WCSession, didFinish userInfoTransfer: WCSessionUserInfoTransfer, error: Error?) {
-        guard error != nil, let data = userInfoTransfer.userInfo[LinkKey.events] as? Data,
-              let events = try? WatchJournal.decoder.decode([JournalEvent].self, from: data) else { return }
+        guard error != nil else { return }
+        var unsent: [String] = []
+        if let data = userInfoTransfer.userInfo[LinkKey.events] as? Data,
+           let events = try? WatchJournal.decoder.decode([JournalEvent].self, from: data) {
+            unsent += events.map(\.id)
+        }
+        if let data = userInfoTransfer.userInfo[LinkKey.notes] as? Data,
+           let notes = try? WatchJournal.decoder.decode([Note].self, from: data) {
+            unsent += notes.map { "note-" + $0.id }
+        }
+        guard !unsent.isEmpty else { return }
         queue.async {
             let journal = WatchJournal.standard()
-            journal.setSent(journal.sentIDs.subtracting(events.map(\.id)))
+            journal.setSent(journal.sentIDs.subtracting(unsent))
         }
     }
 

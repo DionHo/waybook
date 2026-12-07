@@ -24,9 +24,7 @@ struct WatchRootView: View {
                             .listRowBackground(RoundedRectangle(cornerRadius: 14).fill(current.kind.color.opacity(0.35)))
                     }
                     startRows
-                    Button { model.showDictation = true } label: {
-                        Label("Dictate", systemImage: "mic.fill")
-                    }
+                    DictateButton()
                     holidaySection
                     Section {
                         Toggle("Track without iPhone", isOn: Binding(get: { model.trackWithoutPhone },
@@ -172,12 +170,7 @@ struct RunningSheet: View {
                         Button { act(.pause) } label: { Label("Pause", systemImage: "pause.fill") }
                     }
                     Button(role: .destructive) { act(.stop) } label: { Label("Stop", systemImage: "stop.fill") }
-                    Button {
-                        dismiss()
-                        model.presentLater { $0.showDictation = true }
-                    } label: {
-                        Label("Dictate", systemImage: "mic.fill")
-                    }
+                    DictateButton { dismiss() }
                 } else {
                     Text("Nothing running")
                 }
@@ -202,103 +195,56 @@ struct StopPromptView: View {
                 Text("What did you work on today?")
                     .font(.headline)
                     .multilineTextAlignment(.center)
-                Button {
-                    dismiss()
-                    model.presentLater { $0.showDictation = true }
-                } label: {
-                    Label("Dictate", systemImage: "mic.fill")
-                }
-                .tint(.blue)
+                DictateButton { dismiss() }
+                    .tint(.blue)
                 Button("Later") { dismiss() }
             }
         }
     }
 }
 
-/// Records on the watch; the phone transcribes it later on the device.
+/// Opened by a prompt, a complication or the widget: watchOS lets only a tap open its text
+/// input, so this sheet offers the button (as pokit-watch does).
 struct DictationView: View {
-    @EnvironmentObject private var model: WatchModel
     @Environment(\.dismiss) private var dismiss
-    @StateObject private var recorder = AudioRecorder()
-    @State private var language = "de"
-    @State private var noteID = WaybookID.make()
-    @State private var startedAt = Date()
-    @State private var failed: String?
-
-    private var fileName: String { "\(noteID).m4a" }
 
     var body: some View {
-        VStack(spacing: 8) {
-            // Switchable while recording: the language only matters for the transcription.
-            HStack(spacing: 6) {
-                ForEach(["de", "en"], id: \.self) { lang in
-                    Button(lang.uppercased()) { language = lang }
-                        .buttonStyle(.bordered)
-                        .tint(language == lang ? .blue : .gray)
-                        .font(.caption.weight(.bold))
+        ScrollView {
+            VStack(spacing: 10) {
+                Text("What are you working on?")
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+                DictateButton { dismiss() }
+                    .tint(.blue)
+                Button("Later") { dismiss() }
+            }
+        }
+    }
+}
+
+/// The watch's own text input (dictation, scribble or keyboard; owner's choice, 2026-12-07,
+/// as in pokit-watch): the text is there at once, kept as a note and sent to the iPhone.
+/// The language is picked in the input screen; watchOS remembers it for the app.
+struct DictateButton: View {
+    @EnvironmentObject private var model: WatchModel
+    /// Called after a note was kept, e.g. to close the sheet the button sits in.
+    var done: () -> Void = {}
+
+    var body: some View {
+        TextFieldLink(
+            prompt: Text("What are you working on?"),
+            label: {
+                Label("Dictate", systemImage: "mic.fill")
+            },
+            onSubmit: { text in
+                model.saveTextNote(text)
+                // Let the input screen close first; closing both at once can drop one.
+                let done = done
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(400))
+                    done()
                 }
             }
-
-            HStack(spacing: 3) {
-                ForEach(0..<9, id: \.self) { i in
-                    Capsule()
-                        .fill(.blue)
-                        .frame(width: 4, height: barHeight(i))
-                }
-            }
-            .frame(height: 30)
-            .animation(.easeOut(duration: 0.1), value: recorder.level)
-
-            Text(String(format: "%d:%02d", Int(recorder.elapsed) / 60, Int(recorder.elapsed) % 60))
-                .font(.title3.monospacedDigit())
-
-            if let failed {
-                Text(failed).font(.caption2).foregroundStyle(.red)
-            }
-
-            Button {
-                recorder.isRecording ? finish() : start()
-            } label: {
-                Label(recorder.isRecording ? "Done" : "Record",
-                      systemImage: recorder.isRecording ? "stop.fill" : "mic.fill")
-            }
-            .tint(recorder.isRecording ? .red : .blue)
-        }
-        .onAppear {
-            language = model.dictationLanguage
-            if !model.journal.isDemo { start() }
-        }
-        .onDisappear {
-            if recorder.isRecording { recorder.stop() }
-        }
-    }
-
-    private func barHeight(_ i: Int) -> CGFloat {
-        let shape: [Double] = [0.35, 0.6, 0.85, 0.5, 1, 0.7, 0.45, 0.8, 0.4]
-        let level = model.journal.isDemo ? 0.8 : recorder.level
-        return 4 + CGFloat(26 * level * shape[i])
-    }
-
-    private func start() {
-        Task {
-            guard await AudioRecorder.requestPermission() else {
-                failed = String(localized: "Microphone access is off.")
-                return
-            }
-            do {
-                try FileManager.default.createDirectory(at: model.audioDirectory, withIntermediateDirectories: true)
-                startedAt = model.now
-                try recorder.start(to: model.audioDirectory.appendingPathComponent(fileName))
-            } catch {
-                failed = error.localizedDescription
-            }
-        }
-    }
-
-    private func finish() {
-        let duration = recorder.stop()
-        model.dictationLanguage = language
-        model.saveDictation(id: noteID, startedAt: startedAt, language: language, duration: duration, fileName: fileName)
-        dismiss()
+        )
     }
 }

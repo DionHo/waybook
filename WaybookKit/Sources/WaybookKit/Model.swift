@@ -111,6 +111,9 @@ public enum TransportMode: String, Codable, CaseIterable, Sendable {
 public enum EntrySource: String, Codable, CaseIterable, Sendable {
     /// `track`: derived from the GPS track of a trip.
     case phone, watch, geofence, pc, `import`, track
+
+    /// Entered by a person on one of the devices (not detected or imported).
+    public var isManual: Bool { self == .phone || self == .watch || self == .pc }
 }
 
 public enum DeviceKind: String, Codable, CaseIterable, Sendable {

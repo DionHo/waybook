@@ -58,6 +58,10 @@ final class PhoneWatchLink: NSObject, WCSessionDelegate {
            let points = try? Self.decoder.decode([TrackPoint].self, from: data) {
             Task { @MainActor in self.model?.receive(watchTrack: points) }
         }
+        if let data = userInfo[LinkKey.notes] as? Data,
+           let notes = try? Self.decoder.decode([Note].self, from: data) {
+            Task { @MainActor in self.model?.receiveWatchTextNotes(notes) }
+        }
         guard let data = userInfo[LinkKey.events] as? Data,
               let events = try? Self.decoder.decode([JournalEvent].self, from: data) else { return }
         Task { @MainActor in self.model?.receive(events) }
@@ -90,7 +94,8 @@ final class PhoneWatchLink: NSObject, WCSessionDelegate {
                 return
             }
             let snapshot = WatchSnapshot.make(timeline: model.timeline, events: model.store.events, places: model.places,
-                                              notes: model.notes, calendar: model.calendar, now: model.now)
+                                              notes: model.notes, calendar: model.calendar, now: model.now,
+                                              vacation: model.vacations.running, prompts: model.settings.prompts)
             if let data = try? Self.encoder.encode(snapshot) {
                 replyHandler([LinkKey.snapshot: data])
             } else {

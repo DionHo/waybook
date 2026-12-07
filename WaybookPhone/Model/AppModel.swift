@@ -159,7 +159,8 @@ final class AppModel: ObservableObject {
     private func publish() {
         guard !isDemo else { return }
         watchLink.send(snapshot: WatchSnapshot.make(timeline: timeline, events: store.events, places: places,
-                                                    notes: notes, calendar: calendar, now: now, vacation: vacations.running))
+                                                    notes: notes, calendar: calendar, now: now, vacation: vacations.running,
+                                                    prompts: settings.prompts))
         prompts.rescheduleNoteGap()
         prompts.rescheduleHomeOffice()
         let running = timeline.running
@@ -506,6 +507,15 @@ final class AppModel: ObservableObject {
         n.transcriptState = .pending
         save(note: n)
         transcriber.processPending()
+    }
+
+    /// Dictated with the watch's own text input: finished text, kept as it came.
+    func receiveWatchTextNotes(_ incoming: [Note]) {
+        for note in incoming {
+            try? store.upsert(note: note)
+        }
+        notes = store.notes
+        publish()
     }
 
     func save(note: Note) {

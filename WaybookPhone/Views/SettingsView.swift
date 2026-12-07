@@ -186,19 +186,26 @@ struct SettingsView: View {
 
     private var promptsSection: some View {
         Section {
-            Toggle("Ask when work ends", isOn: $model.settings.prompts.workEndEnabled)
-            Toggle("Ask after 3 h without a note", isOn: $model.settings.prompts.noteGapEnabled)
-            Button("Allow notifications") {
-                Task { _ = await model.prompts.requestPermission() }
-            }
-            if let muted = model.settings.prompts.mutedUntil, muted > model.now {
-                LabeledContent("Muted until", value: "\(Fmt.day(muted)), \(Fmt.time(muted))")
-                Button("Unmute") { model.settings.prompts.mutedUntil = nil }
+            // Rebuilt on change, so a pending reminder goes away at once and the watch follows.
+            Toggle("Dictation reminders", isOn: Binding(get: { model.settings.prompts.enabled },
+                                                        set: { model.settings.prompts.enabled = $0; model.rebuild() }))
+            if model.settings.prompts.enabled {
+                Toggle("Ask when work ends", isOn: Binding(get: { model.settings.prompts.workEndEnabled },
+                                                           set: { model.settings.prompts.workEndEnabled = $0; model.rebuild() }))
+                Toggle("Ask after 3 h without a note", isOn: Binding(get: { model.settings.prompts.noteGapEnabled },
+                                                                     set: { model.settings.prompts.noteGapEnabled = $0; model.rebuild() }))
+                Button("Allow notifications") {
+                    Task { _ = await model.prompts.requestPermission() }
+                }
+                if let muted = model.settings.prompts.mutedUntil, muted > model.now {
+                    LabeledContent("Muted until", value: "\(Fmt.day(muted)), \(Fmt.time(muted))")
+                    Button("Unmute") { model.settings.prompts.mutedUntil = nil }
+                }
             }
         } header: {
             Text("Dictation prompts")
         } footer: {
-            Text("No prompt right after you dictated; work ending after 20:00 is asked about the next morning.")
+            Text("Reminders on the iPhone and the watch to describe your work. No prompt right after you dictated; work ending after 20:00 is asked about the next morning.")
         }
     }
 

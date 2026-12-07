@@ -1691,6 +1691,16 @@
         }
       }
     },
+    "Dictation reminders": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktier-Erinnerungen"
+          }
+        }
+      }
+    },
     "Did you drive yourself?": {
       "localizations": {
         "de": {
@@ -2891,16 +2901,6 @@
         }
       }
     },
-    "No prompt right after you dictated; work ending after 20:00 is asked about the next morning.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Erinnerung direkt nach einem Diktat; nach 20:00 endende Arbeit wird am nächsten Morgen erfragt."
-          }
-        }
-      }
-    },
     "No subfolders.": {
       "localizations": {
         "de": {
@@ -3847,6 +3847,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bemerkung"
+          }
+        }
+      }
+    },
+    "Reminders on the iPhone and the watch to describe your work. No prompt right after you dictated; work ending after 20:00 is asked about the next morning.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erinnerungen auf iPhone und Watch, deine Arbeit zu beschreiben. Keine Erinnerung direkt nach einem Diktat; nach 20:00 endende Arbeit wird am nächsten Morgen erfragt."
           }
         }
       }

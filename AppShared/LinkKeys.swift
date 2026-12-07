@@ -13,6 +13,9 @@ enum LinkKey {
     static let request = "request"
     /// userInfo watch → phone: JSON array of TrackPoint (the watch's own track).
     static let track = "track"
+    /// userInfo watch → phone: JSON array of Note, dictated with the watch's own text input
+    /// (text only, no audio).
+    static let notes = "notes"
 }
 
 /// Dictation prompts. The watch registers the same categories so that a phone notification
