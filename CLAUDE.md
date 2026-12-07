@@ -246,8 +246,10 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   keeps a finished, confirmed note (language guessed with `NLLanguageRecognizer`), sent as
   userInfo `LinkKey.notes`, stored by `AppModel.receiveWatchTextNotes`; the audio file path
   stays for older watch builds. The phone keeps its own audio dictation and transcription.
-- Latest TestFlight upload: build 2612031134, version 0.6.1 (2026-12-03, the notification
-  crash fix), handed to the external group with `[testflight-handover]`. Before: build
+- Latest TestFlight upload: build 2612070535, version 0.7.0 (2026-12-07, quick switches,
+  optional reminders, watch system dictation; internal only). Before: build 2612031134,
+  version 0.6.1 (2026-12-03, the notification crash fix), handed to the external group with
+  `[testflight-handover]`. Before: build
   2612030716, version 0.6.0 (2026-12-03): the rules form
   saves in place keeping comments (`PolicyPatcher`); before: 2612030555 (rules form),
   2612030356 (text editor), all at the owner's request; 2612030716 is in the external group
