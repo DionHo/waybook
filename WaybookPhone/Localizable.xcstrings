@@ -51,6 +51,16 @@
         }
       }
     },
+    "%@ of work without a note": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Arbeit ohne Notiz"
+          }
+        }
+      }
+    },
     "%@ visits · %@ h": {
       "localizations": {
         "de": {
@@ -261,16 +271,6 @@
         }
       }
     },
-    "3 h of work without a note": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3 Std. Arbeit ohne Notiz"
-          }
-        }
-      }
-    },
     "A car leg has no driver answer yet; it counts as driving (lower cap).": {
       "localizations": {
         "de": {
@@ -441,6 +441,16 @@
         }
       }
     },
+    "After %@ without a note": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach %@ ohne Notiz"
+          }
+        }
+      }
+    },
     "After the longest real break": {
       "localizations": {
         "de": {
@@ -581,16 +591,6 @@
         }
       }
     },
-    "Ask after 3 h without a note": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nach 3 Std. ohne Notiz fragen"
-          }
-        }
-      }
-    },
     "Ask at": {
       "localizations": {
         "de": {
@@ -637,6 +637,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bei Arbeitsende fragen"
+          }
+        }
+      }
+    },
+    "Ask while working without a note": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei Arbeit ohne Notiz fragen"
           }
         }
       }

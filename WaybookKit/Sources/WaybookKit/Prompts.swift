@@ -9,6 +9,17 @@ public struct PromptSettings: Codable, Equatable, Sendable {
     public var noteGapEnabled: Bool = true
     /// Ask after this much work without a note.
     public var noteGap: TimeInterval = 3 * 3600
+
+    /// The choices for `noteGap` (20 min to 8 h, the owner's range): finer where a few
+    /// minutes matter.
+    public static let noteGapSteps: [TimeInterval] = [20, 30, 45, 60, 90, 120, 150, 180, 240, 300, 360, 420, 480]
+        .map { TimeInterval($0 * 60) }
+
+    /// The next longer choice, nil at the longest.
+    public static func longerNoteGap(than gap: TimeInterval) -> TimeInterval? { noteGapSteps.first { $0 > gap } }
+
+    /// The next shorter choice, nil at the shortest.
+    public static func shorterNoteGap(than gap: TimeInterval) -> TimeInterval? { noteGapSteps.last { $0 < gap } }
     /// No work-end prompt if you dictated within this time before stopping.
     public var recentNote: TimeInterval = 3600
     /// A work end at or after this hour is asked about the next morning instead.

@@ -65,7 +65,7 @@ final class PromptScheduler: NSObject, UNUserNotificationCenterDelegate {
             center.removePendingNotificationRequests(withIdentifiers: [Prompt.noteGapID])
             if let date {
                 let content = UNMutableNotificationContent()
-                content.title = String(localized: "3 h of work without a note")
+                content.title = String(localized: "\(Fmt.interval(settings.prompts.noteGap)) of work without a note")
                 content.body = String(localized: "What are you working on?")
                 content.categoryIdentifier = Prompt.noteGapCategory
                 content.sound = .default

@@ -1,12 +1,12 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "3 h of work without a note": {
+    "%@ of work without a note": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "3 Std. Arbeit ohne Notiz"
+            "value": "%@ Arbeit ohne Notiz"
           }
         }
       }

@@ -8,6 +8,11 @@ enum Fmt {
         return String(format: "%d:%02d", m / 60, m % 60)
     }
 
+    /// A setting's length in the phone's language: "20 min", "1 hr, 30 min", "1 Std., 30 Min.".
+    static func interval(_ t: TimeInterval) -> String {
+        Duration.seconds(t).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+    }
+
     static func time(_ d: Date) -> String {
         d.formatted(date: .omitted, time: .shortened)
     }

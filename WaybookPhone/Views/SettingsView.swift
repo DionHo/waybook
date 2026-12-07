@@ -192,8 +192,14 @@ struct SettingsView: View {
             if model.settings.prompts.enabled {
                 Toggle("Ask when work ends", isOn: Binding(get: { model.settings.prompts.workEndEnabled },
                                                            set: { model.settings.prompts.workEndEnabled = $0; model.rebuild() }))
-                Toggle("Ask after 3 h without a note", isOn: Binding(get: { model.settings.prompts.noteGapEnabled },
-                                                                     set: { model.settings.prompts.noteGapEnabled = $0; model.rebuild() }))
+                Toggle("Ask while working without a note", isOn: Binding(get: { model.settings.prompts.noteGapEnabled },
+                                                                         set: { model.settings.prompts.noteGapEnabled = $0; model.rebuild() }))
+                if model.settings.prompts.noteGapEnabled {
+                    let gap = model.settings.prompts.noteGap
+                    Stepper("After \(Fmt.interval(gap)) without a note",
+                            onIncrement: noteGapAction(PromptSettings.longerNoteGap(than: gap)),
+                            onDecrement: noteGapAction(PromptSettings.shorterNoteGap(than: gap)))
+                }
                 Button("Allow notifications") {
                     Task { _ = await model.prompts.requestPermission() }
                 }
@@ -206,6 +212,16 @@ struct SettingsView: View {
             Text("Dictation prompts")
         } footer: {
             Text("Reminders on the iPhone and the watch to describe your work. No prompt right after you dictated; work ending after 20:00 is asked about the next morning.")
+        }
+    }
+
+    /// nil at either end, which greys out that half of the stepper. Rebuilt so the pending
+    /// reminder moves to the new time at once.
+    private func noteGapAction(_ gap: TimeInterval?) -> (() -> Void)? {
+        guard let gap else { return nil }
+        return {
+            model.settings.prompts.noteGap = gap
+            model.rebuild()
         }
     }
 

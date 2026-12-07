@@ -130,7 +130,7 @@ final class WatchModel: ObservableObject {
     /// The phone's choice (off until the phone says otherwise).
     private var promptSettings: PromptSettings { journal.snapshot?.prompts ?? PromptSettings() }
 
-    /// Without the phone, the watch asks after 3 h without a note itself. With the phone
+    /// Without the phone, the watch asks after the set time without a note itself. With the phone
     /// around, the phone's notification (shown on the wrist) does it, so no duplicates.
     private func scheduleGapPromptIfAlone() {
         let center = UNUserNotificationCenter.current()
@@ -142,7 +142,7 @@ final class WatchModel: ObservableObject {
             return
         }
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "3 h of work without a note")
+        content.title = String(localized: "\(Fmt.interval(promptSettings.noteGap)) of work without a note")
         content.body = String(localized: "What are you working on?")
         content.categoryIdentifier = Prompt.noteGapCategory
         content.sound = .default

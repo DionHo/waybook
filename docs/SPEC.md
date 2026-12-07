@@ -165,9 +165,10 @@ separate balance.
   (`fixtures/descriptions/cases.json`).
 - Reminders to dictate are **off unless turned on** (Settings › Dictation prompts, one switch
   for phone and watch; the watch gets the phone's choice with the snapshot; owner's wish
-  2026-12-07). When on, the watch asks for a dictation **when work ends** and **after 3 h of
-  work without a note**, with limits so the prompts don't nag:
-  - no prompt if you dictated within the last hour (work end) or the last 3 h (3 h prompt);
+  2026-12-07). When on, the watch asks for a dictation **when work ends** and **after a set time of
+  work without a note** (20 min to 8 h with + and −, default 3 h; owner's wish 2026-12-07),
+  with limits so the prompts don't nag:
+  - no prompt if you dictated within the last hour (work end) or within the set time;
   - a work end after 20:00 moves the prompt to the next morning ("Yesterday: anything to
     add?");
   - *Not today* mutes all prompts until tomorrow; each prompt type can be switched off in

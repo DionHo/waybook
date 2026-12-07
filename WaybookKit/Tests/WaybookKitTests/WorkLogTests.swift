@@ -172,6 +172,19 @@ final class PromptPlannerTests: XCTestCase {
                                              calendar: cal, now: t("2026-11-16 17:12")), .skip)
     }
 
+    func testNoteGapChoices() {
+        XCTAssertEqual(PromptSettings.longerNoteGap(than: 3 * 3600), 4 * 3600)
+        XCTAssertEqual(PromptSettings.shorterNoteGap(than: 3 * 3600), 150 * 60)
+        XCTAssertEqual(PromptSettings.shorterNoteGap(than: 25 * 60), 20 * 60, "a value between steps goes to a step")
+        XCTAssertNil(PromptSettings.shorterNoteGap(than: 20 * 60))
+        XCTAssertNil(PromptSettings.longerNoteGap(than: 8 * 3600))
+        var short = settings
+        short.noteGap = 20 * 60
+        let work = Segment(id: "s", start: t("2026-11-19 08:02"), end: nil, kind: .work, state: .detected, source: .geofence)
+        XCTAssertEqual(PromptPlanner.noteGap(current: work, lastNoteAt: nil, lastPromptAt: nil, settings: short,
+                                             calendar: cal, now: t("2026-11-19 08:05")), t("2026-11-19 08:22"))
+    }
+
     func testNoteGap() {
         let work = Segment(id: "s", start: t("2026-11-19 08:02"), end: nil, kind: .work, state: .detected, source: .geofence)
         XCTAssertEqual(PromptPlanner.noteGap(current: work, lastNoteAt: nil, lastPromptAt: nil, settings: settings,
