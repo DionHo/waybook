@@ -124,6 +124,9 @@ extension ReportLabels {
         l.overtimeAfter = String(localized: "Overtime balance at the end")
         l.separateBefore = String(localized: "Not reported at the start")
         l.separateAfter = String(localized: "Not reported at the end")
+        l.registered = String(localized: "Registered overtime")
+        l.registeredBefore = String(localized: "Registered overtime at the start")
+        l.registeredAfter = String(localized: "Registered overtime at the end")
         l.trips = String(localized: "Business trips")
         l.destinations = String(localized: "Destinations")
         l.weekdays = Calendar.current.shortWeekdaySymbols

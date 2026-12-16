@@ -130,7 +130,10 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   policy's `balances_start` (draw-downs depend on the balance before the day) and fits each
   day per SPEC 6.2; `AppModel.refreshEmployer` runs it on every rebuild. Invariant: real
   active = reported + `toSeparate` (except "leave out" days). Per-day decisions and
-  absences live in `days.json` (`DayData`), never in the journal. `policy.yaml` is read from
+  absences live in `days.json` (`DayData`), never in the journal. Registered overtime
+  ("Angemeldete Überstunden", 2026-12-16): `DayDecision.registeredOvertime` moves hh:mm of a
+  day out of the overtime balance (`EmployerDay.registered`, `EmployerResult.registeredAfter`,
+  `AppModel.registeredBalance`); the employer version itself doesn't change. `policy.yaml` is read from
   the backup folder's `Waybook/config/` when the app comes to the front and kept as a local
   copy; parse problems are shown by line, the rest keeps defaults. Reports: `ReportBuilder`
   + `ReportFormat` (CSV) in the Kit, `ReportPDF` on the phone; monthly ones are created on

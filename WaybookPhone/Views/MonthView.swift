@@ -91,6 +91,10 @@ struct WeekReviewView: View {
                 LabeledContent("Reported", value: "\(Fmt.duration(employer.map(\.reported).reduce(0, +))) h")
                 LabeledContent("Target", value: "\(Fmt.duration(finished.map { $0.target - $0.credited }.reduce(0, +))) h")
                 LabeledContent("Overtime", value: "\(Fmt.signed(finished.map(\.overtime).reduce(0, +))) h")
+                let registered = employer.map(\.registered).reduce(0, +)
+                if registered != 0 {
+                    LabeledContent("Registered overtime", value: "\(Fmt.signed(registered)) h")
+                }
                 LabeledContent("Not reported", value: "\(Fmt.signed(finished.map(\.toSeparate).reduce(0, +))) h")
             } footer: {
                 Text("Reported is the employer version. Target and overtime count finished days; vacation and sick days are already taken off the target.")

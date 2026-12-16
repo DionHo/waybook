@@ -36,14 +36,19 @@ public struct DayDecision: Codable, Equatable, Sendable {
     public var drawDown: Bool?
     /// Where the policy break starts, if the user moved it.
     public var paddingStart: Date?
+    /// Hours moved on this day from the overtime balance (Gleitzeit) to registered overtime
+    /// ("Angemeldete Überstunden"), so it's clear they are no longer flexitime.
+    public var registeredOvertime: TimeInterval?
 
-    public init(weekend: WeekendChoice? = nil, drawDown: Bool? = nil, paddingStart: Date? = nil) {
+    public init(weekend: WeekendChoice? = nil, drawDown: Bool? = nil, paddingStart: Date? = nil,
+                registeredOvertime: TimeInterval? = nil) {
         self.weekend = weekend
         self.drawDown = drawDown
         self.paddingStart = paddingStart
+        self.registeredOvertime = registeredOvertime
     }
 
-    var isEmpty: Bool { weekend == nil && drawDown == nil && paddingStart == nil }
+    var isEmpty: Bool { weekend == nil && drawDown == nil && paddingStart == nil && registeredOvertime == nil }
 }
 
 /// Absences and decisions, keyed by "yyyy-MM-dd".

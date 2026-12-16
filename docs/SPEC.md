@@ -99,6 +99,11 @@ section 6). Reports for the employer show only the employer version.
 - *Separate balance*: real hours minus employer hours. Goal: keep it at 0 by drawing it
   down on later days. Carried indefinitely.
 
+Next to them, *registered overtime* ("Angemeldete Überstunden", owner's wish 2026-12-16):
+on any day you can move hh:mm (quarter hours) out of the overtime balance, so it's clear
+they are no longer flexitime (e.g. overtime that gets paid). It starts at 0 at the balance
+start and only holds what was moved; the employer version itself doesn't change.
+
 Invariant (tested): over any period, real active time = employer active time + change of the
 separate balance.
 
@@ -268,6 +273,11 @@ lunch 12:15–12:45, work 12:45–18:02, drive 18:02–21:04 = 15:03 h active.
 - The separate balance is shown as **"Not reported yet: +5:03 h · goal 0"** with the next
   draw-down proposal next to it. The overtime balance is shown separately against the 35 h
   target, with its sign spelled out ("+2:15 h overtime").
+- Registered overtime: a stepper in the day view's "For the employer" part (plus "Move all
+  of the day's overtime"); its balance appears on the Today card once it isn't 0, the week
+  review shows the week's moves, and both reports list it at the start and end of the
+  period and per day in the remark ("Registered overtime +1:30"), only when used. Moves
+  count at once (today's too); the overtime balance stays "until yesterday" otherwise.
 
 ### 6.4 `policy.yaml` (sketch)
 
@@ -481,7 +491,8 @@ laptop work at home) reach the phone with the next exchange, not earlier.
   marks unconfirmed days; the employer report doesn't.
 - **Real report** (for you): real times, kinds of time, places, descriptions, both balances.
 - **Employer report**: employer version only (start, end, breaks, totals, kinds of time,
-  trips with means of transport, overtime balance). No real times, no separate balance.
+  trips with means of transport, overtime balance, registered overtime when used). No real
+  times, no separate balance.
 - Formats: PDF (A4 landscape) and CSV (semicolon-separated with BOM, as German Excel
   expects) (A5). Labels follow the phone's language.
 - The monthly reports are created when the app is opened on the 1st or later (iOS doesn't

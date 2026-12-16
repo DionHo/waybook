@@ -437,6 +437,70 @@ final class EmployerEngineTests: XCTestCase {
         XCTAssertTrue(csv.contains("Urlaub (days);0"))
     }
 
+    /// Two office days of 9:00 h each (2:00 h over the 7:00 h target); 1:30 h of the first
+    /// moved to registered overtime.
+    func registeredWeek() -> (EmployerEngine, Timeline) {
+        var data = DayData()
+        data.update(tuesday) { $0.registeredOvertime = 90 * 60 }
+        let tl = Timeline(segments: [
+            seg("2026-12-01 08:00", "2026-12-01 12:00", .work, place: office.id),
+            seg("2026-12-01 12:00", "2026-12-01 12:30", .break, place: office.id),
+            seg("2026-12-01 12:30", "2026-12-01 17:30", .work, place: office.id),
+            seg("2026-12-02 08:00", "2026-12-02 12:00", .work, place: office.id),
+            seg("2026-12-02 12:00", "2026-12-02 12:30", .break, place: office.id),
+            seg("2026-12-02 12:30", "2026-12-02 17:30", .work, place: office.id),
+        ], trips: [])
+        return (engine(data), tl)
+    }
+
+    func testRegisteredOvertimeLeavesTheOvertimeBalance() {
+        let (e, tl) = registeredWeek()
+        let wednesday = DayKey(year: 2026, month: 12, day: 2)
+        let r = e.compute(from: tuesday, to: wednesday, timeline: tl, now: t("2026-12-03 12:00"))
+        XCTAssertEqual(minutes(r.days[0].reported), 540, "the employer still sees the hours")
+        XCTAssertEqual(minutes(r.days[0].toSeparate), 0)
+        XCTAssertEqual(minutes(r.days[0].registered), 90)
+        XCTAssertEqual(minutes(r.days[0].overtime), 30)
+        XCTAssertEqual(minutes(r.days[1].overtime), 120)
+        XCTAssertEqual(minutes(r.overtimeAfter - r.overtimeBefore), 150)
+        XCTAssertEqual(minutes(r.registeredBefore), 0)
+        XCTAssertEqual(minutes(r.registeredAfter), 90)
+        // Nothing is lost: what left the overtime balance is in registered overtime.
+        let plain = engine().compute(from: tuesday, to: wednesday, timeline: tl, now: t("2026-12-03 12:00"))
+        XCTAssertEqual(plain.overtimeAfter, r.overtimeAfter + r.registeredAfter)
+    }
+
+    func testRegisteredOvertimeInReports() {
+        let (e, tl) = registeredWeek()
+        let wednesday = DayKey(year: 2026, month: 12, day: 2)
+        let r = ReportBuilder.build(.employer, from: wednesday, to: wednesday, timeline: tl, engine: e,
+                                    places: allPlaces, notes: [], now: t("2026-12-03 12:00"))
+        XCTAssertEqual(minutes(r.registeredBefore), 90)
+        XCTAssertEqual(minutes(r.registeredAfter), 90)
+        let csv = ReportFormat.csv(r, labels: ReportLabels(), calendar: cal)
+        XCTAssertTrue(csv.contains("Registered overtime at the end;+1:30"))
+        let first = ReportBuilder.build(.employer, from: tuesday, to: tuesday, timeline: tl, engine: e,
+                                        places: allPlaces, notes: [], now: t("2026-12-03 12:00"))
+        let row = ReportFormat.row(first.days[0], kind: .employer, labels: ReportLabels(), calendar: cal)
+        XCTAssertEqual(row[9], "+0:30")
+        XCTAssertEqual(row.last, "Registered overtime +1:30")
+        // A month without any never mentions it.
+        let none = ReportBuilder.build(.employer, from: tuesday, to: wednesday, timeline: tl, engine: engine(),
+                                       places: allPlaces, notes: [], now: t("2026-12-03 12:00"))
+        XCTAssertFalse(ReportFormat.csv(none, labels: ReportLabels(), calendar: cal).contains("Registered"))
+    }
+
+    func testOldDayDataDecodesWithoutRegisteredOvertime() throws {
+        let old = #"{"decisions":{"2026-12-01":{"drawDown":true}}}"#
+        let data = try JSONDecoder().decode(DayData.self, from: Data(old.utf8))
+        XCTAssertEqual(data.decision(tuesday).drawDown, true)
+        XCTAssertNil(data.decision(tuesday).registeredOvertime)
+        var cleared = DayData()
+        cleared.update(tuesday) { $0.registeredOvertime = 3600 }
+        cleared.update(tuesday) { $0.registeredOvertime = nil }
+        XCTAssertTrue(cleared.decisions.isEmpty)
+    }
+
     func testDurationFormat() {
         XCTAssertEqual(ReportFormat.duration(5 * 3600 + 3 * 60, sign: true), "+5:03")
         XCTAssertEqual(ReportFormat.duration(-45 * 60, sign: true), "-0:45")

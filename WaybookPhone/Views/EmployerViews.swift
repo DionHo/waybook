@@ -302,6 +302,39 @@ struct DayDecisionsSection: View {
                 Text("Which kinds of absence there are, their names and whether they count as the day's target is set in policy.yaml.")
             }
         }
+        Section {
+            RegisteredOvertimeRow(day: e)
+        } footer: {
+            Text("Moved hours leave the overtime balance (flexitime) on this day and count as registered overtime. The employer version itself doesn't change.")
+        }
+    }
+}
+
+/// Hours of the day moved from the overtime balance to registered overtime ("Angemeldete
+/// Überstunden"), in quarter hours like the employer times.
+struct RegisteredOvertimeRow: View {
+    @EnvironmentObject private var model: AppModel
+    let day: EmployerDay
+
+    var body: some View {
+        let registered = day.registered
+        Stepper(value: Binding(get: { registered / 3600 }, set: { hours in move(hours * 3600) }),
+                in: 0...200, step: 0.25) {
+            LabeledContent {
+                Text("\(Fmt.duration(registered)) h")
+            } label: {
+                Text("Registered overtime")
+            }
+        }
+        // The day's overtime before anything was moved.
+        let earned = day.overtime + registered
+        if earned >= 15 * 60, registered != earned {
+            Button("Move all of the day's overtime (\(Fmt.duration(earned)) h)") { move(earned) }
+        }
+    }
+
+    private func move(_ amount: TimeInterval) {
+        model.updateDecision(on: day.day) { $0.registeredOvertime = amount > 0 ? amount : nil }
     }
 }
 
@@ -385,6 +418,10 @@ struct BalancesCard: View {
             }
             Text("\(Fmt.signed(model.overtimeBalance)) h overtime")
                 .font(.subheadline)
+            if model.registeredBalance != 0 {
+                Text("\(Fmt.signed(model.registeredBalance)) h registered overtime")
+                    .font(.subheadline)
+            }
             if let next = model.drawDownProposals.last {
                 NavigationLink {
                     DayView(day: next.day)

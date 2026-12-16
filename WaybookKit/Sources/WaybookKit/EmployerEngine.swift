@@ -62,6 +62,8 @@ public struct EmployerDay: Equatable, Sendable {
     /// (negative when hours were taken out).
     public var toSeparate: TimeInterval = 0
     public var drawDownProposed: TimeInterval = 0
+    /// Hours the user moved on this day from the overtime balance to registered overtime.
+    public var registered: TimeInterval = 0
 
     public var reported: TimeInterval { segments.filter { $0.kind.isActive }.map(\.duration).reduce(0, +) }
     public var work: TimeInterval { segments.filter { $0.kind == .work || $0.kind == .drawDown }.map(\.duration).reduce(0, +) }
@@ -74,8 +76,8 @@ public struct EmployerDay: Equatable, Sendable {
     public var drawDown: TimeInterval { segments.filter { $0.kind == .drawDown }.map(\.duration).reduce(0, +) }
     public var start: Date? { segments.filter { $0.kind.isActive }.map(\.start).min() }
     public var end: Date? { segments.filter { $0.kind.isActive }.map(\.end).max() }
-    /// What the day adds to the overtime balance.
-    public var overtime: TimeInterval { reported + credited - target }
+    /// What the day adds to the overtime balance, after what was moved to registered overtime.
+    public var overtime: TimeInterval { reported + credited - target - registered }
     public var needsDecision: Bool { flags.contains(.needsDecision) }
     /// A draw-down proposal the user hasn't accepted or refused yet.
     public var drawDownOpen = false
@@ -88,6 +90,10 @@ public struct EmployerResult: Equatable, Sendable {
     public var separateBefore: TimeInterval
     public var overtimeAfter: TimeInterval
     public var separateAfter: TimeInterval
+    /// Registered overtime ("Angemeldete Überstunden"): only what was moved there, from 0 at
+    /// the balance start.
+    public var registeredBefore: TimeInterval = 0
+    public var registeredAfter: TimeInterval = 0
 }
 
 /// The employer version (SPEC 6.2): real segments fitted to the policy, plus both balances.
@@ -114,9 +120,10 @@ public struct EmployerEngine: Sendable {
         let start = min(first, policies.balancesStart)
         var overtime: TimeInterval = 0
         var separate: TimeInterval = 0
+        var registered: TimeInterval = 0
         var started = false
         var days: [EmployerDay] = []
-        var overtimeBefore: TimeInterval = 0, separateBefore: TimeInterval = 0
+        var overtimeBefore: TimeInterval = 0, separateBefore: TimeInterval = 0, registeredBefore: TimeInterval = 0
         var previousEnd: Date?
         let today = calendar.dayKey(now)
         var day = start
@@ -130,19 +137,22 @@ public struct EmployerEngine: Sendable {
             if day == first {
                 overtimeBefore = overtime
                 separateBefore = separate
+                registeredBefore = registered
             }
             let result = self.day(day, timeline: timeline, now: now, separateBefore: started ? separate : 0,
                                   previousEnd: previousEnd, isPast: day < today)
             if started {
                 overtime += result.overtime
                 separate += result.toSeparate
+                registered += result.registered
             }
             previousEnd = result.end ?? previousEnd
             if day >= first { days.append(result) }
             day = calendar.adding(days: 1, to: day)
         }
         return EmployerResult(days: days, overtimeBefore: overtimeBefore, separateBefore: separateBefore,
-                              overtimeAfter: overtime, separateAfter: separate)
+                              overtimeAfter: overtime, separateAfter: separate,
+                              registeredBefore: registeredBefore, registeredAfter: registered)
     }
 
     public func day(_ day: DayKey, timeline: Timeline, now: Date, separateBefore: TimeInterval,
@@ -162,6 +172,8 @@ public struct EmployerEngine: Sendable {
             return c.end! > c.start ? c : nil
         }
         var result = EmployerDay(day: day, real: timeline.totals(in: di, now: now))
+        // Moved on any day, also one off or absent: it's a booking, not time worked.
+        result.registered = decision.registeredOvertime ?? 0
         result.holiday = holiday
         result.isWorkday = isWorkday
         result.target = isWorkday ? p.dailyTarget : 0

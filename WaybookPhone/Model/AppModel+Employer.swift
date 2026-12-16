@@ -182,12 +182,20 @@ extension AppModel {
         return engine.day(day, timeline: timeline, now: now, separateBefore: 0, previousEnd: nil, isPast: day < today)
     }
 
-    /// Balances until yesterday: today isn't over yet.
+    /// Balances until yesterday: today isn't over yet. Hours moved to registered overtime
+    /// leave at once, today's too, so the two always add up.
     var overtimeBalance: TimeInterval {
         guard let e = employer, today >= policies.balancesStart else {
             return policy(on: policies.balancesStart).overtimeStart
         }
-        return e.overtimeAfter - (employerDays[today]?.overtime ?? 0)
+        let d = employerDays[today]
+        return e.overtimeAfter - ((d?.overtime ?? 0) + (d?.registered ?? 0))
+    }
+
+    /// "Angemeldete Überstunden": what was moved out of the overtime balance, today included.
+    var registeredBalance: TimeInterval {
+        guard let e = employer, today >= policies.balancesStart else { return 0 }
+        return e.registeredAfter
     }
 
     var separateBalance: TimeInterval {

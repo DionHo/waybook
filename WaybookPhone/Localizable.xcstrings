@@ -51,6 +51,16 @@
         }
       }
     },
+    "%@ h registered overtime": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Std. angemeldete Überstunden"
+          }
+        }
+      }
+    },
     "%@ of work without a note": {
       "localizations": {
         "de": {
@@ -2691,12 +2701,32 @@
         }
       }
     },
+    "Move all of the day's overtime (%@ h)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Überstunden des Tages verschieben (%@ Std.)"
+          }
+        }
+      }
+    },
     "Move to the separate balance": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Aufs separate Konto"
+          }
+        }
+      }
+    },
+    "Moved hours leave the overtime balance (flexitime) on this day and count as registered overtime. The employer version itself doesn't change.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschobene Stunden verlassen an diesem Tag das Überstundenkonto (Gleitzeit) und zählen als angemeldete Überstunden. Die Arbeitgeberfassung selbst ändert sich nicht."
           }
         }
       }
@@ -3847,6 +3877,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Region"
+          }
+        }
+      }
+    },
+    "Registered overtime": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angemeldete Überstunden"
+          }
+        }
+      }
+    },
+    "Registered overtime at the end": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angemeldete Überstunden am Ende"
+          }
+        }
+      }
+    },
+    "Registered overtime at the start": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angemeldete Überstunden am Anfang"
           }
         }
       }

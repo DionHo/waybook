@@ -50,7 +50,8 @@ employer version is fitted to the company policy by configurable rules.
   "Break (policy) · you worked" and movable. Rules come from `policy.yaml` in the backup
   folder (validated, problems shown by line); German public holidays offline.
 - **Two balances**: overtime against the 35 h week, and the separate balance of hours not
-  reported yet (goal 0), with draw-down proposals on home-office days.
+  reported yet (goal 0), with draw-down proposals on home-office days. Hours of a day can
+  be moved out of the overtime balance to registered overtime (e.g. paid overtime).
 - **Decisions**: weekend and holiday work (report, move to the separate balance, leave
   out; can be remembered), vacation, sick days, overtime off, special leave.
 - **Reports** as PDF and CSV, real and employer, for any range; last month's created on

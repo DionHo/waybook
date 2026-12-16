@@ -28,6 +28,8 @@ public struct ReportDay: Equatable, Sendable {
     public var overtime: TimeInterval = 0
     /// What the day adds to the separate balance (real report only).
     public var separate: TimeInterval = 0
+    /// Moved from the overtime balance to registered overtime on this day.
+    public var registered: TimeInterval = 0
     public var places: [String] = []
     public var transport: [TransportMode] = []
     /// Display name of the absence, if the day is one.
@@ -64,6 +66,8 @@ public struct Report: Equatable, Sendable {
     /// Real report only (zero in the employer report).
     public var separateBefore: TimeInterval
     public var separateAfter: TimeInterval
+    public var registeredBefore: TimeInterval = 0
+    public var registeredAfter: TimeInterval = 0
 
     public var work: TimeInterval { days.map(\.work).reduce(0, +) }
     public var travel: TimeInterval { days.map(\.travel).reduce(0, +) }
@@ -72,6 +76,7 @@ public struct Report: Equatable, Sendable {
     public var target: TimeInterval { days.map(\.target).reduce(0, +) }
     public var overtime: TimeInterval { days.map(\.overtime).reduce(0, +) }
     public var separate: TimeInterval { days.map(\.separate).reduce(0, +) }
+    public var registered: TimeInterval { days.map(\.registered).reduce(0, +) }
     /// Absence kinds to count in the summary: the configured ones, then any others used.
     public var absenceTypes: [ReportAbsenceType] = []
 
@@ -112,6 +117,10 @@ public struct ReportLabels: Sendable {
     public var overtimeAfter = "Overtime balance at the end"
     public var separateBefore = "Not reported at the start"
     public var separateAfter = "Not reported at the end"
+    /// "Angemeldete Überstunden": moved out of the overtime balance.
+    public var registered = "Registered overtime"
+    public var registeredBefore = "Registered overtime at the start"
+    public var registeredAfter = "Registered overtime at the end"
     public var trips = "Business trips"
     public var destinations = "Destinations"
     /// Sunday first, like `Calendar.weekday`.
@@ -131,6 +140,7 @@ public struct ReportLabels: Sendable {
         case .holiday(let name): parts.append(name)
         case .absence(let id): parts.append(day.absenceName ?? absenceNames[id] ?? id)
         }
+        if day.registered != 0 { parts.append("\(registered) \(ReportFormat.duration(day.registered, sign: true))") }
         if day.trip { parts.append(businessTrip) }
         if day.homeOffice { parts.append(homeOffice) }
         if day.unconfirmed { parts.append(unconfirmed) }
@@ -161,6 +171,7 @@ public enum ReportBuilder {
             let counted = e.day >= engine.policies.balancesStart
             d.target = counted ? e.target : 0
             d.overtime = counted ? e.overtime : 0
+            d.registered = counted ? e.registered : 0
             d.trip = e.isTripDay
             d.homeOffice = e.isHomeOffice
             switch kind {
@@ -229,6 +240,8 @@ public enum ReportBuilder {
                             overtimeBefore: result.overtimeBefore, overtimeAfter: result.overtimeAfter,
                             separateBefore: kind == .real ? result.separateBefore : 0,
                             separateAfter: kind == .real ? result.separateAfter : 0)
+        report.registeredBefore = result.registeredBefore
+        report.registeredAfter = result.registeredAfter
         var ids = engine.policies.absenceTypes.map(\.id)
         for d in days {
             if case .absence(let id) = d.type, !ids.contains(id) { ids.append(id) }
@@ -295,6 +308,11 @@ public enum ReportFormat {
     public static func summary(_ r: Report, labels l: ReportLabels) -> [(String, String)] {
         var s = [(l.overtimeBefore, duration(r.overtimeBefore, sign: true)),
                  (l.overtimeAfter, duration(r.overtimeAfter, sign: true))]
+        // Only once something was moved there: most months never see it.
+        if r.registeredBefore != 0 || r.registeredAfter != 0 || r.registered != 0 {
+            s += [(l.registeredBefore, duration(r.registeredBefore, sign: true)),
+                  (l.registeredAfter, duration(r.registeredAfter, sign: true))]
+        }
         if r.kind == .real {
             s += [(l.separateBefore, duration(r.separateBefore, sign: true)),
                   (l.separateAfter, duration(r.separateAfter, sign: true))]
