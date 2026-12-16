@@ -251,8 +251,11 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   stays for older watch builds. The phone keeps its own audio dictation and transcription.
   The "without a note" interval is set with a stepper (`PromptSettings.noteGapSteps`, 20 min
   to 8 h; `Fmt.interval` words it in the phone's language, also in the notification title).
-- Latest TestFlight upload: build 2612070844, version 0.7.0 (2026-12-07, the reminder
-  interval stepper, 20 min to 8 h; internal only so far). Before: build 2612070535, version
+- Latest TestFlight upload: build 2612161602, version 0.7.0 (2026-12-16, registered
+  overtime; internal only so far; the first try was cancelled because GitHub found no
+  xcode-27 runner, "not acquired by Runner": re-run the failed jobs). Before: build
+  2612070844, version 0.7.0 (2026-12-07, the reminder interval stepper, 20 min to 8 h;
+  internal only). Before: build 2612070535, version
   0.7.0 (2026-12-07, quick switches,
   optional reminders, watch system dictation), handed to the external group with
   `[testflight-handover]` on 2026-12-07; 0.6.1 stays in the group so the tester can go back
