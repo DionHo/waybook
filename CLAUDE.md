@@ -259,8 +259,9 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   of a derived segment ends where that segment ends (`Timeline(derived:overrides:)`; this also
   repairs the stuck data on the next rebuild), and a manual Stop/Pause ends every open override
   at its time (`Overrides.endRunning`, in `AppModel.receive`). Tests: `RunningPieceTests`.
-- Latest TestFlight upload: build 2612161602, version 0.7.0 (2026-12-16, registered
-  overtime; internal only so far; the first try was cancelled because GitHub found no
+- Latest TestFlight upload: build 2612180808, version 0.7.0 (2026-12-18, the stuck running
+  entry fix; internal only so far). Before: build 2612161602, version 0.7.0 (2026-12-16,
+  registered overtime; internal only; the first try was cancelled because GitHub found no
   xcode-27 runner, "not acquired by Runner": re-run the failed jobs). Before: build
   2612070844, version 0.7.0 (2026-12-07, the reminder interval stepper, 20 min to 8 h;
   internal only). Before: build 2612070535, version
