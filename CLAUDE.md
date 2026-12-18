@@ -251,6 +251,14 @@ language mode 5 in the app targets. WaybookKit's `Timeline` clashes with WidgetK
   stays for older watch builds. The phone keeps its own audio dictation and transcription.
   The "without a note" interval is set with a stepper (`PromptSettings.noteGapSteps`, 20 min
   to 8 h; `Fmt.interval` words it in the phone's language, also in the notification title).
+- 2026-12-18, critical: confirming the morning piece of a work entry while its afternoon piece
+  still ran (the presumed lunch break cuts the running segment) copied the running piece into
+  the overrides with no end and retired the derived original, so nothing could end it: leaving
+  the office, Pause and Stop all acted on the hidden derived segment, and the open copy hid
+  everything after it (the owner's entry ran 20 h). Now an open override whose id is a piece
+  of a derived segment ends where that segment ends (`Timeline(derived:overrides:)`; this also
+  repairs the stuck data on the next rebuild), and a manual Stop/Pause ends every open override
+  at its time (`Overrides.endRunning`, in `AppModel.receive`). Tests: `RunningPieceTests`.
 - Latest TestFlight upload: build 2612161602, version 0.7.0 (2026-12-16, registered
   overtime; internal only so far; the first try was cancelled because GitHub found no
   xcode-27 runner, "not acquired by Runner": re-run the failed jobs). Before: build

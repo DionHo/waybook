@@ -209,6 +209,11 @@ final class AppModel: ObservableObject {
             message = "Could not save: \(error.localizedDescription)"
             return
         }
+        // Stop and Pause always end what the user sees, also an open correction that no
+        // derived segment would close (the stuck afternoon of 2026-12-17).
+        for event in fresh where event.isManual && (event.kind == .stop || event.kind == .pause) {
+            try? store.updateOverrides { _ = $0.endRunning(at: event.date) }
+        }
         rebuild()
         if promptOnWorkEnd, let before, before.kind.isActive, timeline.running?.kind.isActive != true,
            let ended = timeline.segments.first(where: { $0.start == before.start && $0.end != nil }) {

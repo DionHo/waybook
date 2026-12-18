@@ -19,6 +19,19 @@ public struct Overrides: Codable, Equatable, Sendable {
         self.trips = trips
         self.deletedTrips = deletedTrips
     }
+
+    /// Stop or Pause by the user: ends every override still open at `date`, so the button
+    /// always ends what the user sees, even where no derived segment carries its end.
+    /// Returns whether anything changed.
+    @discardableResult
+    public mutating func endRunning(at date: Date) -> Bool {
+        var changed = false
+        for (id, seg) in segments where seg.end == nil && seg.start < date {
+            segments[id]?.end = date
+            changed = true
+        }
+        return changed
+    }
 }
 
 /// The final timeline: derived segments with the user's corrections applied.
@@ -32,7 +45,19 @@ public struct Timeline: Equatable, Sendable {
     }
 
     public init(derived: DerivedTimeline, overrides: Overrides) {
-        let user = overrides.segments.values.filter { !overrides.deleted.contains($0.id) }
+        let byID = Dictionary(derived.segments.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let user = overrides.segments.values.filter { !overrides.deleted.contains($0.id) }.compactMap { seg -> Segment? in
+            // A piece copied while its segment still ran (an earlier piece was edited, see
+            // `materializeIfPiece`) ends where that segment ends: leaving the place, Pause or
+            // Stop close the segment, and the copy with it. Without this it ran forever
+            // and hid everything after it (2026-12-17).
+            guard seg.end == nil, let base = seg.id.split(separator: ".").first,
+                  base.count < seg.id.count, let end = byID[String(base)]?.end else { return seg }
+            guard end > seg.start else { return nil }
+            var closed = seg
+            closed.end = end
+            return closed
+        }
         // A break or private time the user added cuts their own work and travel too, e.g. a
         // lunch break inside a work entry they had already confirmed; otherwise both would
         // count and the time twice.
